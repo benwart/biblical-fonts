@@ -24,10 +24,11 @@ All three spikes independently verified primary upstream repositories and reache
 
 ## License Strategy & Recommendation
 
-### Existing Repository Mismatch
+### Adopted Repository License Strategy
 
-!!! warning "Pending Licensing Decision"
-    Root `LICENSE` is currently **MIT**, whereas [Architecture & Roadmap](../architecture.md) (Phase 5) states *"release bundles under an open font license (SIL OFL)"*. Root `LICENSE` and `docs/architecture.md` have **not** been modified yet; finalize this decision before vendoring base-font sources or cutting Phase 2 builds.
+!!! success "Approved Decisions"
+    - **Starter Base Fonts**: **Gentium v7** (Biblical Greek), **Noto Serif Hebrew** (Biblical Hebrew), and **Source Serif 4** (Biblical / Ecclesiastical Latin). Additional base fonts may be added later.
+    - **Dual-License Strategy**: **MIT** (`LICENSE`) for code, build scripts, FEA generators, tests, and documentation; **SIL OFL 1.1** (`LICENSE-OFL.txt`) for all font sources and compiled `.ttf`/`.woff2` binaries, with upstream copyright notices and `OFL.txt` bundled per font release and original family names avoiding upstream RFNs.
 
 ### Evaluation of Repository License Paths
 
@@ -77,4 +78,4 @@ All three spikes independently verified primary upstream repositories and reache
 | **3. Vertical metrics headroom (`ascender`/`descender`/`typoAscender`/`winAscent`)** | Stacked phonetic cues above Greek breathings/accents or Hebrew *niqqud*/*te'amim* will clip in browsers and desktop apps unless `OS/2` and `hhea` vertical metrics reserve explicit headroom. | Expand `OS/2.sTypoAscender`/`sTypoDescender`, `hhea.ascender`/`descender`, and `OS/2.usWinAscent`/`usWinDescent` uniformly across the hint clearance zone, and set `OS/2.fsSelection` bit 7 (`USE_TYPO_METRICS`) for consistent cross-OS line height (~1.35–1.5 em). | No |
 | **4. Build pipeline: editable sources (`fontmake`/`ufo2ft`) vs. patching compiled `.ttf` (`fontTools`)** | Patching a compiled `.ttf` works for trivial metadata tweaks, but adding complex contextual `GSUB`, non-colliding `GPOS` mark anchors, and optional variable axes is brittle against pre-compiled binary tables. Editable sources (`.ufo`/`.glyphs`) with upstream `GPOS` anchors let `fontmake`/`ufo2ft` compile clean OpenType tables reproducibly. | **Hybrid pipeline**: build base + `GSUB`/`GPOS` from editable sources (`.ufo`/`.glyphs` + `.fea`) via `fontmake`/`ufo2ft`, then use **`fontTools`** post-build scripts to inject `COLR` v0 / `CPAL` tables, set vertical metrics, and emit `.ttf` + `.woff2`. | No |
 | **5. Hint-level toggle (`CPAL` transparent palette vs. Stylistic Set vs. Variable `HELP` axis)** | Readers need a way to dim or hide hints as fluency grows. A `CPAL` transparent palette (via CSS `font-palette`) is tiny and instant in browsers; an OpenType stylistic set (`ss0x`) works in desktop apps without CSS; a Variable Font `HELP` axis (SaySans-style slider) enables continuous fading/scaling but multiplies master/delta complexity. | **Phase 2**: ship light, dark, and transparent/muted `CPAL` palettes + a discrete stylistic set (`ss0x`) for app-level hint-off / tradition switching. **Phase 4 stretch**: evaluate a Variable Font `HELP` axis once static/color shaping is proven. | **Yes** (confirm Phase 4 priority for `HELP` axis) |
-| **6. Repo dual-license adoption (MIT + SIL OFL 1.1)** | Root `LICENSE` is currently MIT while all viable base fonts are SIL OFL 1.1; must be resolved before vendoring font sources or cutting Phase 2 builds. | Adopt **MIT (code/tooling/docs) + SIL OFL 1.1 (fonts)** with `LICENSE-OFL.txt` and `README.md` license table before Phase 2. | **Yes** (repo licensing decision) |
+| **6. Repo dual-license adoption (MIT + SIL OFL 1.1)** | Root `LICENSE` is MIT while all viable base fonts are SIL OFL 1.1; required a clear boundary before vendoring font sources or cutting Phase 2 builds. | Adopted **MIT (code/tooling/docs) + SIL OFL 1.1 (fonts)** via `LICENSE`, `LICENSE-OFL.txt`, and the `README.md` license table. | **Resolved** (Approved) |

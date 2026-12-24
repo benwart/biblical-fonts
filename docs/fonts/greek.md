@@ -2,8 +2,12 @@
 
 A dedicated font for **Koine Greek** (the Greek of the New Testament and the Septuagint) that renders standard polytonic Unicode Greek while visually surfacing pronunciation cues for learners and readers.
 
-!!! info "Base Font Selection Spike"
-    See [Greek Font Selection Spike](../spikes/greek.md) for the candidate comparison (recommended starter: **Gentium**), canonical polytonic test passages, and open questions.
+!!! success "Approved Starter Base Font"
+    - **Base Font**: **Gentium v7** (SIL Global)
+    - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
+    - **RFN Constraint**: Reserved Font Names `"Gentium"` and `"SIL"` — derived font must use an original family name.
+    - **Source Format**: Native UFO3 + `.designspace` + `.feax` (compiled via `fontmake`/`ufo2ft` + `fontTools`)
+    - **Spike Reference**: See [Greek Font Selection Spike](../spikes/greek.md) for the candidate comparison, canonical polytonic test passages, and open questions.
 
 ## Unicode & Script Scope
 

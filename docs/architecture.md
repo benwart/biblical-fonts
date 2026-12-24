@@ -10,17 +10,27 @@ Rather than bundling Greek, Hebrew, and Latin into a single pan-script font, eac
 - **Compact file size**: Keeping glyph sets and `COLR`/`CPAL` hint layers per-language produces small `.ttf` and `.woff2` files suitable for web embedding.
 - **Independent cadence**: Each font can mature, be tested against its own biblical corpus, and release independently without blocking the other languages.
 
+## Approved Starter Base Fonts
+
+Initial builds target one approved SIL OFL 1.1 starter base font per script (additional base fonts can be added later), each providing editable `.ufo` or `.glyphs` sources:
+
+| Language | Approved Starter Base Font | Upstream | License & RFN | Source Format |
+| :--- | :--- | :--- | :--- | :--- |
+| **Biblical Greek (Koine)** | **Gentium v7** | SIL Global | `SIL OFL 1.1` (RFNs: `"Gentium"`, `"SIL"`) | Native UFO3 + `.designspace` + `.feax` |
+| **Biblical Hebrew** | **Noto Serif Hebrew** | `notofonts/hebrew` | `SIL OFL 1.1` (No RFN) | `.glyphs` |
+| **Biblical / Ecclesiastical Latin** | **Source Serif 4** | Adobe | `SIL OFL 1.1` (RFN: `"Source"`) | Native UFO + modular `.fea` |
+
 ## Font-Building Pipeline
 
-Inspired by [Say Sans](https://adam.am/saysans/), all pronunciation logic lives inside standard OpenType tables so the fonts work natively in browsers and desktop applications without external runtimes:
+Inspired by [Say Sans](https://adam.am/saysans/), all pronunciation logic lives inside standard OpenType tables so the fonts work natively in browsers and desktop applications without external runtimes. Editable `.ufo`/`.glyphs` sources compile via `fontmake`/`ufo2ft`, followed by `fontTools` post-processing to inject `COLR` v0/`CPAL` color tables and vertical metrics:
 
 ```mermaid
 flowchart TD
-    A["Base Glyph Sources (UFO / Glyphs)"] --> D["OpenType Feature Compiler (FEA / fontTools)"]
+    A["Base Glyph Sources (.ufo / .glyphs)"] --> D["OpenType Feature Compiler (fontmake / ufo2ft + FEA)"]
     B["Pronunciation Rule Specs (Contextual Digraphs, Marks, Exceptions)"] --> D
     C["Hint Glyph Library (Compact Phonetic Marks & Color Layers)"] --> D
     D --> E["GSUB Contextual Substitutions & GPOS Mark Positioning"]
-    E --> F["COLR / CPAL Color Tables (Light & Dark Palettes)"]
+    E --> F["fontTools Post-Processing (COLR v0 / CPAL Light & Dark Palettes)"]
     F --> G["Optional Variable Axis (Hint Level / Visibility)"]
     G --> H["Build Artifacts (.ttf & .woff2)"]
     H --> I["Corpus Verification & Visual Regression Tests"]
@@ -34,8 +44,8 @@ flowchart TD
 2. **OpenType `GPOS` (Mark Positioning)**:
    - Aligns pronunciation hints cleanly above or below base glyphs while avoiding collisions with Greek polytonic accents/breathings and Hebrew *niqqud*/*te'amim*.
    - Preserves advance widths so enabling or dimming hints does not shift line wrapping.
-3. **`COLR` / `CPAL` Color Palettes**:
-   - Uses layered color glyphs so base letters remain in the foreground text color while pronunciation hints use a secondary accent color and silent letters use a muted tone.
+3. **`COLR` v0 / `CPAL` Color Palettes**:
+   - Uses layered color glyphs (`COLR` v0 + `CPAL` injected via `fontTools`) so base letters remain in the foreground text color while pronunciation hints use a secondary accent color and silent letters use a muted tone.
    - Ships both **light** and **dark** `CPAL` palettes (`font-palette` / `@font-palette-values` on the web) so hints stay legible in both themes.
 4. **Optional Variable Axis (Stretch Goal)**:
    - Following Say Sans's "Help" slider concept, an OpenType variation axis can let readers smoothly scale down or hide pronunciation cues as their fluency grows.
@@ -46,7 +56,7 @@ flowchart TD
 | :--- | :--- | :--- |
 | **Phase 0** | **Documentation & Specification** | Zensical documentation site live on GitHub Pages; scope, pronunciation targets, and architecture defined for all three languages. |
 | **Phase 1** | **Pronunciation Rule Specs & Test Corpora** | Machine-readable rule tables and representative biblical test passages (NT Greek, Masoretic Hebrew, Vulgate Latin) covering edge cases. |
-| **Phase 2** | **OpenType Prototype (First Font)** | End-to-end build script (`fontTools` + FEA) producing a working `.ttf` and `.woff2` with `GSUB`, `GPOS`, and `COLR`/`CPAL` light/dark palettes. |
+| **Phase 2** | **OpenType Prototype (First Font)** | End-to-end build script (`fontmake`/`ufo2ft` + `fontTools` + FEA) producing a working `.ttf` and `.woff2` with `GSUB`, `GPOS`, and `COLR` v0/`CPAL` light/dark palettes. |
 | **Phase 3** | **Expand to All Three Languages** | Implement contextual rule engines and glyph hint layers for Biblical Greek, Biblical Hebrew (RTL), and Ecclesiastical Latin. |
 | **Phase 4** | **Cross-Platform Testing & Interactive Specimen** | Automated shaping verification (HarfBuzz) and visual checks across Chrome, Safari, Firefox, and macOS/Windows desktop apps, plus interactive web specimens in the docs. |
-| **Phase 5** | **Packaging & Open Release** | Versioned `.ttf` / `.woff2` release bundles under an open font license (SIL OFL) with installation and `@font-face` guides. |
+| **Phase 5** | **Packaging & Open Release** | Versioned `.ttf` / `.woff2` release bundles under **SIL OFL 1.1** (`LICENSE-OFL.txt`, with upstream copyright notices and `OFL.txt` bundled per font release and original family names avoiding upstream RFNs), while code, build scripts, FEA generators, tests, and documentation remain **MIT** (`LICENSE`), alongside installation and `@font-face` guides. |

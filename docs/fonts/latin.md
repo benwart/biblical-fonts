@@ -2,8 +2,12 @@
 
 A dedicated font for **Biblical and Ecclesiastical Latin** (the Latin Vulgate and liturgical texts) that renders standard Latin script while displaying contextual pronunciation cues as you read or type.
 
-!!! info "Base Font Selection Spike"
-    See [Latin Font Selection Spike](../spikes/latin.md) for the candidate comparison (recommended starter: **Source Serif 4**), Vulgate/liturgical test passages, and open questions.
+!!! success "Approved Starter Base Font"
+    - **Base Font**: **Source Serif 4** (Adobe)
+    - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
+    - **RFN Constraint**: Reserved Font Name `"Source"` — derived font must use an original family name.
+    - **Source Format**: Native UFO + modular `.fea` (compiled via `fontmake`/`ufo2ft` + `fontTools`)
+    - **Spike Reference**: See [Latin Font Selection Spike](../spikes/latin.md) for the candidate comparison, Vulgate/liturgical test passages, and open questions.
 
 ## Unicode & Script Scope
 
