@@ -1,0 +1,14 @@
+/* Full-width content layout on wide screens */
+.md-grid {
+  max-width: 100%;
+}
+
+/* Hide the site footer completely */
+.md-footer {
+  display: none;
+}
+
+/* Ensure Mermaid diagrams adapt cleanly to both slate (dark) and default (light) themes */
+.mermaid {
+  background: transparent;
+}

@@ -1,0 +1,66 @@
+[project]
+site_name = "Biblical Language Fonts"
+site_url = "https://benwart.github.io/fonts/"
+site_description = "Separate fonts for Biblical Greek (Koine), Biblical Hebrew, and Biblical/Ecclesiastical Latin with visual display of pronunciation."
+repo_url = "https://github.com/benwart/fonts"
+repo_name = "benwart/fonts"
+
+extra_css = ["stylesheets/extra.css"]
+
+nav = [
+  { "Overview" = "index.md" },
+  { "Fonts" = [
+    { "Biblical Greek (Koine)" = "fonts/greek.md" },
+    { "Biblical Hebrew" = "fonts/hebrew.md" },
+    { "Biblical / Ecclesiastical Latin" = "fonts/latin.md" },
+  ] },
+  { "Architecture & Roadmap" = "architecture.md" },
+]
+
+[project.theme]
+language = "en"
+features = [
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.indexes",
+  "navigation.instant",
+  "navigation.instant.prefetch",
+  "navigation.path",
+  "navigation.sections",
+  "navigation.tabs",
+  "navigation.top",
+  "navigation.tracking",
+  "search.highlight",
+]
+
+[[project.theme.palette]]
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[project.markdown_extensions]
+abbr = {}
+admonition = {}
+attr_list = {}
+def_list = {}
+footnotes = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.betterem = {}
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.line_spans = "__span"
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+pymdownx.tabbed.combine_header_slug = true
+pymdownx.tasklist.custom_checkbox = true

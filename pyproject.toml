@@ -1,0 +1,12 @@
+[project]
+name = "fonts"
+version = "0.1.0"
+description = "Biblical Greek, Hebrew, and Latin fonts with visual display of pronunciation"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "zensical",
+]
+
+[tool.uv]
+package = false
