@@ -1,9 +1,9 @@
 [project]
 site_name = "Biblical Language Fonts"
-site_url = "https://benwart.github.io/fonts/"
+site_url = "https://benwart.github.io/biblical-fonts/"
 site_description = "Separate fonts for Biblical Greek (Koine), Biblical Hebrew, and Biblical/Ecclesiastical Latin with visual display of pronunciation."
-repo_url = "https://github.com/benwart/fonts"
-repo_name = "benwart/fonts"
+repo_url = "https://github.com/benwart/biblical-fonts"
+repo_name = "benwart/biblical-fonts"
 
 extra_css = ["stylesheets/extra.css"]
 

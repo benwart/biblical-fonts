@@ -1,5 +1,5 @@
 [project]
-name = "fonts"
+name = "biblical-fonts"
 version = "0.1.0"
 description = "Biblical Greek, Hebrew, and Latin fonts with visual display of pronunciation"
 readme = "README.md"
