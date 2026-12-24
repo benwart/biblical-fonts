@@ -1,15 +1,18 @@
-.PHONY: docs-build docs-serve lint test check
+.PHONY: build-latin docs-build docs-serve lint test check
 
-docs-build:
+build-latin:
+	uv run python -m biblical_fonts.build.latin
+
+docs-build: build-latin
 	uv run zensical build --strict
 
-docs-serve:
+docs-serve: build-latin
 	uv run zensical serve --dev-addr localhost:8003
 
 lint:
 	uv run ruff check .
 
-test:
+test: build-latin
 	uv run pytest
 
-check: lint test docs-build
+check: build-latin lint test docs-build

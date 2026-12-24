@@ -8,7 +8,7 @@ __pycache__/
 
 # Distribution / packaging
 .Python
-build/
+/build/
 develop-eggs/
 dist/
 downloads/
@@ -171,6 +171,8 @@ conda-meta/
 
 # mkdocs/Zensical documentation
 /site
+docs/assets/fonts/*.ttf
+docs/assets/fonts/*.woff2
 
 # mypy
 .mypy_cache/
