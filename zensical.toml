@@ -21,10 +21,14 @@ nav = [
     { "Latin Font Selection" = "spikes/latin.md" },
   ] },
   { "Architecture & Roadmap" = "architecture.md" },
+  { "Specs" = "specs.md" },
+  { "Logo & Brand" = "logo.md" },
 ]
 
 [project.theme]
 language = "en"
+logo = "assets/brand/lectio-mark.svg"
+favicon = "assets/brand/favicon.svg"
 features = [
   "content.code.copy",
   "content.tabs.link",

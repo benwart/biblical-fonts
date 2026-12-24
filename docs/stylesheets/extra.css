@@ -18,3 +18,64 @@
   direction: rtl;
   unicode-bidi: isolate;
 }
+
+/* Lectio Brand & Logo Showcase */
+.brand-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin: 1.25rem 0 1.75rem;
+}
+
+.brand-card {
+  border-radius: 12px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.brand-card--dark {
+  background-color: #111726;
+  color: #f4f1ea;
+}
+
+.brand-card--light {
+  background-color: #faf9f6;
+  color: #1e2433;
+}
+
+.brand-card__preview {
+  min-height: 96px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+}
+
+.brand-card__caption {
+  font-size: 0.8rem;
+  opacity: 0.85;
+  text-align: center;
+}
+
+/* Inline color palette chip */
+.color-chip {
+  display: inline-block;
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 3px;
+  vertical-align: -0.12rem;
+  margin-right: 0.4rem;
+  border: 1px solid rgba(100, 116, 139, 0.45);
+}
+
+.color-chip--indigo { background-color: #1B2336; }
+.color-chip--ink { background-color: #1E2433; }
+.color-chip--vellum { background-color: #F4F1EA; }
+.color-chip--amber { background-color: #F5A524; }
+.color-chip--ochre { background-color: #C8750B; }
+.color-chip--slate { background-color: #64748B; }

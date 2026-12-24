@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 248 64" width="248" height="64" role="img" aria-label="Lectio Wordmark (Dark Surface)">
+  <title>Lectio Wordmark (Dark Surface)</title>
+  <!-- Cue Mark -->
+  <g>
+    <rect x="2" y="2" width="60" height="60" rx="14" fill="#1B2336" stroke="#334155" stroke-width="1.5"/>
+    <path fill="#F4F1EA" d="M15 15h11v4h-2v27h16v-4h5v9H15v-4h3V19h-3v-4z"/>
+    <path fill="none" stroke="#F5A524" stroke-width="4.2" stroke-linecap="round" d="M31 24a10.5 10.5 0 0 1 18.5-2"/>
+    <circle cx="40.5" cy="31" r="4.2" fill="#F5A524"/>
+  </g>
+  <!-- Pure-vector geometric wordmark: LECTIO -->
+  <g fill="#F4F1EA">
+    <!-- L -->
+    <path d="M80 18h5.2v24.2h14.4v4.8H80V18z"/>
+    <!-- E -->
+    <path d="M107 18h19.6v4.6h-14.4v7.4h12.6v4.5h-12.6v7.9h14.8V47H107V18z"/>
+    <!-- C -->
+    <path d="M148.8 47.6c-8.5 0-14.6-6.2-14.6-15.1s6.1-15.1 14.8-15.1c4.5 0 8.2 1.7 10.7 4.7l-3.9 3.3c-1.8-2.1-4.1-3.3-6.8-3.3-5.6 0-9.5 4.2-9.5 10.4s3.9 10.4 9.5 10.4c2.9 0 5.3-1.2 7.1-3.4l3.9 3.2c-2.6 3.2-6.4 4.9-11.2 4.9z"/>
+    <!-- T -->
+    <path d="M164.5 18h22.8v4.7h-8.8V47h-5.2V22.7h-8.8V18z"/>
+    <!-- I -->
+    <path d="M195 18h5.2v29H195V18z"/>
+    <!-- O -->
+    <path fill-rule="evenodd" d="M224.2 17.4c8.7 0 14.8 6.2 14.8 15.1s-6.1 15.1-14.8 15.1-14.8-6.2-14.8-15.1 6.1-15.1 14.8-15.1zm0 4.7c-5.6 0-9.5 4.2-9.5 10.4s3.9 10.4 9.5 10.4 9.5-4.2 9.5-10.4-3.9-10.4-9.5-10.4z"/>
+  </g>
+  <!-- Cue accent dot over I -->
+  <circle cx="197.6" cy="12" r="2.8" fill="#F5A524"/>
+</svg>

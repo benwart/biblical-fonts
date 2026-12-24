@@ -42,4 +42,4 @@ flowchart LR
     C --> R["Rendered Original Script + Pronunciation Cues"]
 ```
 
-For technical details on the font compilation pipeline, OpenType tables, and project milestones, see [Architecture & Roadmap](architecture.md). For base-font candidate evaluations, licensing recommendations, and open design questions, see [Font Selection & Architecture Spikes](spikes/index.md).
+For technical details on the font compilation pipeline, OpenType tables, and project milestones, see [Architecture & Roadmap](architecture.md). For Phase 1 machine-readable pronunciation rules and test corpora, see [Pronunciation Rule Specs](specs.md). For base-font candidate evaluations, see [Font Selection & Architecture Spikes](spikes/index.md), and for the **Lectio** brand marks and palette, see [Logo & Brand](logo.md).
