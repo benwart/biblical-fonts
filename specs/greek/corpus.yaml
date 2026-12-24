@@ -1,0 +1,276 @@
+schema_version: 1
+
+metadata:
+  language: greek
+  tradition: erasmian
+  rules_ref: rules.yaml
+
+passages:
+  - id: grk_passage_1_john_1
+    source: "John 1:1–2, 14"
+    description: "Diphthongs, breathings, precomposed stacked iota subscript (ῇ), and short/long vowel contrasts"
+    text: "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν… οὗτος ἦν ἐν ἀρχῇ… καὶ ἐσκήνωσεν ἐν ἡμῖν."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "Ἐ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "Ἐ", occurrence: 1, cue_id: vowel_short_e, expected_label: "eh" }
+      - { substring: "ἀ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ῇ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῇ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ἦ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ἦ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ὁ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ὁ", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+      - { substring: "αὶ", occurrence: 1, cue_id: diphthong_ai, expected_label: "eye" }
+      - { substring: "οὗ", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+      - { substring: "ὗ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ή", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ω", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ἡ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ἡ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+    forbidden_cues:
+      - { substring: "ο", occurrence: 3, cue_id: vowel_short_o }
+      - { substring: "ἀ", occurrence: 1, cue_id: vowel_short_breve }
+      - { substring: "ῖ", occurrence: 1, cue_id: vowel_long_macron }
+
+  - id: grk_passage_2_matt_3_luke_1
+    source: "Matt 3:3, 17; Luke 1:19"
+    description: "Initial rough rho (ῥηθεὶς), diaeresis blocking αι (Ἠσαΐου), triple-stacked ᾧ, gamma-nasal γγ, and diphthongs"
+    text: "οὗτος γάρ ἐστιν ὁ ῥηθεὶς διὰ Ἠσαΐου τοῦ προφήτου… ἐν ᾧ εὐδόκησα… εὐαγγελίσασθαί σοι."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "οὗ", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+      - { substring: "ὗ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ῥ", occurrence: 1, cue_id: rough_rho, expected_label: "rh" }
+      - { substring: "η", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "εὶ", occurrence: 1, cue_id: diphthong_ei, expected_label: "ay" }
+      - { substring: "Ἠ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "Ἠ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ου", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+      - { substring: "οῦ", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+      - { substring: "ᾧ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ᾧ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ᾧ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "εὐ", occurrence: 1, cue_id: diphthong_eu, expected_label: "eu" }
+      - { substring: "ὐ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "εὐ", occurrence: 2, cue_id: diphthong_eu, expected_label: "eu" }
+      - { substring: "γγ", occurrence: 1, cue_id: gamma_nasal_gg, expected_label: "ng-g" }
+      - { substring: "αί", occurrence: 1, cue_id: diphthong_ai, expected_label: "eye" }
+      - { substring: "οι", occurrence: 1, cue_id: diphthong_oi, expected_label: "oy" }
+    forbidden_cues:
+      - { substring: "αΐ", occurrence: 1, cue_id: diphthong_ai }
+      - { substring: "ε", occurrence: 1, cue_id: vowel_short_e }
+
+  - id: grk_passage_3_eph_5_probes
+    source: "Eph 5:19 + NT/LXX Probes"
+    description: "Triple-stacked ᾄ, all three iota-subscript carriers (ᾳ, ῃ, ῳ), gamma-nasals (γκ, γχ, γξ), ωϋ diaeresis (Μωϋσῆς), and υἱός"
+    text: "ᾄδοντες καὶ ψάλλοντες τῇ καρδίᾳ ὑμῶν τῷ κυρίῳ· ἀνάγκη, ἔλεγχος, σάλπιγξ, Μωϋσῆς, υἱός."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "ᾄ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ᾄ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "αὶ", occurrence: 1, cue_id: diphthong_ai, expected_label: "eye" }
+      - { substring: "ῇ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῇ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ᾳ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ὑ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ῶ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ῷ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῷ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ῳ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῳ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "γκ", occurrence: 1, cue_id: gamma_nasal_gk, expected_label: "ng-k" }
+      - { substring: "γχ", occurrence: 1, cue_id: gamma_nasal_gch, expected_label: "ng-kh" }
+      - { substring: "γξ", occurrence: 1, cue_id: gamma_nasal_gx, expected_label: "ng-ks" }
+      - { substring: "ω", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ῆ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "υἱ", occurrence: 1, cue_id: diphthong_ui, expected_label: "wee" }
+      - { substring: "ἱ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ό", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "ᾄ", occurrence: 1, cue_id: vowel_long_macron }
+      - { substring: "ᾄ", occurrence: 1, cue_id: vowel_short_breve }
+      - { substring: "ωϋ", occurrence: 1, cue_id: diphthong_ou }
+
+edge_cases:
+  - id: grk_neg_diaeresis_esaiou
+    description: "Diaeresis on ΐ must block αι diphthong while trailing ου still fires"
+    text: "Ἠσαΐου"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "Ἠ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "Ἠ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ου", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+    forbidden_cues:
+      - { substring: "αΐ", occurrence: 1, cue_id: diphthong_ai }
+      - { substring: "ο", occurrence: 1, cue_id: vowel_short_o }
+
+  - id: grk_neg_diaeresis_mouses
+    description: "Diaeresis on ϋ in Μωϋσῆς must not fire any diphthong cue"
+    text: "Μωϋσῆς"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ω", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ῆ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+    forbidden_cues:
+      - { substring: "ωϋ", occurrence: 1, cue_id: diphthong_ou }
+      - { substring: "ϋ", occurrence: 1, cue_id: vowel_short_breve }
+
+  - id: grk_neg_hiatus_first_vowel_accent
+    description: "Acute accent on first vowel (άι) signals hiatus and must block αι diphthong"
+    text: "άι"
+    normalization_check: true
+    exhaustive: true
+    expected_cues: []
+    forbidden_cues:
+      - { substring: "άι", occurrence: 1, cue_id: diphthong_ai }
+
+  - id: grk_neg_hiatus_first_vowel_breathing
+    description: "Breathing mark on first vowel (ἀι) signals hiatus and must block αι diphthong"
+    text: "ἀι"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ἀ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "ἀι", occurrence: 1, cue_id: diphthong_ai }
+
+  - id: grk_triple_stacked_ho_sub
+    description: "Triple-stacked ᾧ emits orthogonal rough_breathing, vowel_long_omega, and iota_subscript_silent cues"
+    text: "ᾧ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ᾧ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ᾧ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+      - { substring: "ᾧ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+
+  - id: grk_triple_stacked_a_sub
+    description: "Triple-stacked ᾄ emits smooth_breathing and iota_subscript_silent without guessing dichronous alpha length"
+    text: "ᾄ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ᾄ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ᾄ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+    forbidden_cues:
+      - { substring: "ᾄ", occurrence: 1, cue_id: vowel_long_macron }
+      - { substring: "ᾄ", occurrence: 1, cue_id: vowel_short_breve }
+
+  - id: grk_initial_rough_rho
+    description: "Initial rough rho (ῥηθεὶς) emits rough_rho, long η, and εὶ diphthong (suppressing short ε)"
+    text: "ῥηθεὶς"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ῥ", occurrence: 1, cue_id: rough_rho, expected_label: "rh" }
+      - { substring: "η", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "εὶ", occurrence: 1, cue_id: diphthong_ei, expected_label: "ay" }
+    forbidden_cues:
+      - { substring: "ε", occurrence: 1, cue_id: vowel_short_e }
+
+  - id: grk_diphthong_ou_rough_2nd
+    description: "Diphthong ου with rough breathing + circumflex on 2nd vowel (οὗτος) suppresses short ο on 1st vowel only"
+    text: "οὗτος"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "οὗ", occurrence: 1, cue_id: diphthong_ou, expected_label: "oo" }
+      - { substring: "ὗ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ο", occurrence: 2, cue_id: vowel_short_o, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "ο", occurrence: 1, cue_id: vowel_short_o }
+
+  - id: grk_diphthong_ui_rough_2nd
+    description: "Diphthong υι with rough breathing on 2nd vowel (υἱός)"
+    text: "υἱός"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "υἱ", occurrence: 1, cue_id: diphthong_ui, expected_label: "wee" }
+      - { substring: "ἱ", occurrence: 1, cue_id: rough_breathing, expected_label: "h" }
+      - { substring: "ό", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+
+  - id: grk_diphthongs_au_eu_hu
+    description: "Diphthongs αυ, ευ, ηυ with 2nd-vowel breathing/accent suppress standalone ε/η vowel cues"
+    text: "αὐτός, εὐθύς, ηὔξησεν"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "αὐ", occurrence: 1, cue_id: diphthong_au, expected_label: "ow" }
+      - { substring: "ὐ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ό", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+      - { substring: "εὐ", occurrence: 1, cue_id: diphthong_eu, expected_label: "eu" }
+      - { substring: "ὐ", occurrence: 2, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ηὔ", occurrence: 1, cue_id: diphthong_hu, expected_label: "ay-oo" }
+      - { substring: "ὔ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "η", occurrence: 2, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ε", occurrence: 2, cue_id: vowel_short_e, expected_label: "eh" }
+    forbidden_cues:
+      - { substring: "ε", occurrence: 1, cue_id: vowel_short_e }
+      - { substring: "η", occurrence: 1, cue_id: vowel_long_eta }
+
+  - id: grk_gamma_nasals_all_four
+    description: "All four gamma-nasals: γγ, γκ, γξ, γχ"
+    text: "ἄγγελος, ἀνάγκη, σάλπιγξ, ἔλεγχος"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ἄ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "γγ", occurrence: 1, cue_id: gamma_nasal_gg, expected_label: "ng-g" }
+      - { substring: "ε", occurrence: 1, cue_id: vowel_short_e, expected_label: "eh" }
+      - { substring: "ο", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+      - { substring: "ἀ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "γκ", occurrence: 1, cue_id: gamma_nasal_gk, expected_label: "ng-k" }
+      - { substring: "η", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "γξ", occurrence: 1, cue_id: gamma_nasal_gx, expected_label: "ng-ks" }
+      - { substring: "ἔ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "ἔ", occurrence: 1, cue_id: vowel_short_e, expected_label: "eh" }
+      - { substring: "ε", occurrence: 2, cue_id: vowel_short_e, expected_label: "eh" }
+      - { substring: "γχ", occurrence: 1, cue_id: gamma_nasal_gch, expected_label: "ng-kh" }
+      - { substring: "ο", occurrence: 2, cue_id: vowel_short_o, expected_label: "o" }
+
+  - id: grk_dichronous_no_guess
+    description: "Un-macroned dichronous vowels α, ι, υ must never emit vowel length cues"
+    text: "ἀγάπη, βίβλος, λύω"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ἀ", occurrence: 1, cue_id: smooth_breathing, expected_label: "silent" }
+      - { substring: "η", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ο", occurrence: 1, cue_id: vowel_short_o, expected_label: "o" }
+      - { substring: "ω", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }
+    forbidden_cues:
+      - { substring: "ά", occurrence: 1, cue_id: vowel_long_macron }
+      - { substring: "ί", occurrence: 1, cue_id: vowel_long_macron }
+      - { substring: "ύ", occurrence: 1, cue_id: vowel_long_macron }
+
+  - id: grk_explicit_macron_breve
+    description: "Explicit Unicode macrons (ᾱ, ῑ, ῡ) and breves (ᾰ, ῐ, ῠ) emit explicit length cues"
+    text: "ᾱ ᾰ ῑ ῐ ῡ ῠ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ᾱ", occurrence: 1, cue_id: vowel_long_macron, expected_label: "long" }
+      - { substring: "ᾰ", occurrence: 1, cue_id: vowel_short_breve, expected_label: "short" }
+      - { substring: "ῑ", occurrence: 1, cue_id: vowel_long_macron, expected_label: "long" }
+      - { substring: "ῐ", occurrence: 1, cue_id: vowel_short_breve, expected_label: "short" }
+      - { substring: "ῡ", occurrence: 1, cue_id: vowel_long_macron, expected_label: "long" }
+      - { substring: "ῠ", occurrence: 1, cue_id: vowel_short_breve, expected_label: "short" }
+
+  - id: grk_iota_subscript_all_three
+    description: "Silent iota subscript across all three carriers (ᾳ, ῃ, ῳ)"
+    text: "καρδίᾳ, τῇ, κυρίῳ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ᾳ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῇ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῇ", occurrence: 1, cue_id: vowel_long_eta, expected_label: "ay" }
+      - { substring: "ῳ", occurrence: 1, cue_id: iota_subscript_silent, expected_label: "silent ͅ" }
+      - { substring: "ῳ", occurrence: 1, cue_id: vowel_long_omega, expected_label: "oh" }

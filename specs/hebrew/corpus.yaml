@@ -1,0 +1,266 @@
+schema_version: 1
+metadata:
+  language: hebrew
+  tradition: standard_academic
+  rules_ref: rules.yaml
+
+passages:
+  - id: heb_genesis_1_1_2
+    source: "Genesis 1:1-2"
+    description: "Word-initial/post-maqaf vocal sheva, begadkefat hard/soft, quiescent alef, shin + te'amim, meteg, word-final silent sheva, dagesh chazak, furtive patah, silent final he, and hayetah exception"
+    text: "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃ וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ וְחֹ֖שֶׁךְ עַל־פְּנֵ֣י תְה֑וֹם וְר֣וּחַ אֱלֹהִ֔ים מְרַחֶ֖פֶת עַל־פְּנֵ֥י הַמָּֽיִם׃"
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "ב", occurrence: 1, cue_id: begadkefat_hard_b, expected_label: "b" }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "א", occurrence: 1, cue_id: quiescent_alef, expected_label: "silent" }
+      - { substring: "\u05C1", occurrence: 1, cue_id: shin_sh, expected_label: "sh" }
+      - { substring: "ב", occurrence: 2, cue_id: begadkefat_hard_b, expected_label: "b" }
+      - { substring: "א", occurrence: 2, cue_id: quiescent_alef, expected_label: "silent" }
+      - { substring: "\u05BC", occurrence: 3, cue_id: dagesh_chazak, expected_label: "×2" }
+      - { substring: "\u05B8", occurrence: 5, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "ה", occurrence: 6, cue_id: silent_final_he, expected_label: "silent" }
+      - { substring: "ב", occurrence: 3, cue_id: begadkefat_soft_v, expected_label: "v" }
+      - { substring: "\u05B0", occurrence: 6, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "פ", occurrence: 1, cue_id: begadkefat_hard_p, expected_label: "p" }
+      - { substring: "\u05B0", occurrence: 7, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05B7", occurrence: 4, cue_id: furtive_patah, expected_label: "←a" }
+      - { substring: "פ", occurrence: 2, cue_id: begadkefat_soft_f, expected_label: "f" }
+    forbidden_cues:
+      - { substring: "א", occurrence: 3, cue_id: quiescent_alef }
+      - { substring: "\u05B8", occurrence: 8, cue_id: qamats_qatan }
+
+  - id: heb_deut_6_4_5
+    source: "Deuteronomy 6:4-5"
+    description: "Shin vs sin, qamats qatan before maqaf, consecutive shevas, sheva after shureq, silent sheva after short vowel, and levavekha exception"
+    text: "שְׁמַ֖ע יִשְׂרָאֵ֑ל יְהוָ֥ה אֱלֹהֵ֖ינוּ יְהוָ֥ה ׀ אֶחָֽד׃ וְאָ֣הַבְתָּ֔ אֵ֖ת יְהוָ֣ה אֱלֹהֶ֑יךָ בְּכָל־לְבָבְךָ֥ וּבְכָל־נַפְשְׁךָ֖ וּבְכָל־מְאֹדֶֽךָ׃"
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "\u05C1", occurrence: 1, cue_id: shin_sh, expected_label: "sh" }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05C2", occurrence: 1, cue_id: sin_s, expected_label: "s" }
+      - { substring: "\u05B0", occurrence: 2, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "\u05B8", occurrence: 4, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "ב", occurrence: 1, cue_id: begadkefat_soft_v, expected_label: "v" }
+      - { substring: "\u05B0", occurrence: 6, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "ב", occurrence: 2, cue_id: begadkefat_hard_b, expected_label: "b" }
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_soft_kh, expected_label: "kh" }
+      - { substring: "\u05B8", occurrence: 9, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "\u05B8", occurrence: 10, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B0", occurrence: 10, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05B0", occurrence: 11, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05B8", occurrence: 12, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "\u05B0", occurrence: 12, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "\u05B0", occurrence: 13, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05B8", occurrence: 14, cue_id: qamats_qatan, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "\u05B7", occurrence: 1, cue_id: furtive_patah }
+      - { substring: "\u05B8", occurrence: 10, cue_id: qamats_qatan }
+
+  - id: heb_prov_1_7
+    source: "Proverbs 1:7"
+    description: "Qamats qatan before silent sheva (chokhmah) contrasted with meteg-forced qamats gadol (bazu)"
+    text: "חָכְמָ֥ה וּמוּסָ֖ר אֱוִילִ֣ים בָּֽזוּ׃"
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_soft_kh, expected_label: "kh" }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he, expected_label: "silent" }
+      - { substring: "ב", occurrence: 1, cue_id: begadkefat_hard_b, expected_label: "b" }
+      - { substring: "\u05B8", occurrence: 4, cue_id: qamats_gadol, expected_label: "a" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 4, cue_id: qamats_qatan }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+
+edge_cases:
+  - id: heb_edge_zakhrah_neutral_fallback
+    description: "Un-metegged minimal pair זָכְרָה must suppress qamats and sheva guessing and remain neutral"
+    text: "זָכְרָה"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_soft_kh, expected_label: "kh" }
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal }
+
+  - id: heb_edge_consecutive_shevas_yishmeru
+    description: "Consecutive mid-word shevas in יִשְׁמְרוּ: first silent, second vocal"
+    text: "יִשְׁמְרוּ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "\u05C1", occurrence: 1, cue_id: shin_sh, expected_label: "sh" }
+      - { substring: "\u05B0", occurrence: 2, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+    forbidden_cues:
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal }
+      - { substring: "\u05B0", occurrence: 2, cue_id: sheva_silent }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+
+  - id: heb_edge_dagesh_chazak_yedabberu
+    description: "Dagesh chazak on begadkefat after vowel in יְדַבְּרוּ forces vocal sheva"
+    text: "יְדַבְּרוּ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "ב", occurrence: 1, cue_id: begadkefat_hard_b, expected_label: "b" }
+      - { substring: "\u05B0", occurrence: 2, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak, expected_label: "×2" }
+    forbidden_cues:
+      - { substring: "\u05B0", occurrence: 2, cue_id: sheva_silent }
+      - { substring: "\u05BC", occurrence: 2, cue_id: dagesh_chazak }
+
+  - id: heb_edge_vayyaqom_exception
+    description: "Tier 3 wayyiqtol exception וַיָּקָם: retracted stress yields qamats qatan on final syllable"
+    text: "וַיָּקָם"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak, expected_label: "×2" }
+      - { substring: "\u05B8", occurrence: 2, cue_id: qamats_qatan, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan }
+
+  - id: heb_edge_qam_contrast_no_qatan
+    description: "Stressed monosyllable קָם contrasts with וַיָּקָם and must not trigger qamats qatan"
+    text: "קָם"
+    normalization_check: true
+    exhaustive: true
+    expected_cues: []
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan }
+
+  - id: heb_edge_furtive_patah_ruach
+    description: "Furtive patah under final ח in רוּחַ"
+    text: "רוּחַ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B7", occurrence: 1, cue_id: furtive_patah, expected_label: "←a" }
+    forbidden_cues:
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+
+  - id: heb_edge_furtive_patah_he_mappiq
+    description: "Furtive patah under final הּ with mappiq in גָּבֹהַּ must not mark silent final he"
+    text: "גָּבֹהַּ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ב", occurrence: 1, cue_id: begadkefat_soft_v, expected_label: "v" }
+      - { substring: "\u05B7", occurrence: 1, cue_id: furtive_patah, expected_label: "←a" }
+    forbidden_cues:
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+      - { substring: "\u05BC", occurrence: 2, cue_id: dagesh_chazak }
+
+  - id: heb_edge_teamim_interference_chokhmah
+    description: "Cantillation marks (te'amim) in חָכְמָ֥ה must be ignored without breaking qamats qatan or silent sheva"
+    text: "חָ֣כְמָ֥ה"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_soft_kh, expected_label: "kh" }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent, expected_label: "silent" }
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal }
+
+  - id: heb_edge_teamim_interference_meteg
+    description: "Meteg + te'amim on הָֽ֣יְתָ֥ה still forces qamats gadol and vocal sheva"
+    text: "הָֽ֣יְתָ֥ה"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "ה", occurrence: 2, cue_id: silent_final_he, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan }
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent }
+
+  - id: heb_edge_explicit_u05c7_qamats_qatan
+    description: "Tier 1 explicit Unicode U+05C7 fires qamats_qatan unconditionally"
+    text: "כׇּל"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_hard_k, expected_label: "k" }
+      - { substring: "\u05C7", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+
+  - id: heb_edge_qamats_before_hatef_qamats
+    description: "Qamats before hatef-qamats (U+05B3) in פָּעֳלוֹ fires qamats_qatan"
+    text: "פָּעֳלוֹ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "פ", occurrence: 1, cue_id: begadkefat_hard_p, expected_label: "p" }
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_gadol }
+
+  - id: heb_edge_qamats_before_maqaf_vs_open_mah
+    description: "Closed syllable before maqaf (כָּל־) fires qamats_qatan while open syllable (מָה־) does not"
+    text: "כָּל־מָה־"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_hard_k, expected_label: "k" }
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 2, cue_id: qamats_qatan }
+
+  - id: heb_edge_masoretic_exceptions_lexical
+    description: "Tier 3 lexical exceptions קָדָשִׁים, שָׁרָשִׁים, בָּתִּים, אָנָּא, לָמָּה"
+    text: "קָדָשִׁים שָׁרָשִׁים בָּתִּים אָנָּא לָמָּה"
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "\u05B8", occurrence: 1, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "\u05B8", occurrence: 2, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B8", occurrence: 3, cue_id: qamats_qatan, expected_label: "o" }
+      - { substring: "\u05B8", occurrence: 4, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B8", occurrence: 5, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B8", occurrence: 6, cue_id: qamats_gadol, expected_label: "a" }
+      - { substring: "\u05B8", occurrence: 8, cue_id: qamats_gadol, expected_label: "a" }
+    forbidden_cues:
+      - { substring: "\u05B8", occurrence: 5, cue_id: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 6, cue_id: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 8, cue_id: qamats_qatan }
+
+  - id: heb_edge_quiescent_alef_and_mappiq_he
+    description: "Quiescent alef in לֹא is silent while final he with mappiq in לָהּ is not silent"
+    text: "לֹא לָהּ"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "א", occurrence: 1, cue_id: quiescent_alef, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "ה", occurrence: 1, cue_id: silent_final_he }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak }
+
+  - id: heb_edge_non_begadkefat_dagesh_sheva
+    description: "Sheva under non-begadkefat consonant with dagesh chazak (הַמְּלָכִים) is vocal"
+    text: "הַמְּלָכִים"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_vocal, expected_label: "e (vocal)" }
+      - { substring: "\u05BC", occurrence: 1, cue_id: dagesh_chazak, expected_label: "×2" }
+      - { substring: "כ", occurrence: 1, cue_id: begadkefat_soft_kh, expected_label: "kh" }
+    forbidden_cues:
+      - { substring: "\u05B0", occurrence: 1, cue_id: sheva_silent }

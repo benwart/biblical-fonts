@@ -1,0 +1,315 @@
+schema_version: 1
+
+metadata:
+  language: latin
+  tradition: ecclesiastical
+  rules_ref: rules.yaml
+
+passages:
+  - id: lat_vulgate_john_1_1_5
+    source: "Vulgate John 1:1-5"
+    description: "Liturgical acute accents, palatal vs. hard c, nihil (/k/) vs. silent h, and æ ligature"
+    text: "In princípio erat Verbum, et Verbum erat apud Deum, et Deus erat Verbum. Hoc erat in princípio apud Deum. Ómnia per ipsum facta sunt: et sine ipso factum est nihil, quod factum est. In ipso vita erat, et vita erat lux hóminum: et lux in ténebris lucet, et ténebræ eam non comprehendérunt."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "H", occurrence: 1, cue_id: h_silent, expected_label: "silent" }
+      - { substring: "c", occurrence: 3, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "Ó", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "h", occurrence: 1, cue_id: h_hard_k, expected_label: "k" }
+      - { substring: "h", occurrence: 2, cue_id: h_silent, expected_label: "silent" }
+      - { substring: "ó", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "é", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "c", occurrence: 7, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "æ", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+      - { substring: "h", occurrence: 3, cue_id: h_silent, expected_label: "silent" }
+      - { substring: "é", occurrence: 3, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "c", occurrence: 2, cue_id: c_ch }
+      - { substring: "c", occurrence: 4, cue_id: c_ch }
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+
+  - id: lat_liturgical_composite
+    source: "Luke 1:28, Gloria, Agnus Dei & Psalm 121:4"
+    description: "ti assibilation, gn nasal, sc/xc/cc palatals, hard cc in peccáta, æ/œ monophthongs, diaeresis in Israël, and mihi (/k/)"
+    text: "Ave, grátia plena, Dóminus tecum. Glória in excélsis Deo, et in terra pax homínibus bonæ voluntátis. Agnus Dei, qui tollis peccáta mundi, miserére nobis. Ecce non dormitábit neque dórmiet, qui custódit Israël. Descéndit de cælis; regína cœli, lætáre; mihi autem adhærere Deo bonum est."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "á", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts, expected_label: "ts" }
+      - { substring: "xc", occurrence: 1, cue_id: xc_ksh, expected_label: "ksh" }
+      - { substring: "h", occurrence: 1, cue_id: h_silent, expected_label: "silent" }
+      - { substring: "æ", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+      - { substring: "gn", occurrence: 1, cue_id: gn_ny, expected_label: "ny" }
+      - { substring: "cc", occurrence: 2, cue_id: cc_tch, expected_label: "tch" }
+      - { substring: "sc", occurrence: 1, cue_id: sc_sh, expected_label: "sh" }
+      - { substring: "c", occurrence: 9, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "æ", occurrence: 2, cue_id: ae_e, expected_label: "e" }
+      - { substring: "g", occurrence: 3, cue_id: g_j, expected_label: "j" }
+      - { substring: "c", occurrence: 10, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "œ", occurrence: 1, cue_id: oe_e, expected_label: "e" }
+      - { substring: "æ", occurrence: 3, cue_id: ae_e, expected_label: "e" }
+      - { substring: "h", occurrence: 2, cue_id: h_hard_k, expected_label: "k" }
+      - { substring: "h", occurrence: 3, cue_id: h_silent, expected_label: "silent" }
+      - { substring: "æ", occurrence: 4, cue_id: ae_e, expected_label: "e" }
+    forbidden_cues:
+      - { substring: "cc", occurrence: 1, cue_id: cc_tch }
+      - { substring: "aë", occurrence: 1, cue_id: ae_e }
+      - { substring: "h", occurrence: 2, cue_id: h_silent }
+
+  - id: lat_ti_exceptions_greek_loans_macrons
+    source: "John 10:1, Liturgical Composite & Genesis 1:1 (macronized)"
+    description: "ti exceptions (óstium, totíus, iustítia, quæstióne), Greek loans (ch/ph/th), diaeresis (Míchaël), and pedagogical macrons with unligatured caelum"
+    text: "Amen, amen dico vobis: qui non intrat per óstium in ovíle óvium, fur est et latro. Coram totíus pópuli iustítia et quæstióne; Míchaël archángelus, prophéta et thrónus. In prīncipiō creāvit Deus caelum et terram."
+    normalization_check: true
+    exhaustive: false
+    expected_cues:
+      - { substring: "ti", occurrence: 2, cue_id: ti_ts, expected_label: "ts" }
+      - { substring: "æ", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+      - { substring: "ch", occurrence: 1, cue_id: ch_k, expected_label: "k" }
+      - { substring: "ch", occurrence: 2, cue_id: ch_k, expected_label: "k" }
+      - { substring: "g", occurrence: 1, cue_id: g_j, expected_label: "j" }
+      - { substring: "ph", occurrence: 1, cue_id: ph_f, expected_label: "f" }
+      - { substring: "th", occurrence: 1, cue_id: th_t, expected_label: "t" }
+      - { substring: "c", occurrence: 4, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "c", occurrence: 6, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "ae", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+    forbidden_cues:
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts }
+      - { substring: "tí", occurrence: 1, cue_id: ti_ts }
+      - { substring: "tí", occurrence: 2, cue_id: ti_ts }
+      - { substring: "ti", occurrence: 3, cue_id: ti_ts }
+      - { substring: "aë", occurrence: 1, cue_id: ae_e }
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+      - { substring: "h", occurrence: 3, cue_id: h_silent }
+      - { substring: "h", occurrence: 4, cue_id: h_silent }
+
+edge_cases:
+  - id: lat_edge_palatal_c_front
+    description: "Palatalized c before accented front vowel í plus acute stress highlight"
+    text: "princípio"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+
+  - id: lat_edge_palatal_c_digraph_ae
+    description: "Palatalized c before unligatured ae digraph, plus ae monophthong"
+    text: "caelum"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "ae", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+
+  - id: lat_edge_palatal_c_ligature_oe
+    description: "Palatalized c before œ ligature, plus œ monophthong"
+    text: "cœli"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch, expected_label: "ch" }
+      - { substring: "œ", occurrence: 1, cue_id: oe_e, expected_label: "e" }
+
+  - id: lat_edge_palatal_g_front
+    description: "Palatalized g before front vowel í plus acute stress highlight"
+    text: "regína"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "g", occurrence: 1, cue_id: g_j, expected_label: "j" }
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+
+  - id: lat_edge_palatal_sc
+    description: "Palatalized sc before front vowel é"
+    text: "Descéndit"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "sc", occurrence: 1, cue_id: sc_sh, expected_label: "sh" }
+      - { substring: "é", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+
+  - id: lat_edge_palatal_xc
+    description: "Palatalized xc before front vowel é"
+    text: "excélsis"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "xc", occurrence: 1, cue_id: xc_ksh, expected_label: "ksh" }
+      - { substring: "é", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+
+  - id: lat_edge_palatal_cc
+    description: "Geminate palatalized cc before front vowel e"
+    text: "Ecce"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "cc", occurrence: 1, cue_id: cc_tch, expected_label: "tch" }
+
+  - id: lat_edge_neg_hard_cc_peccata
+    description: "Geminate cc before back vowel á must stay hard (no cc_tch or c_ch)"
+    text: "peccáta"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "á", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "cc", occurrence: 1, cue_id: cc_tch }
+      - { substring: "c", occurrence: 1, cue_id: c_ch }
+      - { substring: "c", occurrence: 2, cue_id: c_ch }
+
+  - id: lat_edge_gn_nasal
+    description: "Digraph gn pronounced /ɲ/"
+    text: "Agnus"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "gn", occurrence: 1, cue_id: gn_ny, expected_label: "ny" }
+
+  - id: lat_edge_ti_assibilation
+    description: "Unaccented ti + vowel assibilates to /tsi/"
+    text: "grátia"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "á", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts, expected_label: "ts" }
+
+  - id: lat_edge_neg_ti_ostium
+    description: "Preceding s blocks ti assibilation in óstium"
+    text: "óstium"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ó", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts }
+
+  - id: lat_edge_neg_ti_quaestione
+    description: "Preceding s blocks ti assibilation in quæstióne while æ and ó still fire"
+    text: "quæstióne"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "æ", occurrence: 1, cue_id: ae_e, expected_label: "e" }
+      - { substring: "ó", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts }
+
+  - id: lat_edge_contrast_ti_iustitia
+    description: "In iustítia, first tí (after s and accented) is blocked while second ti assibilates"
+    text: "iustítia"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts, expected_label: "ts" }
+    forbidden_cues:
+      - { substring: "tí", occurrence: 1, cue_id: ti_ts }
+
+  - id: lat_edge_neg_ti_accented_totius
+    description: "Accented í blocks ti assibilation in totíus"
+    text: "totíus"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "tí", occurrence: 1, cue_id: ti_ts }
+
+  - id: lat_edge_neg_ti_unaccented_totius
+    description: "Bounded exception suppresses ti assibilation on unaccented totius"
+    text: "totius"
+    normalization_check: false
+    exhaustive: true
+    expected_cues: []
+    forbidden_cues:
+      - { substring: "ti", occurrence: 1, cue_id: ti_ts }
+
+  - id: lat_edge_neg_diaeresis_israel
+    description: "Diaeresis ë blocks ae monophthong in Israël under both NFC and NFD"
+    text: "Israël"
+    normalization_check: true
+    exhaustive: true
+    expected_cues: []
+    forbidden_cues:
+      - { substring: "aë", occurrence: 1, cue_id: ae_e }
+
+  - id: lat_edge_neg_diaeresis_michael
+    description: "Diaeresis ë blocks ae monophthong in Míchaël while ch -> /k/ and í -> stress fire"
+    text: "Míchaël"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "í", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "ch", occurrence: 1, cue_id: ch_k, expected_label: "k" }
+    forbidden_cues:
+      - { substring: "aë", occurrence: 1, cue_id: ae_e }
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+
+  - id: lat_edge_greek_loans_ph_th
+    description: "Greek loans ph -> /f/ and th -> /t/ claim h and block silent h"
+    text: "prophéta thrónus"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "ph", occurrence: 1, cue_id: ph_f, expected_label: "f" }
+      - { substring: "é", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+      - { substring: "th", occurrence: 1, cue_id: th_t, expected_label: "t" }
+      - { substring: "ó", occurrence: 1, cue_id: acute_stress, expected_label: "stress" }
+    forbidden_cues:
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+      - { substring: "h", occurrence: 2, cue_id: h_silent }
+
+  - id: lat_edge_silent_h_hoc
+    description: "Uppercase initial H is silent in Hoc while word-final c stays hard"
+    text: "Hoc"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "H", occurrence: 1, cue_id: h_silent, expected_label: "silent" }
+    forbidden_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch }
+
+  - id: lat_edge_exc_mihi
+    description: "Bounded exception maps h -> /k/ in mihi and blocks silent h"
+    text: "mihi"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "h", occurrence: 1, cue_id: h_hard_k, expected_label: "k" }
+    forbidden_cues:
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+
+  - id: lat_edge_exc_nihil_prefix
+    description: "Bounded prefix_match exception maps h -> /k/ in nihil and nihilum"
+    text: "nihil nihilum"
+    normalization_check: false
+    exhaustive: true
+    expected_cues:
+      - { substring: "h", occurrence: 1, cue_id: h_hard_k, expected_label: "k" }
+      - { substring: "h", occurrence: 2, cue_id: h_hard_k, expected_label: "k" }
+    forbidden_cues:
+      - { substring: "h", occurrence: 1, cue_id: h_silent }
+      - { substring: "h", occurrence: 2, cue_id: h_silent }
+
+  - id: lat_edge_no_unaccented_stress
+    description: "Unaccented Latin words receive no guessed stress cues"
+    text: "Verbum Deus"
+    normalization_check: false
+    exhaustive: true
+    expected_cues: []
+    forbidden_cues:
+      - { substring: "e", occurrence: 1, cue_id: acute_stress }
+
+  - id: lat_edge_macron_front_vowel
+    description: "Macroned front vowel ī still triggers palatal c in prīncipiō"
+    text: "prīncipiō"
+    normalization_check: true
+    exhaustive: true
+    expected_cues:
+      - { substring: "c", occurrence: 1, cue_id: c_ch, expected_label: "ch" }

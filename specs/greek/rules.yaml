@@ -1,0 +1,996 @@
+schema_version: 1
+
+metadata:
+  language: greek
+  script: grek
+  direction: ltr
+  tradition: erasmian
+  base_font: Gentium v7
+  normalization: NFC
+  word_chars_class: "@WORD_CHAR"
+
+classes:
+  # Plain vowels allowed as the first vowel of a proper diphthong (no breathing, accent, or subscript)
+  ALPHA_PLAIN: ["α", "Α"]
+  EPSILON_PLAIN: ["ε", "Ε"]
+  ETA_PLAIN: ["η", "Η"]
+  OMICRON_PLAIN: ["ο", "Ο"]
+  UPSILON_PLAIN: ["υ", "Υ"]
+
+  # Valid second vowels of a proper diphthong (NFC; breathings & accents allowed, diaeresis excluded)
+  DIPHTHONG_IOTA:
+    - "ι"
+    - "Ι"
+    - "ί"
+    - "ὶ"
+    - "ῖ"
+    - "ἰ"
+    - "ἴ"
+    - "ἲ"
+    - "ἶ"
+    - "ἱ"
+    - "ἵ"
+    - "ἳ"
+    - "ἷ"
+
+  DIPHTHONG_UPSILON:
+    - "υ"
+    - "Υ"
+    - "ύ"
+    - "ὺ"
+    - "ῦ"
+    - "ὐ"
+    - "ὔ"
+    - "ὒ"
+    - "ὖ"
+    - "ὑ"
+    - "ὕ"
+    - "ὓ"
+    - "ὗ"
+
+  DIPHTHONG_SECOND:
+    - "@DIPHTHONG_IOTA"
+    - "@DIPHTHONG_UPSILON"
+
+  # Diaeresis vowels (explicitly excluded from DIPHTHONG_IOTA / DIPHTHONG_UPSILON)
+  DIAERESIS_VOWEL:
+    - "ϊ"
+    - "ΐ"
+    - "ῒ"
+    - "ῗ"
+    - "Ϊ"
+    - "ϋ"
+    - "ΰ"
+    - "ῢ"
+    - "ῧ"
+    - "Ϋ"
+
+  # Rough breathing vowels (NFC precomposed, including iota subscript/prosgegrammeni variants)
+  ROUGH_BREATHING_VOWEL:
+    - "ἁ"
+    - "ἃ"
+    - "ἅ"
+    - "ἇ"
+    - "Ἁ"
+    - "Ἃ"
+    - "Ἅ"
+    - "Ἇ"
+    - "ᾁ"
+    - "ᾃ"
+    - "ᾅ"
+    - "ᾇ"
+    - "ᾉ"
+    - "ᾋ"
+    - "ᾍ"
+    - "ᾏ"
+    - "ἑ"
+    - "ἓ"
+    - "ἕ"
+    - "Ἑ"
+    - "Ἓ"
+    - "Ἕ"
+    - "ἡ"
+    - "ἣ"
+    - "ἥ"
+    - "ἧ"
+    - "Ἡ"
+    - "Ἣ"
+    - "Ἥ"
+    - "Ἧ"
+    - "ᾑ"
+    - "ᾓ"
+    - "ᾕ"
+    - "ᾗ"
+    - "ᾙ"
+    - "ᾛ"
+    - "ᾝ"
+    - "ᾟ"
+    - "ἱ"
+    - "ἳ"
+    - "ἵ"
+    - "ἷ"
+    - "Ἱ"
+    - "Ἳ"
+    - "Ἵ"
+    - "Ἷ"
+    - "ὁ"
+    - "ὃ"
+    - "ὅ"
+    - "Ὁ"
+    - "Ὃ"
+    - "Ὅ"
+    - "ὑ"
+    - "ὓ"
+    - "ὕ"
+    - "ὗ"
+    - "Ὑ"
+    - "Ὓ"
+    - "Ὕ"
+    - "Ὗ"
+    - "ὡ"
+    - "ὣ"
+    - "ὥ"
+    - "ὧ"
+    - "Ὡ"
+    - "Ὣ"
+    - "Ὥ"
+    - "Ὧ"
+    - "ᾡ"
+    - "ᾣ"
+    - "ᾥ"
+    - "ᾧ"
+    - "ᾩ"
+    - "ᾫ"
+    - "ᾭ"
+    - "ᾯ"
+
+  ROUGH_RHO: ["ῥ", "Ῥ"]
+
+  # Smooth breathing vowels & rho (NFC precomposed)
+  SMOOTH_BREATHING_CHAR:
+    - "ἀ"
+    - "ἂ"
+    - "ἄ"
+    - "ἆ"
+    - "Ἀ"
+    - "Ἂ"
+    - "Ἄ"
+    - "Ἆ"
+    - "ᾀ"
+    - "ᾂ"
+    - "ᾄ"
+    - "ᾆ"
+    - "ᾈ"
+    - "ᾊ"
+    - "ᾌ"
+    - "ᾎ"
+    - "ἐ"
+    - "ἒ"
+    - "ἔ"
+    - "Ἐ"
+    - "Ἒ"
+    - "Ἔ"
+    - "ἠ"
+    - "ἢ"
+    - "ἤ"
+    - "ἦ"
+    - "Ἠ"
+    - "Ἢ"
+    - "Ἤ"
+    - "Ἦ"
+    - "ᾐ"
+    - "ᾒ"
+    - "ᾔ"
+    - "ᾖ"
+    - "ᾘ"
+    - "ᾚ"
+    - "ᾜ"
+    - "ᾞ"
+    - "ἰ"
+    - "ἲ"
+    - "ἴ"
+    - "ἶ"
+    - "Ἰ"
+    - "Ἲ"
+    - "Ἴ"
+    - "Ἶ"
+    - "ὀ"
+    - "ὂ"
+    - "ὄ"
+    - "Ὀ"
+    - "Ὂ"
+    - "Ὄ"
+    - "ὐ"
+    - "ὒ"
+    - "ὔ"
+    - "ὖ"
+    - "ὠ"
+    - "ὢ"
+    - "ὤ"
+    - "ὦ"
+    - "Ὠ"
+    - "Ὢ"
+    - "Ὤ"
+    - "Ὦ"
+    - "ᾠ"
+    - "ᾢ"
+    - "ᾤ"
+    - "ᾦ"
+    - "ᾨ"
+    - "ᾪ"
+    - "ᾬ"
+    - "ᾮ"
+    - "ῤ"
+
+  # Iota subscript (ypogegrammeni) and adscript (prosgegrammeni) precomposed NFC vowels
+  IOTA_SUBSCRIPT_VOWEL:
+    - "ᾳ"
+    - "ᾲ"
+    - "ᾴ"
+    - "ᾷ"
+    - "ᾀ"
+    - "ᾁ"
+    - "ᾂ"
+    - "ᾃ"
+    - "ᾄ"
+    - "ᾅ"
+    - "ᾆ"
+    - "ᾇ"
+    - "ᾼ"
+    - "ᾈ"
+    - "ᾉ"
+    - "ᾊ"
+    - "ᾋ"
+    - "ᾌ"
+    - "ᾍ"
+    - "ᾎ"
+    - "ᾏ"
+    - "ῃ"
+    - "ῂ"
+    - "ῄ"
+    - "ῇ"
+    - "ᾐ"
+    - "ᾑ"
+    - "ᾒ"
+    - "ᾓ"
+    - "ᾔ"
+    - "ᾕ"
+    - "ᾖ"
+    - "ᾗ"
+    - "ῌ"
+    - "ᾘ"
+    - "ᾙ"
+    - "ᾚ"
+    - "ᾛ"
+    - "ᾜ"
+    - "ᾝ"
+    - "ᾞ"
+    - "ᾟ"
+    - "ῳ"
+    - "ῲ"
+    - "ῴ"
+    - "ῷ"
+    - "ᾠ"
+    - "ᾡ"
+    - "ᾢ"
+    - "ᾣ"
+    - "ᾤ"
+    - "ᾥ"
+    - "ᾦ"
+    - "ᾧ"
+    - "ῼ"
+    - "ᾨ"
+    - "ᾩ"
+    - "ᾪ"
+    - "ᾫ"
+    - "ᾬ"
+    - "ᾭ"
+    - "ᾮ"
+    - "ᾯ"
+
+  # Unambiguously short vowels (NFC)
+  EPSILON_ALL:
+    - "ε"
+    - "έ"
+    - "ὲ"
+    - "ἐ"
+    - "ἑ"
+    - "ἒ"
+    - "ἓ"
+    - "ἔ"
+    - "ἕ"
+    - "Ε"
+    - "Έ"
+    - "Ὲ"
+    - "Ἐ"
+    - "Ἑ"
+    - "Ἒ"
+    - "Ἓ"
+    - "Ἔ"
+    - "Ἕ"
+
+  OMICRON_ALL:
+    - "ο"
+    - "ό"
+    - "ὸ"
+    - "ὀ"
+    - "ὁ"
+    - "ὂ"
+    - "ὃ"
+    - "ὄ"
+    - "ὅ"
+    - "Ο"
+    - "Ό"
+    - "Ὸ"
+    - "Ὀ"
+    - "Ὁ"
+    - "Ὂ"
+    - "Ὃ"
+    - "Ὄ"
+    - "Ὅ"
+
+  # Unambiguously long vowels (NFC)
+  ETA_ALL:
+    - "η"
+    - "ή"
+    - "ὴ"
+    - "ῆ"
+    - "ἠ"
+    - "ἡ"
+    - "ἢ"
+    - "ἣ"
+    - "ἤ"
+    - "ἥ"
+    - "ἦ"
+    - "ἧ"
+    - "ῃ"
+    - "ῂ"
+    - "ῄ"
+    - "ῇ"
+    - "ᾐ"
+    - "ᾑ"
+    - "ᾒ"
+    - "ᾓ"
+    - "ᾔ"
+    - "ᾕ"
+    - "ᾖ"
+    - "ᾗ"
+    - "Η"
+    - "Ή"
+    - "Ὴ"
+    - "Ἠ"
+    - "Ἡ"
+    - "Ἢ"
+    - "Ἣ"
+    - "Ἤ"
+    - "Ἥ"
+    - "Ἦ"
+    - "Ἧ"
+    - "ῌ"
+    - "ᾘ"
+    - "ᾙ"
+    - "ᾚ"
+    - "ᾛ"
+    - "ᾜ"
+    - "ᾝ"
+    - "ᾞ"
+    - "ᾟ"
+
+  OMEGA_ALL:
+    - "ω"
+    - "ώ"
+    - "ὼ"
+    - "ῶ"
+    - "ὠ"
+    - "ὡ"
+    - "ὢ"
+    - "ὣ"
+    - "ὤ"
+    - "ὥ"
+    - "ὦ"
+    - "ὧ"
+    - "ῳ"
+    - "ῲ"
+    - "ῴ"
+    - "ῷ"
+    - "ᾠ"
+    - "ᾡ"
+    - "ᾢ"
+    - "ᾣ"
+    - "ᾤ"
+    - "ᾥ"
+    - "ᾦ"
+    - "ᾧ"
+    - "Ω"
+    - "Ώ"
+    - "Ὼ"
+    - "Ὠ"
+    - "Ὡ"
+    - "Ὢ"
+    - "Ὣ"
+    - "Ὤ"
+    - "Ὥ"
+    - "Ὦ"
+    - "Ὧ"
+    - "ῼ"
+    - "ᾨ"
+    - "ᾩ"
+    - "ᾪ"
+    - "ᾫ"
+    - "ᾬ"
+    - "ᾭ"
+    - "ᾮ"
+    - "ᾯ"
+
+  # Explicit Unicode macrons and breves on dichronous vowels (never guessed on unmarked α, ι, υ)
+  DICHRONOUS_MACRON: ["ᾱ", "ῑ", "ῡ", "Ᾱ", "Ῑ", "Ῡ"]
+  DICHRONOUS_BREVE: ["ᾰ", "ῐ", "ῠ", "Ᾰ", "Ῐ", "Ῠ"]
+
+  # Remaining dichronous alpha/iota/upsilon forms for WORD_CHAR completeness
+  ALPHA_OTHER:
+    - "α"
+    - "ά"
+    - "ὰ"
+    - "ᾶ"
+    - "Α"
+    - "Ά"
+    - "Ὰ"
+
+  IOTA_OTHER:
+    - "ι"
+    - "ί"
+    - "ὶ"
+    - "ῖ"
+    - "Ι"
+    - "Ί"
+    - "Ὶ"
+
+  UPSILON_OTHER:
+    - "υ"
+    - "ύ"
+    - "ὺ"
+    - "ῦ"
+    - "Υ"
+    - "Ύ"
+    - "Ὺ"
+
+  # Gamma-nasal consonants
+  GAMMA: ["γ", "Γ"]
+  KAPPA: ["κ", "Κ"]
+  XI: ["ξ", "Ξ"]
+  CHI: ["χ", "Χ"]
+
+  # All Greek consonants (for WORD_CHAR)
+  CONSONANT:
+    - "β"
+    - "γ"
+    - "δ"
+    - "ζ"
+    - "θ"
+    - "κ"
+    - "λ"
+    - "μ"
+    - "ν"
+    - "ξ"
+    - "π"
+    - "ρ"
+    - "σ"
+    - "ς"
+    - "τ"
+    - "φ"
+    - "χ"
+    - "ψ"
+    - "Β"
+    - "Γ"
+    - "Δ"
+    - "Ζ"
+    - "Θ"
+    - "Κ"
+    - "Λ"
+    - "Μ"
+    - "Ν"
+    - "Ξ"
+    - "Π"
+    - "Ρ"
+    - "Σ"
+    - "Τ"
+    - "Φ"
+    - "Χ"
+    - "Ψ"
+    - "@ROUGH_RHO"
+
+  WORD_CHAR:
+    - "@CONSONANT"
+    - "@EPSILON_ALL"
+    - "@OMICRON_ALL"
+    - "@ETA_ALL"
+    - "@OMEGA_ALL"
+    - "@ROUGH_BREATHING_VOWEL"
+    - "@SMOOTH_BREATHING_CHAR"
+    - "@IOTA_SUBSCRIPT_VOWEL"
+    - "@DIAERESIS_VOWEL"
+    - "@DICHRONOUS_MACRON"
+    - "@DICHRONOUS_BREVE"
+    - "@ALPHA_OTHER"
+    - "@IOTA_OTHER"
+    - "@UPSILON_OTHER"
+
+cues:
+  # Diphthongs (Erasmian)
+  diphthong_ai:
+    label: "eye"
+    ipa: "/ai/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong αι pronounced as in 'aisle'"
+  diphthong_ei:
+    label: "ay"
+    ipa: "/ei/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong ει pronounced as in 'eight'"
+  diphthong_oi:
+    label: "oy"
+    ipa: "/oi/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong οι pronounced as in 'oil'"
+  diphthong_ui:
+    label: "wee"
+    ipa: "/yi/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong υι pronounced as in 'suite'"
+  diphthong_au:
+    label: "ow"
+    ipa: "/au/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong αυ pronounced as in 'kraut'"
+  diphthong_eu:
+    label: "eu"
+    ipa: "/eu/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong ευ pronounced as 'eh-oo'"
+  diphthong_hu:
+    label: "ay-oo"
+    ipa: "/eːu/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong ηυ pronounced as long 'eh-oo'"
+  diphthong_ou:
+    label: "oo"
+    ipa: "/uː/"
+    category: diphthong
+    color_role: accent_primary
+    placement_zone: below
+    description: "Erasmian diphthong ου pronounced as in 'soup'"
+
+  # Breathings
+  rough_breathing:
+    label: "h"
+    ipa: "/h/"
+    category: breathing
+    color_role: accent_primary
+    placement_zone: above
+    description: "Rough breathing adds initial /h/ aspiration"
+  rough_rho:
+    label: "rh"
+    ipa: "/r̥/"
+    category: breathing
+    color_role: accent_primary
+    placement_zone: above
+    description: "Aspirated rho (ῥ / Ῥ) pronounced /rh/"
+  smooth_breathing:
+    label: "silent"
+    ipa: ""
+    category: breathing
+    color_role: muted_silent
+    placement_zone: mark_tint
+    description: "Smooth breathing is silent (no /h/ onset)"
+
+  # Gamma-nasals
+  gamma_nasal_gg:
+    label: "ng-g"
+    ipa: "/ŋɡ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Gamma-nasal γγ pronounced /ŋɡ/ as in 'finger'"
+  gamma_nasal_gk:
+    label: "ng-k"
+    ipa: "/ŋk/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Gamma-nasal γκ pronounced /ŋk/ as in 'ink'"
+  gamma_nasal_gx:
+    label: "ng-ks"
+    ipa: "/ŋks/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Gamma-nasal γξ pronounced /ŋks/ as in 'sphinx'"
+  gamma_nasal_gch:
+    label: "ng-kh"
+    ipa: "/ŋkʰ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Gamma-nasal γχ pronounced /ŋkʰ/"
+
+  # Silent iota subscript
+  iota_subscript_silent:
+    label: "silent ͅ"
+    ipa: ""
+    category: subscript
+    color_role: muted_silent
+    placement_zone: below_shifted
+    description: "Iota subscript (ᾳ, ῃ, ῳ) is silent in Erasmian pronunciation"
+
+  # Unambiguous vowel quality/length
+  vowel_short_e:
+    label: "eh"
+    ipa: "/e/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below
+    description: "Short epsilon (ε) pronounced as in 'met'"
+  vowel_short_o:
+    label: "o"
+    ipa: "/o/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below
+    description: "Short omicron (ο) pronounced as in 'omelet'"
+  vowel_long_eta:
+    label: "ay"
+    ipa: "/eː/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below
+    description: "Long eta (η) pronounced as in 'obey'"
+  vowel_long_omega:
+    label: "oh"
+    ipa: "/oː/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below
+    description: "Long omega (ω) pronounced as in 'tone'"
+  vowel_long_macron:
+    label: "long"
+    ipa: "/ː/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below
+    description: "Explicit Unicode macron on dichronous vowel (ᾱ, ῑ, ῡ)"
+  vowel_short_breve:
+    label: "short"
+    ipa: ""
+    category: vowel
+    color_role: accent_secondary
+    placement_zone: below
+    description: "Explicit Unicode breve on dichronous vowel (ᾰ, ῐ, ῠ)"
+
+exceptions: []
+
+rules:
+  # ---------------------------------------------------------------------------
+  # Priority 10: Suppress standalone vowel-length cues on 1st vowel of diphthongs
+  # ---------------------------------------------------------------------------
+  - id: grk_suppress_vowel_in_diph_e
+    tier: 2
+    priority: 10
+    category: vowel
+    match: ["@EPSILON_PLAIN", "@DIPHTHONG_SECOND"]
+    cue: null
+    fea_mapping:
+      feature: calt
+      lookup_type: ignore_only
+      lookup_group: grk_vowels
+    notes: "Prevent standalone short-ε cue when ε is the first vowel of diphthong ει or ευ."
+
+  - id: grk_suppress_vowel_in_diph_o
+    tier: 2
+    priority: 10
+    category: vowel
+    match: ["@OMICRON_PLAIN", "@DIPHTHONG_SECOND"]
+    cue: null
+    fea_mapping:
+      feature: calt
+      lookup_type: ignore_only
+      lookup_group: grk_vowels
+    notes: "Prevent standalone short-ο cue when ο is the first vowel of diphthong οι or ου."
+
+  - id: grk_suppress_vowel_in_diph_eta
+    tier: 2
+    priority: 10
+    category: vowel
+    match: ["@ETA_PLAIN", "@DIPHTHONG_UPSILON"]
+    cue: null
+    fea_mapping:
+      feature: calt
+      lookup_type: ignore_only
+      lookup_group: grk_vowels
+    notes: "Prevent standalone long-η cue when η is the first vowel of diphthong ηυ."
+
+  # ---------------------------------------------------------------------------
+  # Priority 20: All 8 proper diphthongs (diaeresis & 1st-vowel hiatus excluded)
+  # ---------------------------------------------------------------------------
+  - id: grk_diphthong_ai
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@ALPHA_PLAIN", "@DIPHTHONG_IOTA"]
+    cue: diphthong_ai
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches αι with optional breathing/accent on ι; blocked by diaeresis (αΐ) or 1st-vowel mark (άι, ἀι)."
+
+  - id: grk_diphthong_ei
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@EPSILON_PLAIN", "@DIPHTHONG_IOTA"]
+    cue: diphthong_ei
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches ει with optional breathing/accent on ι; blocked by diaeresis or 1st-vowel mark."
+
+  - id: grk_diphthong_oi
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@OMICRON_PLAIN", "@DIPHTHONG_IOTA"]
+    cue: diphthong_oi
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches οι with optional breathing/accent on ι; blocked by diaeresis or 1st-vowel mark."
+
+  - id: grk_diphthong_ui
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@UPSILON_PLAIN", "@DIPHTHONG_IOTA"]
+    cue: diphthong_ui
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches υι (e.g., υἱός) with optional breathing/accent on ι; blocked by diaeresis or 1st-vowel mark."
+
+  - id: grk_diphthong_au
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@ALPHA_PLAIN", "@DIPHTHONG_UPSILON"]
+    cue: diphthong_au
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches αυ with optional breathing/accent on υ; blocked by diaeresis or 1st-vowel mark."
+
+  - id: grk_diphthong_eu
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@EPSILON_PLAIN", "@DIPHTHONG_UPSILON"]
+    cue: diphthong_eu
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches ευ (e.g., εὐαγγελίσασθαί) with optional breathing/accent on υ."
+
+  - id: grk_diphthong_hu
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@ETA_PLAIN", "@DIPHTHONG_UPSILON"]
+    cue: diphthong_hu
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches ηυ with optional breathing/accent on υ."
+
+  - id: grk_diphthong_ou
+    tier: 2
+    priority: 20
+    category: diphthong
+    match: ["@OMICRON_PLAIN", "@DIPHTHONG_UPSILON"]
+    cue: diphthong_ou
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_diphthongs
+    notes: "Matches ου (e.g., οὗτος, τοῦ) with optional breathing/accent on υ."
+
+  # ---------------------------------------------------------------------------
+  # Priority 25: All 4 gamma-nasals (γγ, γκ, γξ, γχ)
+  # ---------------------------------------------------------------------------
+  - id: grk_gamma_nasal_gg
+    tier: 2
+    priority: 25
+    category: consonant
+    match: ["@GAMMA", "@GAMMA"]
+    cue: gamma_nasal_gg
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_gamma_nasals
+    notes: "Gamma before gamma -> /ŋɡ/ (e.g., εὐαγγελίσασθαί)."
+
+  - id: grk_gamma_nasal_gk
+    tier: 2
+    priority: 25
+    category: consonant
+    match: ["@GAMMA", "@KAPPA"]
+    cue: gamma_nasal_gk
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_gamma_nasals
+    notes: "Gamma before kappa -> /ŋk/ (e.g., ἀνάγκη)."
+
+  - id: grk_gamma_nasal_gx
+    tier: 2
+    priority: 25
+    category: consonant
+    match: ["@GAMMA", "@XI"]
+    cue: gamma_nasal_gx
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_gamma_nasals
+    notes: "Gamma before xi -> /ŋks/ (e.g., σάλπιγξ)."
+
+  - id: grk_gamma_nasal_gch
+    tier: 2
+    priority: 25
+    category: consonant
+    match: ["@GAMMA", "@CHI"]
+    cue: gamma_nasal_gch
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: grk_gamma_nasals
+    notes: "Gamma before chi -> /ŋkʰ/ (e.g., ἔλεγχος)."
+
+  # ---------------------------------------------------------------------------
+  # Priority 30: Tier 1 explicit Unicode marks (breathings, iota subscript, vowels)
+  # ---------------------------------------------------------------------------
+  - id: grk_rough_breathing_vowel
+    tier: 1
+    priority: 30
+    category: breathing
+    match: ["@ROUGH_BREATHING_VOWEL"]
+    cue: rough_breathing
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_breathings
+    notes: "Rough breathing on initial vowel or 2nd vowel of diphthong (e.g., ὁ, οὗτος, υἱός, ᾧ)."
+
+  - id: grk_rough_rho
+    tier: 1
+    priority: 30
+    category: breathing
+    match: ["@ROUGH_RHO"]
+    cue: rough_rho
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_breathings
+    notes: "Rough breathing on rho (e.g., ῥηθεὶς)."
+
+  - id: grk_smooth_breathing
+    tier: 1
+    priority: 30
+    category: breathing
+    match: ["@SMOOTH_BREATHING_CHAR"]
+    cue: smooth_breathing
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_breathings
+    notes: "Silent smooth breathing (e.g., Ἐν, ἦν, ᾄδοντες, εὐδόκησα)."
+
+  - id: grk_iota_subscript_silent
+    tier: 1
+    priority: 30
+    category: subscript
+    match: ["@IOTA_SUBSCRIPT_VOWEL"]
+    cue: iota_subscript_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_subscripts
+    notes: "Silent iota subscript/prosgegrammeni on ᾳ, ῃ, ῳ and precomposed variants (ῇ, ᾧ, ᾄ, ῷ)."
+
+  - id: grk_vowel_short_e
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@EPSILON_ALL"]
+    cue: vowel_short_e
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Unambiguously short epsilon (suppressed inside ει/ευ diphthongs by priority 10)."
+
+  - id: grk_vowel_short_o
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@OMICRON_ALL"]
+    cue: vowel_short_o
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Unambiguously short omicron (suppressed inside οι/ου diphthongs by priority 10)."
+
+  - id: grk_vowel_long_eta
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@ETA_ALL"]
+    cue: vowel_long_eta
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Unambiguously long eta (suppressed inside ηυ diphthong by priority 10)."
+
+  - id: grk_vowel_long_omega
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@OMEGA_ALL"]
+    cue: vowel_long_omega
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Unambiguously long omega."
+
+  - id: grk_vowel_long_macron
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@DICHRONOUS_MACRON"]
+    cue: vowel_long_macron
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Explicit Unicode macron on dichronous vowel (ᾱ, ῑ, ῡ); unmarked α/ι/υ are never guessed."
+
+  - id: grk_vowel_short_breve
+    tier: 1
+    priority: 30
+    category: vowel
+    match: ["@DICHRONOUS_BREVE"]
+    cue: vowel_short_breve
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: grk_vowels
+    notes: "Explicit Unicode breve on dichronous vowel (ᾰ, ῐ, ῠ); unmarked α/ι/υ are never guessed."

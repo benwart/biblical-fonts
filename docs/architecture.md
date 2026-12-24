@@ -14,11 +14,13 @@ Rather than bundling Greek, Hebrew, and Latin into a single pan-script font, eac
 
 Initial builds target one approved SIL OFL 1.1 starter base font per script (additional base fonts can be added later), each providing editable `.ufo` or `.glyphs` sources:
 
-| Language | Approved Starter Base Font | Upstream | License & RFN | Source Format |
-| :--- | :--- | :--- | :--- | :--- |
-| **Biblical Greek (Koine)** | **Gentium v7** | SIL Global | `SIL OFL 1.1` (RFNs: `"Gentium"`, `"SIL"`) | Native UFO3 + `.designspace` + `.feax` |
-| **Biblical Hebrew** | **Noto Serif Hebrew** | `notofonts/hebrew` | `SIL OFL 1.1` (No RFN) | `.glyphs` |
-| **Biblical / Ecclesiastical Latin** | **Source Serif 4** | Adobe | `SIL OFL 1.1` (RFN: `"Source"`) | Native UFO + modular `.fea` |
+| Language | Lectio Family Name | Approved Starter Base Font | Upstream | License & RFN | Source Format |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Biblical Greek (Koine)** | **Lectio Greek** | **Gentium v7** | SIL Global | `SIL OFL 1.1` (RFNs: `"Gentium"`, `"SIL"`) | Native UFO3 + `.designspace` + `.feax` |
+| **Biblical Hebrew** | **Lectio Hebrew** | **Noto Serif Hebrew** | `notofonts/hebrew` | `SIL OFL 1.1` (No RFN) | `.glyphs` |
+| **Biblical / Ecclesiastical Latin** | **Lectio Latin** | **Source Serif 4** | Adobe | `SIL OFL 1.1` (RFN: `"Source"`) | Native UFO + modular `.fea` |
+
+All three released families use original **Lectio** family names (`Lectio Greek`, `Lectio Hebrew`, `Lectio Latin`), avoiding every upstream Reserved Font Name (`"Gentium"`, `"SIL"`, `"Source"`). See [Logo & Brand](logo.md) for brand marks and palette tokens.
 
 ## Font-Building Pipeline
 
@@ -54,8 +56,8 @@ flowchart TD
 
 | Phase | Milestone | Scope & Exit Criteria |
 | :--- | :--- | :--- |
-| **Phase 0** | **Documentation & Specification** | Zensical documentation site live on GitHub Pages; scope, pronunciation targets, and architecture defined for all three languages. |
-| **Phase 1** | **Pronunciation Rule Specs & Test Corpora** | Machine-readable rule tables and representative biblical test passages (NT Greek, Masoretic Hebrew, Vulgate Latin) covering edge cases. |
+| **Phase 0** | **Documentation & Specification** *(Complete)* | Zensical documentation site live on GitHub Pages; scope, pronunciation targets, and architecture defined for all three languages. |
+| **Phase 1** | **Pronunciation Rule Specs & Test Corpora** *(Complete)* | Machine-readable YAML rule specs (`specs/{greek,hebrew,latin}/rules.yaml`), representative biblical test corpora (`corpus.yaml`), pure-Python schema validator and reference evaluator (`src/biblical_fonts/specs/`), and full automated `pytest` suite. See [Pronunciation Rule Specs](specs.md). |
 | **Phase 2** | **OpenType Prototype (First Font)** | End-to-end build script (`fontmake`/`ufo2ft` + `fontTools` + FEA) producing a working `.ttf` and `.woff2` with `GSUB`, `GPOS`, and `COLR` v0/`CPAL` light/dark palettes. |
 | **Phase 3** | **Expand to All Three Languages** | Implement contextual rule engines and glyph hint layers for Biblical Greek, Biblical Hebrew (RTL), and Ecclesiastical Latin. |
 | **Phase 4** | **Cross-Platform Testing & Interactive Specimen** | Automated shaping verification (HarfBuzz) and visual checks across Chrome, Safari, Firefox, and macOS/Windows desktop apps, plus interactive web specimens in the docs. |

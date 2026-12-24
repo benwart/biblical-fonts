@@ -1,0 +1,1388 @@
+schema_version: 1
+metadata:
+  language: hebrew
+  script: hebr
+  direction: rtl
+  tradition: standard_academic
+  base_font: Noto Serif Hebrew
+  normalization: HEBREW_CCC
+  word_chars_class: "@WORD_CHAR"
+
+classes:
+  CONSONANT:
+    - "א"
+    - "ב"
+    - "ג"
+    - "ד"
+    - "ה"
+    - "ו"
+    - "ז"
+    - "ח"
+    - "ט"
+    - "י"
+    - "ך"
+    - "כ"
+    - "ל"
+    - "ם"
+    - "מ"
+    - "ן"
+    - "נ"
+    - "ס"
+    - "ע"
+    - "ף"
+    - "פ"
+    - "ץ"
+    - "צ"
+    - "ק"
+    - "ר"
+    - "ש"
+    - "ת"
+  BEGADKEFAT_6:
+    - "ב"
+    - "ג"
+    - "ד"
+    - "כ"
+    - "פ"
+    - "ת"
+  NON_BEGADKEFAT_CHAZAK:
+    - "ז"
+    - "ט"
+    - "י"
+    - "ל"
+    - "מ"
+    - "נ"
+    - "ס"
+    - "צ"
+    - "ק"
+    - "ש"
+  CLOSING_CONSONANT_MAQAF:
+    - "ב"
+    - "ג"
+    - "ד"
+    - "ז"
+    - "ח"
+    - "ט"
+    - "ך"
+    - "כ"
+    - "ל"
+    - "ם"
+    - "מ"
+    - "ן"
+    - "נ"
+    - "ס"
+    - "ע"
+    - "ף"
+    - "פ"
+    - "ץ"
+    - "צ"
+    - "ק"
+    - "ר"
+    - "ש"
+    - "ת"
+  FURTIVE_GUTTURAL_BARE:
+    - "ח"
+    - "ע"
+  HATEF:
+    - "\u05B1"
+    - "\u05B2"
+    - "\u05B3"
+  SHORT_VOWEL:
+    - "\u05B4"
+    - "\u05B6"
+    - "\u05B7"
+    - "\u05BB"
+  LONG_VOWEL:
+    - "\u05B5"
+    - "\u05B9"
+    - "\u05BA"
+  ANY_VOWEL_NO_SHEVA:
+    - "@SHORT_VOWEL"
+    - "@LONG_VOWEL"
+    - "@HATEF"
+    - "\u05B8"
+    - "\u05C7"
+  ANY_VOWEL_OR_SHEVA:
+    - "@ANY_VOWEL_NO_SHEVA"
+    - "\u05B0"
+  SHIN_SIN_DOT:
+    - "\u05C1"
+    - "\u05C2"
+  TE_AMIM:
+    - "\u0591"
+    - "\u0592"
+    - "\u0593"
+    - "\u0594"
+    - "\u0595"
+    - "\u0596"
+    - "\u0597"
+    - "\u0598"
+    - "\u0599"
+    - "\u059A"
+    - "\u059B"
+    - "\u059C"
+    - "\u059D"
+    - "\u059E"
+    - "\u059F"
+    - "\u05A0"
+    - "\u05A1"
+    - "\u05A2"
+    - "\u05A3"
+    - "\u05A4"
+    - "\u05A5"
+    - "\u05A6"
+    - "\u05A7"
+    - "\u05A8"
+    - "\u05A9"
+    - "\u05AA"
+    - "\u05AB"
+    - "\u05AC"
+    - "\u05AD"
+    - "\u05AE"
+    - "\u05AF"
+  NIQQUD_MARK:
+    - "@ANY_VOWEL_OR_SHEVA"
+    - "\u05BC"
+    - "\u05BD"
+    - "\u05BF"
+    - "@SHIN_SIN_DOT"
+  WORD_CHAR:
+    - "@CONSONANT"
+    - "@NIQQUD_MARK"
+    - "@TE_AMIM"
+
+cues:
+  sheva_vocal:
+    label: "e (vocal)"
+    ipa: "/e/"
+    category: sheva
+    color_role: accent_primary
+    placement_zone: mark_tint
+    description: "Vocal sheva (sheva na), pronounced as a quick /e/."
+  sheva_silent:
+    label: "silent"
+    ipa: ""
+    category: sheva
+    color_role: muted_silent
+    placement_zone: mark_tint
+    description: "Silent sheva (sheva nach), closes the preceding syllable."
+  qamats_qatan:
+    label: "o"
+    ipa: "/o/"
+    category: qamats
+    color_role: accent_vowel
+    placement_zone: mark_tint
+    description: "Qamats qatan (short /o/) in a closed, unstressed syllable or explicit U+05C7."
+  qamats_gadol:
+    label: "a"
+    ipa: "/a/"
+    category: qamats
+    color_role: accent_secondary
+    placement_zone: mark_tint
+    description: "Qamats gadol (/a/), forced by meteg or lexical exception."
+  begadkefat_hard_b:
+    label: "b"
+    ipa: "/b/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: inline_tint
+    description: "Hard bet with dagesh (/b/)."
+  begadkefat_soft_v:
+    label: "v"
+    ipa: "/v/"
+    category: consonant
+    color_role: accent_secondary
+    placement_zone: inline_tint
+    description: "Soft vet without dagesh (/v/)."
+  begadkefat_hard_k:
+    label: "k"
+    ipa: "/k/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: inline_tint
+    description: "Hard kaf with dagesh (/k/)."
+  begadkefat_soft_kh:
+    label: "kh"
+    ipa: "/χ/"
+    category: consonant
+    color_role: accent_secondary
+    placement_zone: inline_tint
+    description: "Soft khaf without dagesh (/χ/)."
+  begadkefat_hard_p:
+    label: "p"
+    ipa: "/p/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: inline_tint
+    description: "Hard pe with dagesh (/p/)."
+  begadkefat_soft_f:
+    label: "f"
+    ipa: "/f/"
+    category: consonant
+    color_role: accent_secondary
+    placement_zone: inline_tint
+    description: "Soft fe without dagesh (/f/)."
+  dagesh_chazak:
+    label: "×2"
+    ipa: "/ː/"
+    category: dagesh
+    color_role: stress_highlight
+    placement_zone: mark_tint
+    description: "Dagesh chazak (gemination / doubled consonant)."
+  shin_sh:
+    label: "sh"
+    ipa: "/ʃ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: mark_tint
+    description: "Shin dot (right) -> /ʃ/."
+  sin_s:
+    label: "s"
+    ipa: "/s/"
+    category: consonant
+    color_role: accent_secondary
+    placement_zone: mark_tint
+    description: "Sin dot (left) -> /s/."
+  furtive_patah:
+    label: "←a"
+    ipa: "/a/"
+    category: vowel
+    color_role: accent_vowel
+    placement_zone: below_shifted
+    description: "Furtive patah under final guttural (ח, ע, הּ), pronounced before the consonant."
+  quiescent_alef:
+    label: "silent"
+    ipa: ""
+    category: silent
+    color_role: muted_silent
+    placement_zone: inline_tint
+    description: "Quiescent alef (mater lectionis without vowel or sheva)."
+  silent_final_he:
+    label: "silent"
+    ipa: ""
+    category: silent
+    color_role: muted_silent
+    placement_zone: inline_tint
+    description: "Silent word-final he without mappiq (mater lectionis)."
+
+exceptions:
+  - id: heb_exc_qodashim
+    word: "קָדָשִׁים"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_gadol }
+    notes: "Masoretic exception qodashim: first qamats is qatan (/o/) in an open syllable."
+  - id: heb_exc_qodashav
+    word: "קָדָשָׁיו"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_gadol }
+    notes: "Suffixed plural qodashav: first qamats is qatan (/o/)."
+  - id: heb_exc_qodshei
+    word: "קָדְשֵׁי"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_qatan }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: sheva_silent }
+    notes: "Construct plural qodshei: qamats qatan + silent sheva."
+  - id: heb_exc_shorashim
+    word: "שָׁרָשִׁים"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_qatan }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_gadol }
+    notes: "Masoretic exception shorashim: first qamats is qatan (/o/) in an open syllable."
+  - id: heb_exc_battim
+    word: "בָ\u05BCתִ\u05BCים"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Masoretic exception battim (/a/): qamats gadol despite closed geminated syllable."
+  - id: heb_exc_battei
+    word: "בָ\u05BCתֵ\u05BCי"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Construct plural battei (/a/): qamats gadol despite geminated tav."
+  - id: heb_exc_batteikhem
+    word: "בָ\u05BCתֵ\u05BCיכֶם"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Suffixed plural batteikhem (/a/): qamats gadol despite geminated tav."
+  - id: heb_exc_vayyaqom
+    word: "וַיָ\u05BCקָם"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyaqom: retracted penultimate stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyamot
+    word: "וַיָ\u05BCמָת"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyamot: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyashov
+    word: "וַיָ\u05BCשָׁב"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyashov: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyanos
+    word: "וַיָ\u05BCנָס"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyanos: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyasor
+    word: "וַיָ\u05BCסָר"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyasor: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyagor
+    word: "וַיָ\u05BCגָר"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyagor: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyasom
+    word: "וַיָ\u05BCשָׂם"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyasom: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyaof
+    word: "וַיָ\u05BCעָף"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyaof: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vayyarots
+    word: "וַיָ\u05BCרָץ"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol vayyarots: retracted stress makes final syllable qamats qatan (/o/)."
+  - id: heb_exc_vattashov
+    word: "וַתָ\u05BCשָׁב"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol 3fs/2ms vattashov: final syllable qamats qatan (/o/)."
+  - id: heb_exc_vattamot
+    word: "וַתָ\u05BCמָת"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol 3fs/2ms vattamot: final syllable qamats qatan (/o/)."
+  - id: heb_exc_vattaqom
+    word: "וַתָ\u05BCקָם"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B8", occurrence: 2, category: qamats, cue: qamats_qatan }
+    notes: "Wayyiqtol 3fs/2ms vattaqom: final syllable qamats qatan (/o/)."
+  - id: heb_exc_anna
+    word: "אָנָ\u05BCא"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Masoretic exception anna: stressed first qamats is gadol (/a/) despite geminated nun."
+  - id: heb_exc_lammah
+    word: "לָמָ\u05BCה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Masoretic exception lammah: stressed first qamats is gadol (/a/) despite geminated mem."
+  - id: heb_exc_yammah
+    word: "יָמָ\u05BCה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+    notes: "Directional yammah (westward): stressed first qamats is gadol (/a/) despite geminated mem."
+  - id: heb_exc_hayetah
+    word: "הָיְתָה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: sheva_vocal }
+    notes: "High-frequency Qal 3fs perfect hayetah (Gen 1:2): qamats gadol + vocal sheva even when un-metegged."
+  - id: heb_exc_levavekha
+    word: "לְבָבְךָ"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 2, category: sheva, cue: sheva_vocal }
+    notes: "High-frequency suffixed noun levavekha (Deut 6:5): qamats gadol + vocal sheva even when un-metegged."
+  - id: heb_exc_halekhu
+    word: "הָלְכוּ"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: sheva_vocal }
+    notes: "High-frequency Qal 3cp perfect halekhu: qamats gadol + vocal sheva."
+  - id: heb_exc_ameru
+    word: "אָמְרוּ"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: sheva_vocal }
+    notes: "High-frequency Qal 3cp perfect ameru: qamats gadol + vocal sheva."
+  - id: heb_exc_yashevu
+    word: "יָשְׁבוּ"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: qamats_gadol }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: sheva_vocal }
+    notes: "High-frequency Qal 3cp perfect yashevu: qamats gadol + vocal sheva."
+  - id: heb_exc_zakhrah_neutral
+    word: "זָכְרָה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: null }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: null }
+    notes: "Un-metegged minimal pair (zakherah 'she remembered' vs. zokhrah 'remember!'): suppress guessing and stay neutral."
+  - id: heb_exc_shomrah_neutral
+    word: "שָׁמְרָה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: null }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: null }
+    notes: "Un-metegged minimal pair (shamerah 'she kept' vs. shomrah 'keep!'): suppress guessing and stay neutral."
+  - id: heb_exc_okhlah_neutral
+    word: "אָכְלָה"
+    case_insensitive: false
+    ignore_classes: ["@TE_AMIM"]
+    annotations:
+      - { substring: "\u05B8", occurrence: 1, category: qamats, cue: null }
+      - { substring: "\u05B0", occurrence: 1, category: sheva, cue: null }
+    notes: "Un-metegged minimal pair (akhelah 'she ate' vs. okhlah 'food'): suppress guessing and stay neutral."
+
+rules:
+  # =========================================================================
+  # TIER 1: Explicit Unicode & Masoretic Marks (U+05C7, meteg U+05BD)
+  # =========================================================================
+  - id: heb_t1_qamats_qatan_explicit
+    tier: 1
+    priority: 10
+    category: qamats
+    match: ["\u05C7"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_qamats_t1
+    notes: "Explicit Unicode U+05C7 (qamats qatan) is always /o/."
+
+  - id: heb_t1_meteg_qamats_gadol
+    tier: 1
+    priority: 12
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["\u05BD"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_gadol
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t1
+    notes: "Meteg (U+05BD) directly after qamats forces qamats gadol (/a/)."
+
+  - id: heb_t1_meteg_after_dagesh_qamats_gadol
+    tier: 1
+    priority: 12
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["\u05BC", "\u05BD"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_gadol
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t1
+    notes: "Meteg after dagesh (CCC order: qamats + dagesh + meteg) forces qamats gadol (e.g. בָּֽזוּ, הַמָּֽיִם)."
+
+  - id: heb_t1_meteg_forces_sheva_vocal
+    tier: 1
+    priority: 14
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05BD", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t1
+    notes: "Meteg on preceding vowel forces the following sheva to be vocal (e.g. הָֽיְתָה)."
+
+  - id: heb_t1_meteg_shin_forces_sheva_vocal
+    tier: 1
+    priority: 14
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05BD", "@SHIN_SIN_DOT", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t1
+    notes: "Meteg on shin/sin vowel (CCC: vowel + meteg + shin/sin dot) forces following sheva to be vocal."
+
+  # =========================================================================
+  # TIER 2A: Qamats Qatan Structural Contexts
+  # =========================================================================
+  - id: heb_t2_qamats_qatan_before_maqaf
+    tier: 2
+    priority: 20
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["@CLOSING_CONSONANT_MAQAF", "\u05BE"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats in closed proclitic syllable before maqaf without meteg (e.g. בְּכָל־)."
+
+  - id: heb_t2_qamats_qatan_dagesh_before_maqaf
+    tier: 2
+    priority: 20
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["\u05BC", "@CLOSING_CONSONANT_MAQAF", "\u05BE"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats on dageshed consonant in closed syllable before maqaf (e.g. כָּל־)."
+
+  - id: heb_t2_qamats_qatan_shin_before_maqaf
+    tier: 2
+    priority: 20
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["@SHIN_SIN_DOT", "@CLOSING_CONSONANT_MAQAF", "\u05BE"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats on shin/sin in closed syllable before maqaf without meteg."
+
+  - id: heb_t2_qamats_qatan_before_hatef_qamats
+    tier: 2
+    priority: 22
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["@CONSONANT", "\u05B3"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats before consonant + hatef-qamats (U+05B3) without meteg (e.g. נָעֳמִי)."
+
+  - id: heb_t2_qamats_qatan_dagesh_before_hatef_qamats
+    tier: 2
+    priority: 22
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["\u05BC", "@CONSONANT", "\u05B3"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats on dageshed consonant before hatef-qamats (e.g. פָּעֳלוֹ)."
+
+  - id: heb_t2_qamats_qatan_before_silent_sheva
+    tier: 2
+    priority: 25
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["@CONSONANT", "\u05B0"]
+    not_right:
+      - ["@CONSONANT", "\u05B0", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats before non-geminated consonant + sheva without meteg (e.g. חָכְמָה)."
+
+  - id: heb_t2_qamats_qatan_dagesh_before_silent_sheva
+    tier: 2
+    priority: 25
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["\u05BC", "@CONSONANT", "\u05B0"]
+    not_right:
+      - ["\u05BC", "@CONSONANT", "\u05B0", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats on dageshed consonant before non-geminated consonant + sheva without meteg."
+
+  - id: heb_t2_qamats_qatan_shin_before_silent_sheva
+    tier: 2
+    priority: 25
+    category: qamats
+    match: ["\u05B8"]
+    right_context: ["@SHIN_SIN_DOT", "@CONSONANT", "\u05B0"]
+    not_right:
+      - ["@SHIN_SIN_DOT", "@CONSONANT", "\u05B0", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: qamats_qatan
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_qamats_t2
+    notes: "Qamats on shin/sin before non-geminated consonant + sheva without meteg."
+
+  # =========================================================================
+  # TIER 2B: Vocal vs. Silent Sheva Structural Contexts
+  # =========================================================================
+  - id: heb_t2_sheva_word_initial_vocal
+    tier: 2
+    priority: 20
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["#", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Word-initial or post-maqaf sheva is always vocal (e.g. בְּרֵאשִׁית, עַל־פְּנֵי)."
+
+  - id: heb_t2_sheva_word_final_silent
+    tier: 2
+    priority: 22
+    category: sheva
+    match: ["\u05B0"]
+    right_context: ["#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Word-final sheva is always silent (e.g. וְחֹשֶׁךְ)."
+
+  - id: heb_t2_sheva_word_final_dagesh_silent
+    tier: 2
+    priority: 22
+    category: sheva
+    match: ["\u05B0"]
+    right_context: ["\u05BC", "#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Word-final sheva on dageshed consonant is silent (e.g. אַתְּ)."
+
+  - id: heb_t2_sheva_word_final_shin_silent
+    tier: 2
+    priority: 22
+    category: sheva
+    match: ["\u05B0"]
+    right_context: ["@SHIN_SIN_DOT", "#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Word-final sheva on shin/sin is silent."
+
+  - id: heb_t2_sheva_consecutive_first_silent
+    tier: 2
+    priority: 25
+    category: sheva
+    match: ["\u05B0"]
+    right_context: ["@CONSONANT", "\u05B0"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "First of two consecutive mid-word shevas is silent (e.g. נַפְשְׁךָ)."
+
+  - id: heb_t2_sheva_consecutive_first_shin_silent
+    tier: 2
+    priority: 25
+    category: sheva
+    match: ["\u05B0"]
+    right_context: ["@SHIN_SIN_DOT", "@CONSONANT", "\u05B0"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "First of two consecutive mid-word shevas on shin/sin is silent (e.g. יִשְׁמְרוּ)."
+
+  - id: heb_t2_sheva_consecutive_second_vocal
+    tier: 2
+    priority: 26
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B0", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Second of two consecutive mid-word shevas is vocal (word-final already claimed at priority 22)."
+
+  - id: heb_t2_sheva_consecutive_second_after_shin_vocal
+    tier: 2
+    priority: 26
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B0", "@SHIN_SIN_DOT", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Second of two consecutive mid-word shevas after shin/sin is vocal (e.g. יִשְׁמְרוּ)."
+
+  - id: heb_t2_sheva_under_non_begadkefat_dagesh_vocal
+    tier: 2
+    priority: 28
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@NON_BEGADKEFAT_CHAZAK"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva under non-begadkefat consonant with dagesh chazak is vocal (e.g. הַמְּלָכִים)."
+
+  - id: heb_t2_sheva_under_begadkefat_dagesh_after_vowel_vocal
+    tier: 2
+    priority: 29
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "@BEGADKEFAT_6"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva under begadkefat with dagesh chazak after vowel is vocal (e.g. יְדַבְּרוּ)."
+
+  - id: heb_t2_sheva_under_begadkefat_dagesh_after_dagesh_vowel_vocal
+    tier: 2
+    priority: 29
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "\u05BC", "@BEGADKEFAT_6"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva under begadkefat with dagesh chazak after dageshed vowel (e.g. כִּבְּדוּ)."
+
+  - id: heb_t2_sheva_under_begadkefat_dagesh_after_shin_vowel_vocal
+    tier: 2
+    priority: 29
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "@SHIN_SIN_DOT", "@BEGADKEFAT_6"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva under begadkefat with dagesh chazak after shin/sin vowel (e.g. שִׁבְּרוּ)."
+
+  - id: heb_t2_sheva_under_begadkefat_dagesh_after_shureq_vocal
+    tier: 2
+    priority: 29
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["ו", "\u05BC", "@BEGADKEFAT_6"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva under begadkefat with dagesh chazak after shureq."
+
+  - id: heb_t2_sheva_after_long_vowel_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@LONG_VOWEL", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after unambiguous long vowel (tsere, holam) is vocal."
+
+  - id: heb_t2_sheva_after_long_vowel_dagesh_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@LONG_VOWEL", "\u05BC", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after long vowel on dageshed consonant (e.g. כֹּתְבִים) is vocal."
+
+  - id: heb_t2_sheva_after_long_vowel_shin_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@LONG_VOWEL", "@SHIN_SIN_DOT", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after long vowel on shin/sin (e.g. שֹׁמְרִים) is vocal."
+
+  - id: heb_t2_sheva_after_shureq_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["ו", "\u05BC", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after shureq (וּ) is vocal (e.g. וּבְכָל־)."
+
+  - id: heb_t2_sheva_after_hiriq_yod_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B4", "י", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after hiriq-yod (long /i/) is vocal."
+
+  - id: heb_t2_sheva_after_hiriq_dagesh_yod_vocal
+    tier: 2
+    priority: 32
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B4", "\u05BC", "י", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_vocal
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after hiriq-yod on dageshed consonant is vocal."
+
+  - id: heb_t2_sheva_after_short_vowel_silent
+    tier: 2
+    priority: 35
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@SHORT_VOWEL", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after unambiguous short vowel on non-geminated consonant is silent (e.g. יִשְׂרָאֵל, וְאָהַבְתָּ)."
+
+  - id: heb_t2_sheva_after_short_vowel_dagesh_silent
+    tier: 2
+    priority: 35
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@SHORT_VOWEL", "\u05BC", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after short vowel on dageshed consonant is silent (e.g. בִּרְכוֹת)."
+
+  - id: heb_t2_sheva_after_short_vowel_shin_silent
+    tier: 2
+    priority: 35
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["@SHORT_VOWEL", "@SHIN_SIN_DOT", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after short vowel on shin/sin is silent."
+
+  - id: heb_t2_sheva_after_qamats_no_meteg_silent
+    tier: 2
+    priority: 38
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B8", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after un-metegged qamats (qamats qatan syllable) is silent (e.g. חָכְמָה); exceptions & meteg already handled."
+
+  - id: heb_t2_sheva_after_qamats_dagesh_no_meteg_silent
+    tier: 2
+    priority: 38
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B8", "\u05BC", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after un-metegged qamats on dageshed consonant is silent."
+
+  - id: heb_t2_sheva_after_qamats_shin_no_meteg_silent
+    tier: 2
+    priority: 38
+    category: sheva
+    match: ["\u05B0"]
+    left_context: ["\u05B8", "@SHIN_SIN_DOT", "@CONSONANT"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sheva_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_sheva_t2
+    notes: "Sheva after un-metegged qamats on shin/sin is silent."
+
+  # =========================================================================
+  # TIER 2C: Begadkefat (ב / כ / פ) Hard vs. Soft
+  # =========================================================================
+  - id: heb_t2_begadkefat_bet_hard_voweled
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["ב"]
+    right_context: ["@ANY_VOWEL_OR_SHEVA", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_b
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Bet with vowel/sheva + dagesh (CCC order) -> hard /b/."
+
+  - id: heb_t2_begadkefat_bet_hard_bare
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["ב"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_b
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Bet with bare dagesh -> hard /b/."
+
+  - id: heb_t2_begadkefat_bet_soft
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["ב"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_soft_v
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_begadkefat
+    notes: "Bet without dagesh -> soft /v/."
+
+  - id: heb_t2_begadkefat_kaf_hard_voweled
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["כ"]
+    right_context: ["@ANY_VOWEL_OR_SHEVA", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_k
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Kaf with vowel/sheva + dagesh (CCC order) -> hard /k/."
+
+  - id: heb_t2_begadkefat_kaf_hard_bare
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["כ"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_k
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Kaf with bare dagesh -> hard /k/."
+
+  - id: heb_t2_begadkefat_kaf_soft
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["כ"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_soft_kh
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_begadkefat
+    notes: "Kaf without dagesh -> soft /χ/."
+
+  - id: heb_t2_begadkefat_pe_hard_voweled
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["פ"]
+    right_context: ["@ANY_VOWEL_OR_SHEVA", "\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_p
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Pe with vowel/sheva + dagesh (CCC order) -> hard /p/."
+
+  - id: heb_t2_begadkefat_pe_hard_bare
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["פ"]
+    right_context: ["\u05BC"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_hard_p
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_begadkefat
+    notes: "Pe with bare dagesh -> hard /p/."
+
+  - id: heb_t2_begadkefat_pe_soft
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["פ"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: begadkefat_soft_f
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_begadkefat
+    notes: "Pe without dagesh -> soft /f/."
+
+  # =========================================================================
+  # TIER 2D: Dagesh Chazak (Gemination)
+  # =========================================================================
+  - id: heb_t2_dagesh_chazak_non_begadkefat_voweled
+    tier: 2
+    priority: 20
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@NON_BEGADKEFAT_CHAZAK", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in non-begadkefat consonant with vowel/sheva is always dagesh chazak (e.g. הַשָּׁמַיִם, הַמָּֽיִם)."
+
+  - id: heb_t2_dagesh_chazak_non_begadkefat_bare
+    tier: 2
+    priority: 20
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@NON_BEGADKEFAT_CHAZAK"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Bare dagesh in non-begadkefat consonant is dagesh chazak."
+
+  - id: heb_t2_dagesh_chazak_vav_consonantal
+    tier: 2
+    priority: 20
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["ו", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in vav carrying a vowel (CCC: vav + vowel + dagesh) is dagesh chazak, distinct from shureq (וּ)."
+
+  - id: heb_t2_dagesh_chazak_begadkefat_after_vowel
+    tier: 2
+    priority: 22
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "@BEGADKEFAT_6", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in begadkefat immediately after a vowel is dagesh chazak (e.g. יְדַבְּרוּ)."
+
+  - id: heb_t2_dagesh_chazak_begadkefat_after_dagesh_vowel
+    tier: 2
+    priority: 22
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "\u05BC", "@BEGADKEFAT_6", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in begadkefat after vowel on dageshed consonant is dagesh chazak (e.g. בָּתִּים)."
+
+  - id: heb_t2_dagesh_chazak_begadkefat_after_shin_vowel
+    tier: 2
+    priority: 22
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "@SHIN_SIN_DOT", "@BEGADKEFAT_6", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in begadkefat after vowel on shin/sin is dagesh chazak."
+
+  - id: heb_t2_dagesh_chazak_begadkefat_after_meteg_vowel
+    tier: 2
+    priority: 22
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["@ANY_VOWEL_NO_SHEVA", "\u05BD", "@BEGADKEFAT_6", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in begadkefat after vowel + meteg is dagesh chazak."
+
+  - id: heb_t2_dagesh_chazak_begadkefat_after_shureq
+    tier: 2
+    priority: 22
+    category: dagesh
+    match: ["\u05BC"]
+    left_context: ["ו", "\u05BC", "@BEGADKEFAT_6", "@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: dagesh_chazak
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_dagesh
+    notes: "Dagesh in begadkefat immediately after shureq is dagesh chazak."
+
+  # =========================================================================
+  # TIER 2E: Shin vs. Sin
+  # =========================================================================
+  - id: heb_t2_shin_dot
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["\u05C1"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: shin_sh
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_shin_sin
+    notes: "Shin dot (U+05C1) marks /ʃ/."
+
+  - id: heb_t2_sin_dot
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["\u05C2"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: sin_s
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: heb_shin_sin
+    notes: "Sin dot (U+05C2) marks /s/."
+
+  # =========================================================================
+  # TIER 2F: Furtive Patah
+  # =========================================================================
+  - id: heb_t2_furtive_patah_het_ayin
+    tier: 2
+    priority: 20
+    category: vowel
+    match: ["\u05B7"]
+    left_context: ["@FURTIVE_GUTTURAL_BARE"]
+    right_context: ["#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: furtive_patah
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_furtive_patah
+    notes: "Patah under word-final ח or ע is furtive patah (pronounced before consonant, e.g. רוּחַ)."
+
+  - id: heb_t2_furtive_patah_he_mappiq
+    tier: 2
+    priority: 20
+    category: vowel
+    match: ["\u05B7"]
+    left_context: ["ה"]
+    right_context: ["\u05BC", "#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: furtive_patah
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_furtive_patah
+    notes: "Patah under word-final הּ (with mappiq; CCC: ה + patah + dagesh) is furtive patah (e.g. גָּבֹהַּ)."
+
+  # =========================================================================
+  # TIER 2G: Quiescent Alef & Silent Final He
+  # =========================================================================
+  - id: heb_t2_quiescent_alef
+    tier: 2
+    priority: 20
+    category: silent
+    match: ["א"]
+    not_right:
+      - ["@ANY_VOWEL_OR_SHEVA"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: quiescent_alef
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_silent_letters
+    notes: "Alef without any vowel or sheva is quiescent (e.g. בְּרֵאשִׁית, בָּרָא, לֹא)."
+
+  - id: heb_t2_silent_final_he
+    tier: 2
+    priority: 20
+    category: silent
+    match: ["ה"]
+    right_context: ["#"]
+    ignore_classes: ["@TE_AMIM"]
+    cue: silent_final_he
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: heb_silent_letters
+    notes: "Word-final he without mappiq or vowel is a silent mater lectionis (e.g. הָיְתָה, חָכְמָה)."

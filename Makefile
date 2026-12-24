@@ -1,4 +1,4 @@
-.PHONY: docs-build docs-serve check
+.PHONY: docs-build docs-serve lint test check
 
 docs-build:
 	uv run zensical build --strict
@@ -6,4 +6,10 @@ docs-build:
 docs-serve:
 	uv run zensical serve --dev-addr localhost:8003
 
-check: docs-build
+lint:
+	uv run ruff check .
+
+test:
+	uv run pytest
+
+check: lint test docs-build

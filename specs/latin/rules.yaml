@@ -1,0 +1,558 @@
+schema_version: 1
+
+metadata:
+  language: latin
+  script: latn
+  direction: ltr
+  tradition: ecclesiastical
+  base_font: Source Serif 4
+  normalization: NFC
+  word_chars_class: "@WORD_CHAR"
+
+classes:
+  # Single-letter case-folding classes for fixed-length GSUB token matching
+  A_DIPH: ["a", "á", "A", "Á"]
+  O_DIPH: ["o", "ó", "O", "Ó"]
+  A_OR_O_DIPH: ["@A_DIPH", "@O_DIPH"]
+  E_NO_DIAERESIS: ["e", "é", "ē", "E", "É", "Ē"]
+  I_UNACCENTED: ["i", "I"]
+  AE_LIG: ["æ", "ǽ", "Æ", "Ǽ"]
+  OE_LIG: ["œ", "Œ"]
+  C: ["c", "C"]
+  G: ["g", "G"]
+  H: ["h", "H"]
+  N: ["n", "N"]
+  P: ["p", "P"]
+  S: ["s", "S"]
+  T: ["t", "T"]
+  X: ["x", "X"]
+
+  # Phonological classes
+  FRONT_VOWEL:
+    - "e"
+    - "i"
+    - "y"
+    - "é"
+    - "í"
+    - "ý"
+    - "ë"
+    - "ï"
+    - "ē"
+    - "ī"
+    - "@AE_LIG"
+    - "@OE_LIG"
+    - "E"
+    - "I"
+    - "Y"
+    - "É"
+    - "Í"
+    - "Ý"
+    - "Ë"
+    - "Ï"
+    - "Ē"
+    - "Ī"
+
+  BACK_VOWEL:
+    - "a"
+    - "o"
+    - "u"
+    - "á"
+    - "ó"
+    - "ú"
+    - "ā"
+    - "ō"
+    - "ū"
+    - "A"
+    - "O"
+    - "U"
+    - "Á"
+    - "Ó"
+    - "Ú"
+    - "Ā"
+    - "Ō"
+    - "Ū"
+
+  VOWEL:
+    - "@FRONT_VOWEL"
+    - "@BACK_VOWEL"
+
+  ACUTE_VOWEL:
+    - "á"
+    - "é"
+    - "í"
+    - "ó"
+    - "ú"
+    - "ý"
+    - "ǽ"
+    - "Á"
+    - "É"
+    - "Í"
+    - "Ó"
+    - "Ú"
+    - "Ý"
+    - "Ǽ"
+
+  TI_BLOCK_LEFT: ["s", "t", "x", "S", "T", "X"]
+  H_DIGRAPH_LEFT: ["c", "p", "t", "C", "P", "T"]
+
+  CONSONANT:
+    - "b"
+    - "c"
+    - "d"
+    - "f"
+    - "g"
+    - "h"
+    - "j"
+    - "k"
+    - "l"
+    - "m"
+    - "n"
+    - "p"
+    - "q"
+    - "r"
+    - "s"
+    - "t"
+    - "v"
+    - "w"
+    - "x"
+    - "z"
+    - "B"
+    - "C"
+    - "D"
+    - "F"
+    - "G"
+    - "H"
+    - "J"
+    - "K"
+    - "L"
+    - "M"
+    - "N"
+    - "P"
+    - "Q"
+    - "R"
+    - "S"
+    - "T"
+    - "V"
+    - "W"
+    - "X"
+    - "Z"
+
+  WORD_CHAR:
+    - "@VOWEL"
+    - "@CONSONANT"
+
+cues:
+  c_ch:
+    label: "ch"
+    ipa: "/tʃ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Palatalized c before front vowel or ae/oe digraph (as in caelum, princípio)."
+  g_j:
+    label: "j"
+    ipa: "/dʒ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Palatalized g before front vowel or ae/oe digraph (as in regína, archángelus)."
+  sc_sh:
+    label: "sh"
+    ipa: "/ʃ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Palatalized sc before front vowel (as in Descéndit)."
+  xc_ksh:
+    label: "ksh"
+    ipa: "/kʃ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Palatalized xc before front vowel (as in excélsis)."
+  cc_tch:
+    label: "tch"
+    ipa: "/ttʃ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Geminate palatalized cc before front vowel (as in Ecce)."
+  gn_ny:
+    label: "ny"
+    ipa: "/ɲ/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Palatal nasal gn (as in Agnus)."
+  ti_ts:
+    label: "ts"
+    ipa: "/tsi/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Assibilated ti before a vowel when unaccented and not preceded by s, t, or x (as in grátia)."
+  ch_k:
+    label: "k"
+    ipa: "/k/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Greek loan digraph ch pronounced hard /k/ (as in Míchaël, archángelus)."
+  ph_f:
+    label: "f"
+    ipa: "/f/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Greek loan digraph ph pronounced /f/ (as in prophéta)."
+  th_t:
+    label: "t"
+    ipa: "/t/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Greek loan digraph th pronounced pure /t/ (as in thrónus)."
+  h_hard_k:
+    label: "k"
+    ipa: "/k/"
+    category: consonant
+    color_role: accent_consonant
+    placement_zone: above
+    description: "Ecclesiastical hard /k/ pronunciation of h in mihi and nihil stems."
+  h_silent:
+    label: "silent"
+    ipa: ""
+    category: consonant
+    color_role: muted_silent
+    placement_zone: inline_tint
+    description: "Silent Latin h (as in Hoc, hóminum, comprehendérunt)."
+  ae_e:
+    label: "e"
+    ipa: "/e/"
+    category: diphthong
+    color_role: accent_vowel
+    placement_zone: above
+    description: "Ecclesiastical monophthong ae/æ pronounced /e/ (blocked by diaeresis in Israël, Míchaël)."
+  oe_e:
+    label: "e"
+    ipa: "/e/"
+    category: diphthong
+    color_role: accent_vowel
+    placement_zone: above
+    description: "Ecclesiastical monophthong oe/œ pronounced /e/ (as in cœli)."
+  acute_stress:
+    label: "stress"
+    ipa: "ˈ"
+    category: stress
+    color_role: stress_highlight
+    placement_zone: mark_tint
+    description: "Liturgical acute accent marking primary word stress (never guessed on unaccented text)."
+
+exceptions:
+  - id: lat_exc_nihil
+    word: "nihil"
+    prefix_match: true
+    case_insensitive: true
+    annotations:
+      - substring: "h"
+        occurrence: 1
+        category: consonant
+        cue: h_hard_k
+    notes: "Ecclesiastical tradition pronounces h as /k/ in nihil and compounds (nihilum, nihilo, nihilóminus)."
+
+  - id: lat_exc_mihi
+    word: "mihi"
+    prefix_match: false
+    case_insensitive: true
+    annotations:
+      - substring: "h"
+        occurrence: 1
+        category: consonant
+        cue: h_hard_k
+    notes: "Ecclesiastical tradition pronounces h as /k/ in mihi."
+
+  - id: lat_exc_totius
+    word: "totius"
+    prefix_match: false
+    case_insensitive: true
+    annotations:
+      - substring: "ti"
+        occurrence: 1
+        category: consonant
+        cue: null
+    notes: "Suppresses ti assibilation on unaccented totius (stressed on i: /toˈti.us/)."
+
+rules:
+  # Tier 1: Explicit liturgical acute stress highlight (no guessing on unaccented Latin)
+  - id: lat_acute_stress
+    tier: 1
+    priority: 10
+    category: stress
+    match: ["@ACUTE_VOWEL"]
+    cue: acute_stress
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: lat_stress
+    notes: "Highlights explicitly marked liturgical acute stress vowels only."
+
+  # Tier 2: Multi-character palatalized clusters before front vowels (highest consonant priority)
+  - id: lat_xc_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@X", "@C"]
+    right_context: ["@FRONT_VOWEL"]
+    cue: xc_ksh
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "xc before front vowel -> /kʃ/ (as in excélsis)."
+
+  - id: lat_xc_digraph_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@X", "@C"]
+    right_context: ["@A_OR_O_DIPH", "@E_NO_DIAERESIS"]
+    cue: xc_ksh
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "xc before unligatured ae/oe digraph -> /kʃ/."
+
+  - id: lat_sc_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@S", "@C"]
+    right_context: ["@FRONT_VOWEL"]
+    cue: sc_sh
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "sc before front vowel -> /ʃ/ (as in Descéndit)."
+
+  - id: lat_sc_digraph_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@S", "@C"]
+    right_context: ["@A_OR_O_DIPH", "@E_NO_DIAERESIS"]
+    cue: sc_sh
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "sc before unligatured ae/oe digraph -> /ʃ/ (as in scaena)."
+
+  - id: lat_cc_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@C", "@C"]
+    right_context: ["@FRONT_VOWEL"]
+    cue: cc_tch
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "cc before front vowel -> /ttʃ/ (as in Ecce); does not fire before back vowel (peccáta)."
+
+  - id: lat_cc_digraph_front
+    tier: 2
+    priority: 10
+    category: consonant
+    match: ["@C", "@C"]
+    right_context: ["@A_OR_O_DIPH", "@E_NO_DIAERESIS"]
+    cue: cc_tch
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "cc before unligatured ae/oe digraph -> /ttʃ/."
+
+  # Tier 2: Contextual digraphs (Greek loans and palatal nasal gn)
+  - id: lat_ch_k
+    tier: 2
+    priority: 15
+    category: consonant
+    match: ["@C", "@H"]
+    cue: ch_k
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_greek_loans
+    notes: "Greek loan ch -> /k/ (as in Míchaël, archángelus); claims h before silent h rule."
+
+  - id: lat_ph_f
+    tier: 2
+    priority: 15
+    category: consonant
+    match: ["@P", "@H"]
+    cue: ph_f
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_greek_loans
+    notes: "Greek loan ph -> /f/ (as in prophéta); claims h before silent h rule."
+
+  - id: lat_th_t
+    tier: 2
+    priority: 15
+    category: consonant
+    match: ["@T", "@H"]
+    cue: th_t
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_greek_loans
+    notes: "Greek loan th -> /t/ (as in thrónus); claims h before silent h rule."
+
+  - id: lat_gn_nasal
+    tier: 2
+    priority: 15
+    category: consonant
+    match: ["@G", "@N"]
+    cue: gn_ny
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_digraphs
+    notes: "gn -> /ɲ/ (as in Agnus)."
+
+  # Tier 2: ti + vowel assibilation (blocked by preceding s/t/x, accented í, or totius exception)
+  - id: lat_ti_assibilation
+    tier: 2
+    priority: 20
+    category: consonant
+    match: ["@T", "@I_UNACCENTED"]
+    right_context: ["@VOWEL"]
+    not_left:
+      - ["@TI_BLOCK_LEFT"]
+    cue: ti_ts
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "Unaccented ti + vowel -> /tsi/ unless preceded by s, t, or x (óstium, quæstióne, first tí in iustítia, totíus)."
+
+  # Tier 2: Single palatalized c and g before front vowels or ae/oe digraphs
+  - id: lat_c_front
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["@C"]
+    right_context: ["@FRONT_VOWEL"]
+    cue: c_ch
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "c before front vowel -> /tʃ/ (as in princípio, lucet, cælis, cœli, prīncipiō)."
+
+  - id: lat_c_digraph_front
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["@C"]
+    right_context: ["@A_OR_O_DIPH", "@E_NO_DIAERESIS"]
+    cue: c_ch
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "c before unligatured ae/oe digraph -> /tʃ/ (as in caelum, coeli); blocked if e has diaeresis."
+
+  - id: lat_g_front
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["@G"]
+    right_context: ["@FRONT_VOWEL"]
+    cue: g_j
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "g before front vowel -> /dʒ/ (as in regína, archángelus)."
+
+  - id: lat_g_digraph_front
+    tier: 2
+    priority: 30
+    category: consonant
+    match: ["@G"]
+    right_context: ["@A_OR_O_DIPH", "@E_NO_DIAERESIS"]
+    cue: g_j
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_palatals
+    notes: "g before unligatured ae/oe digraph -> /dʒ/."
+
+  # Tier 2: Monophthongized ae/æ and oe/œ -> /e/ (blocked by diaeresis ë)
+  - id: lat_ligature_ae
+    tier: 2
+    priority: 40
+    category: diphthong
+    match: ["@AE_LIG"]
+    cue: ae_e
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: lat_diphthongs
+    notes: "Precomposed æ ligature -> /e/ (as in ténebræ, bonæ, cælis)."
+
+  - id: lat_digraph_ae
+    tier: 2
+    priority: 40
+    category: diphthong
+    match: ["@A_DIPH", "@E_NO_DIAERESIS"]
+    cue: ae_e
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_diphthongs
+    notes: "Unligatured ae digraph -> /e/ (as in caelum); diaeresis ë is excluded from @E_NO_DIAERESIS (Israël, Míchaël)."
+
+  - id: lat_ligature_oe
+    tier: 2
+    priority: 40
+    category: diphthong
+    match: ["@OE_LIG"]
+    cue: oe_e
+    fea_mapping:
+      feature: calt
+      lookup_type: single
+      lookup_group: lat_diphthongs
+    notes: "Precomposed œ ligature -> /e/ (as in cœli)."
+
+  - id: lat_digraph_oe
+    tier: 2
+    priority: 40
+    category: diphthong
+    match: ["@O_DIPH", "@E_NO_DIAERESIS"]
+    cue: oe_e
+    fea_mapping:
+      feature: calt
+      lookup_type: ligature
+      lookup_group: lat_diphthongs
+    notes: "Unligatured oe digraph -> /e/ (as in coeli); diaeresis ë is excluded from @E_NO_DIAERESIS."
+
+  # Tier 2: Silent h (lowest consonant priority; mihi/nihil claimed by exceptions, ch/ph/th claimed by priority 15)
+  - id: lat_h_silent
+    tier: 2
+    priority: 60
+    category: consonant
+    match: ["@H"]
+    not_left:
+      - ["@H_DIGRAPH_LEFT"]
+    cue: h_silent
+    fea_mapping:
+      feature: calt
+      lookup_type: chaining_contextual
+      lookup_group: lat_silent
+    notes: "Silent h everywhere outside ch/ph/th digraphs and mihi/nihil exceptions (as in Hoc, hóminum, comprehendérunt)."
