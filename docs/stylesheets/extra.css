@@ -12,3 +12,9 @@
 .mermaid {
   background: transparent;
 }
+
+/* Isolate RTL Hebrew Unicode passages so maqaf and sof pasuq do not reorder in LTR prose */
+.rtl-sample {
+  direction: rtl;
+  unicode-bidi: isolate;
+}

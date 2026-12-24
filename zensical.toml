@@ -14,6 +14,12 @@ nav = [
     { "Biblical Hebrew" = "fonts/hebrew.md" },
     { "Biblical / Ecclesiastical Latin" = "fonts/latin.md" },
   ] },
+  { "Spikes" = [
+    { "Overview" = "spikes/index.md" },
+    { "Greek Font Selection" = "spikes/greek.md" },
+    { "Hebrew Font Selection" = "spikes/hebrew.md" },
+    { "Latin Font Selection" = "spikes/latin.md" },
+  ] },
   { "Architecture & Roadmap" = "architecture.md" },
 ]
 

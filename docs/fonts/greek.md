@@ -2,6 +2,9 @@
 
 A dedicated font for **Koine Greek** (the Greek of the New Testament and the Septuagint) that renders standard polytonic Unicode Greek while visually surfacing pronunciation cues for learners and readers.
 
+!!! info "Base Font Selection Spike"
+    See [Greek Font Selection Spike](../spikes/greek.md) for the candidate comparison (recommended starter: **Gentium**), canonical polytonic test passages, and open questions.
+
 ## Unicode & Script Scope
 
 The font targets standard normalized polytonic Greek text:

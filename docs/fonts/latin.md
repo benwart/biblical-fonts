@@ -2,6 +2,9 @@
 
 A dedicated font for **Biblical and Ecclesiastical Latin** (the Latin Vulgate and liturgical texts) that renders standard Latin script while displaying contextual pronunciation cues as you read or type.
 
+!!! info "Base Font Selection Spike"
+    See [Latin Font Selection Spike](../spikes/latin.md) for the candidate comparison (recommended starter: **Source Serif 4**), Vulgate/liturgical test passages, and open questions.
+
 ## Unicode & Script Scope
 
 - **Basic Latin** (`U+0020–U+007E`): Full uppercase and lowercase Latin alphabet and standard punctuation.

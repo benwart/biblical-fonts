@@ -2,6 +2,9 @@
 
 A dedicated right-to-left (RTL) font for **pointed Biblical Hebrew** (the Masoretic Text of the Hebrew Bible / Tanakh) that renders standard Unicode Hebrew with niqqud while visually clarifying context-dependent pronunciation rules.
 
+!!! info "Base Font Selection Spike"
+    See [Hebrew Font Selection Spike](../spikes/hebrew.md) for the candidate comparison (recommended starter: **Noto Serif Hebrew**), Masoretic test passages, pure-`GSUB` *sheva*/*qamats qatan* analysis, and open questions.
+
 ## Unicode & Script Scope
 
 The font targets pointed Masoretic Hebrew encoded in standard Unicode:
