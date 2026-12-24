@@ -79,3 +79,159 @@
 .color-chip--amber { background-color: #F5A524; }
 .color-chip--ochre { background-color: #C8750B; }
 .color-chip--slate { background-color: #64748B; }
+
+/* Lectio Latin Webfont & CPAL v1 Palettes */
+@font-face {
+  font-family: "Lectio Latin";
+  src: url("../assets/fonts/LectioLatin-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-palette-values --lectio-dark {
+  font-family: "Lectio Latin";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-light {
+  font-family: "Lectio Latin";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-off {
+  font-family: "Lectio Latin";
+  base-palette: 2;
+}
+
+/* Interactive Live Specimen */
+.lectio-specimen {
+  --lectio-font-size: 28px;
+  margin: 1.25rem 0 2rem;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--md-code-bg-color);
+}
+
+.lectio-specimen__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid rgba(100, 116, 139, 0.25);
+  font-size: 0.82rem;
+}
+
+.lectio-specimen__presets,
+.lectio-specimen__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.lectio-specimen__preset {
+  appearance: none;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  padding: 0.3rem 0.65rem;
+  font: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lectio-specimen__preset:hover,
+.lectio-specimen__preset[aria-pressed="true"] {
+  border-color: #F5A524;
+  background-color: rgba(245, 165, 36, 0.14);
+}
+
+.lectio-specimen__control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.lectio-specimen__select {
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  border-radius: 6px;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+  padding: 0.22rem 0.45rem;
+  font: inherit;
+}
+
+.lectio-specimen__range {
+  width: 5.5rem;
+  accent-color: #F5A524;
+}
+
+.lectio-specimen__stage {
+  padding: 1.25rem 1.4rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+.lectio-specimen__input {
+  display: block;
+  width: 100%;
+  min-height: 9.5rem;
+  border: 0;
+  outline: none;
+  resize: vertical;
+  background: transparent;
+  color: inherit;
+  font-family: "Lectio Latin", Georgia, serif;
+  font-size: var(--lectio-font-size);
+  line-height: 2.05;
+  letter-spacing: 0;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+  font-palette: --lectio-dark;
+}
+
+[data-md-color-scheme="default"] .lectio-specimen[data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-specimen[data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-dark;
+}
+
+.lectio-specimen[data-lectio-palette="dark"] .lectio-specimen__stage {
+  background: #111726;
+  color: #f4f1ea;
+}
+
+.lectio-specimen[data-lectio-palette="dark"] .lectio-specimen__input {
+  font-palette: --lectio-dark;
+}
+
+.lectio-specimen[data-lectio-palette="light"] .lectio-specimen__stage {
+  background: #faf9f6;
+  color: #1e2433;
+}
+
+.lectio-specimen[data-lectio-palette="light"] .lectio-specimen__input {
+  font-palette: --lectio-light;
+}
+
+.lectio-specimen[data-lectio-palette="off"] .lectio-specimen__input {
+  font-palette: --lectio-off;
+}
+
+.lectio-specimen[data-lectio-calt="off"] .lectio-specimen__input {
+  font-feature-settings: "ccmp" 1, "calt" 0;
+}
+
+.lectio-specimen__footer {
+  padding: 0.55rem 1rem;
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+  font-size: 0.76rem;
+  opacity: 0.8;
+}
