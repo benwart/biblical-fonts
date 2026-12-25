@@ -235,3 +235,211 @@
   font-size: 0.76rem;
   opacity: 0.8;
 }
+
+/* Front-page Biblical Fonts Showcase */
+.lectio-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin: 1.25rem 0 2rem;
+}
+
+.lectio-showcase .lectio-specimen {
+  margin: 0;
+}
+
+.lectio-showcase__card-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.9rem 1.1rem;
+  border-bottom: 1px solid rgba(100, 116, 139, 0.25);
+  background: var(--md-code-bg-color);
+}
+
+.lectio-showcase__title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.lectio-showcase__title {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.lectio-showcase__meta {
+  font-size: 0.78rem;
+  color: var(--md-default-fg-color--light);
+}
+
+.lectio-showcase__link {
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lectio-showcase__link p {
+  margin: 0;
+}
+
+.lectio-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.16rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
+}
+
+.lectio-badge--live {
+  border: 1px solid rgba(245, 165, 36, 0.65);
+  background: rgba(245, 165, 36, 0.16);
+  color: #F5A524;
+}
+
+[data-md-color-scheme="default"] .lectio-badge--live {
+  border-color: rgba(200, 117, 11, 0.55);
+  background: rgba(200, 117, 11, 0.12);
+  color: #9A5506;
+}
+
+.lectio-badge--soon {
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  background: rgba(100, 116, 139, 0.12);
+  color: var(--md-default-fg-color--light);
+}
+
+.lectio-showcase__reference {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+.lectio-showcase__pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.lectio-showcase__pill {
+  appearance: none;
+  border: 1px solid rgba(100, 116, 139, 0.4);
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  padding: 0.24rem 0.65rem;
+  font: inherit;
+  font-size: 0.78rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.lectio-showcase__pill:hover:not(:disabled),
+.lectio-showcase__pill[aria-pressed="true"] {
+  border-color: #F5A524;
+  background-color: rgba(245, 165, 36, 0.16);
+}
+
+[data-md-color-scheme="default"] .lectio-showcase__pill:hover:not(:disabled),
+[data-md-color-scheme="default"] .lectio-showcase__pill[aria-pressed="true"] {
+  border-color: #C8750B;
+  background-color: rgba(200, 117, 11, 0.12);
+}
+
+.lectio-showcase__pill:disabled,
+.lectio-showcase__control--disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+}
+
+.lectio-showcase__preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.65rem 1rem;
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+  background: var(--md-code-bg-color);
+  font-size: 0.8rem;
+}
+
+.lectio-showcase__upcoming {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.25rem;
+}
+
+.lectio-showcase__card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--md-code-bg-color);
+}
+
+.lectio-showcase__card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.55rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid rgba(100, 116, 139, 0.2);
+  font-size: 0.78rem;
+}
+
+.lectio-showcase__card-stage {
+  flex: 1 1 auto;
+  padding: 1.25rem 1.35rem;
+  background: var(--md-default-bg-color);
+  color: var(--md-default-fg-color);
+}
+
+.lectio-showcase__sample {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.85;
+}
+
+.lectio-showcase__sample--greek {
+  font-family: "Gentium Plus", "Gentium", "Times New Roman", Georgia, serif;
+}
+
+.lectio-showcase__sample--hebrew {
+  font-family: "Ezra SIL", "SBL Hebrew", "Noto Serif Hebrew", "Times New Roman", serif;
+  font-size: 1.75rem;
+  line-height: 2;
+  text-align: right;
+}
+
+.lectio-showcase__card-footer {
+  padding: 0.6rem 1.1rem;
+  border-top: 1px solid rgba(100, 116, 139, 0.2);
+  font-size: 0.76rem;
+  color: var(--md-default-fg-color--light);
+}
+
+@media (max-width: 600px) {
+  .lectio-specimen__toolbar,
+  .lectio-showcase__card-header,
+  .lectio-showcase__card-controls,
+  .lectio-showcase__preset-bar {
+    padding: 0.7rem 0.85rem;
+  }
+
+  .lectio-specimen__stage,
+  .lectio-showcase__card-stage {
+    padding: 1rem;
+  }
+}

@@ -2,6 +2,112 @@
 
 Separate OpenType fonts for **Biblical Greek (Koine)**, **Biblical Hebrew**, and **Biblical / Ecclesiastical Latin** that render the original language text while visually displaying pronunciation cues as you read or type.
 
+## Interactive Font Showcase
+
+Try **Lectio Latin** live right in your browser, and preview the upcoming **Lectio Greek (Koine)** and **Lectio Hebrew (Biblical)** releases.
+
+<div class="lectio-showcase">
+  <section class="lectio-specimen" data-lectio-specimen data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Latin live interactive showcase">
+    <div class="lectio-showcase__card-header">
+      <div class="lectio-showcase__title-group">
+        <span class="lectio-showcase__title">Lectio Latin</span>
+        <span class="lectio-badge lectio-badge--live">Available Now</span>
+        <span class="lectio-showcase__meta">Base: Source Serif 4 &middot; SIL OFL 1.1</span>
+      </div>
+      <div class="lectio-showcase__link"><a href="fonts/latin/">Full Latin Docs &rarr;</a></div>
+    </div>
+
+    <div class="lectio-specimen__toolbar">
+      <div class="lectio-showcase__pills" role="group" aria-label="Lectio Latin palette variations">
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="auto" aria-pressed="true">Auto (Theme)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="dark" aria-pressed="false">Dark Amber (Palette 0)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="light" aria-pressed="false">Light Ochre (Palette 1)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="off" aria-pressed="false">Hints Off (Palette 2)</button>
+      </div>
+      <div class="lectio-specimen__controls">
+        <label class="lectio-specimen__control">
+          <input type="checkbox" data-lectio-calt-toggle checked>
+          <span><code>calt</code> Cues</span>
+        </label>
+        <label class="lectio-specimen__control">
+          <span>Size</span>
+          <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="48" value="30" aria-label="Specimen font size">
+          <span data-lectio-size-value>30px</span>
+        </label>
+      </div>
+    </div>
+
+    <div class="lectio-specimen__stage">
+      <p class="lectio-showcase__reference" data-lectio-reference>John 3:16 &mdash; Biblia Sacra Vulgata</p>
+      <textarea class="lectio-specimen__input" data-lectio-input lang="la" spellcheck="false" aria-label="Editable Lectio Latin scripture specimen">Sic enim Deus diléxit mundum, ut Fílium suum unigénitum daret: ut omnis qui credit in eum, non péreat, sed hábeat vitam ætérnam.</textarea>
+    </div>
+
+    <div class="lectio-showcase__preset-bar">
+      <div class="lectio-specimen__presets" role="group" aria-label="Latin scripture presets">
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="john316" aria-pressed="true">John 3:16 (Vulgate)</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="vulgate" aria-pressed="false">John 1:1&ndash;5 (Vulgate)</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="liturgical" aria-pressed="false">Liturgical</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="exceptions" aria-pressed="false">Exceptions &amp; Loans</button>
+      </div>
+      <span class="lectio-showcase__meta">Rendered live with <code>LectioLatin-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1). Toggle <code>calt</code> for zero line-reflow.</span>
+    </div>
+  </section>
+
+  <div class="lectio-showcase__upcoming">
+    <section class="lectio-showcase__card" aria-label="Lectio Greek coming soon showcase">
+      <div class="lectio-showcase__card-header">
+        <div class="lectio-showcase__title-group">
+          <span class="lectio-showcase__title">Lectio Greek (Koine)</span>
+          <span class="lectio-badge lectio-badge--soon">Coming Soon</span>
+          <span class="lectio-showcase__meta">Base: Gentium v7 &middot; SIL OFL 1.1</span>
+        </div>
+        <div class="lectio-showcase__link"><a href="fonts/greek/">Greek Docs &rarr;</a></div>
+      </div>
+
+      <div class="lectio-showcase__card-controls" aria-label="Planned Greek variations">
+        <button type="button" class="lectio-showcase__pill" disabled>Erasmian (Default)</button>
+        <button type="button" class="lectio-showcase__pill" disabled>Reconstructed Koine (<code>ss01</code>)</button>
+        <button type="button" class="lectio-showcase__pill" disabled>Dark / Light / Off <code>COLR</code></button>
+      </div>
+
+      <div class="lectio-showcase__card-stage">
+        <p class="lectio-showcase__reference">John 3:16 &mdash; Greek New Testament (Koine)</p>
+        <p class="lectio-showcase__sample lectio-showcase__sample--greek" lang="grc">Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλʼ ἔχῃ ζωὴν αἰώνιον.</p>
+      </div>
+
+      <div class="lectio-showcase__card-footer">
+        Planned cues: diphthongs, rough/smooth breathings, gamma-nasals, iota subscript, and vowel length.
+      </div>
+    </section>
+
+    <section class="lectio-showcase__card" aria-label="Lectio Hebrew coming soon showcase">
+      <div class="lectio-showcase__card-header">
+        <div class="lectio-showcase__title-group">
+          <span class="lectio-showcase__title">Lectio Hebrew (Biblical)</span>
+          <span class="lectio-badge lectio-badge--soon">Coming Soon</span>
+          <span class="lectio-showcase__meta">Base: Noto Serif Hebrew &middot; SIL OFL 1.1</span>
+        </div>
+        <div class="lectio-showcase__link"><a href="fonts/hebrew/">Hebrew Docs &rarr;</a></div>
+      </div>
+
+      <div class="lectio-showcase__card-controls" aria-label="Planned Hebrew variations">
+        <button type="button" class="lectio-showcase__pill" disabled>Academic / Israeli (Default)</button>
+        <button type="button" class="lectio-showcase__pill" disabled>Tiberian Cues (<code>ss01</code>)</button>
+        <button type="button" class="lectio-showcase__pill" disabled>Dark / Light / Off <code>COLR</code></button>
+      </div>
+
+      <div class="lectio-showcase__card-stage">
+        <p class="lectio-showcase__reference">Genesis 1:1 &mdash; Westminster Leningrad Codex</p>
+        <p class="lectio-showcase__sample lectio-showcase__sample--hebrew rtl-sample" dir="rtl" lang="he">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</p>
+      </div>
+
+      <div class="lectio-showcase__card-footer">
+        Planned cues: vocal vs. silent sheva, qamats gadol vs. qatan, begadkefat dagesh, and quiescent letters.
+      </div>
+    </section>
+  </div>
+</div>
+
 ## Vision
 
 Learning to read the Bible in its original languages requires simultaneously recognizing unfamiliar scripts, contextual spelling rules, vowel systems, and pronunciation shifts. Traditional study tools separate the text from pronunciation via interlinear glosses or side-by-side transliterations, which pull the reader's eye away from the original script.
