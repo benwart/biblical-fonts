@@ -19,6 +19,26 @@
       "Amen, amen dico vobis: qui non intrat per óstium in ovíle óvium, fur est " +
       "et latro. Coram totíus pópuli iustítia et quæstióne; Míchaël archángelus, " +
       "prophéta et thrónus. In prīncipiō creāvit Deus caelum et terram.",
+    greek_john316:
+      "Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, " +
+      "ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλʼ ἔχῃ ζωὴν αἰώνιον.",
+    greek_john1:
+      "Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν… οὗτος ἦν ἐν ἀρχῇ… " +
+      "καὶ ἐσκήνωσεν ἐν ἡμῖν.",
+    greek_probes:
+      "ᾄδοντες καὶ ψάλλοντες τῇ καρδίᾳ ὑμῶν τῷ κυρίῳ· ἀνάγκη, ἔλεγχος, σάλπιγξ, " +
+      "Μωϋσῆς, υἱός. οὗτος γάρ ἐστιν ὁ ῥηθεὶς διὰ Ἠσαΐου τοῦ προφήτου… ἐν ᾧ εὐδόκησα.",
+    hebrew_gen1:
+      "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
+    hebrew_gen1_2:
+      "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃ " +
+      "וְהָאָ֗רֶץ הָיְתָ֥ה תֹ֙הוּ֙ וָבֹ֔הוּ וְחֹ֖שֶׁךְ עַל־פְּנֵ֣י תְה֑וֹם " +
+      "וְר֣וּחַ אֱלֹהִ֔ים מְרַחֶ֖פֶת עַל־פְּנֵ֥י הַמָּֽיִם׃",
+    hebrew_shema:
+      "שְׁמַ֖ע יִשְׂרָאֵ֑ל יְהוָ֥ה אֱלֹהֵ֖ינוּ יְהוָ֥ה ׀ אֶחָֽד׃ " +
+      "וְאָ֣הַבְתָּ֔ אֵ֖ת יְהוָ֣ה אֱלֹהֶ֑יךָ בְּכָל־לְבָבְךָ֥ וּבְכָל־נַפְשְׁךָ֖ וּבְכָל־מְאֹדֶֽךָ׃",
+    hebrew_prov1:
+      "חָכְמָ֥ה וּמוּסָ֖ר אֱוִילִ֣ים בָּֽזוּ׃ זָכְרָה יִשְׁמְרוּ יְדַבְּרוּ",
   };
 
   const PRESET_REFERENCES = {
@@ -26,6 +46,13 @@
     vulgate: "John 1:1–5 — Biblia Sacra Vulgata",
     liturgical: "Liturgical Composite — Ecclesiastical Latin",
     exceptions: "ti Exceptions & Greek Loans — Ecclesiastical Latin",
+    greek_john316: "John 3:16 — Greek New Testament (Koine)",
+    greek_john1: "John 1:1–2, 14 — Diphthongs, Breathings & Vowels",
+    greek_probes: "Eph 5:19 & Matt 3:3, 17 — Gamma-Nasals, Diaeresis & Stacked Diacritics",
+    hebrew_gen1: "Genesis 1:1 — Westminster Leningrad Codex",
+    hebrew_gen1_2: "Genesis 1:1–2 — Sheva, Begadkefat & Furtive Patah",
+    hebrew_shema: "Deuteronomy 6:4–5 — Shema, Shin/Sin & Qamats Qatan",
+    hebrew_prov1: "Proverbs 1:7 & Minimal Pairs — Qamats Qatan vs. Meteg",
   };
 
   function bindSpecimen(root) {

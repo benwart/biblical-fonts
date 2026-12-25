@@ -5,9 +5,50 @@ A dedicated right-to-left (RTL) font for **pointed Biblical Hebrew** (the Masore
 !!! success "Approved Starter Base Font"
     - **Base Font**: **Noto Serif Hebrew** (`notofonts/hebrew`)
     - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
-    - **RFN Constraint**: None (no Reserved Font Name declared upstream).
-    - **Source Format**: `.glyphs` (compiled via `fontmake`/`ufo2ft` + `fontTools`)
+    - **RFN Constraint**: None (no Reserved Font Name declared upstream; derived family named `Lectio Hebrew`).
+    - **Build Pipeline**: Compiled from pinned Noto Serif Hebrew `v2.004` via `fontTools` + `feaLib` (`GSUB` `ccmp`/`calt`, `GPOS` `MarkBasePos`, `COLR` v0, `CPAL` v1)
     - **Spike Reference**: See [Hebrew Font Selection Spike](../spikes/hebrew.md) for the candidate comparison, Masoretic test passages, pure-`GSUB` *sheva*/*qamats qatan* analysis, and open questions.
+
+## Live Interactive Specimen
+
+Type or edit any pointed Biblical Hebrew text below to test live RTL OpenType `calt` contextual substitutions, `GPOS` mark positioning, and `COLR` v0 / `CPAL` v1 color palettes directly in your browser.
+
+<div class="lectio-specimen" data-lectio-specimen data-lectio-font="hebrew" data-lectio-palette="auto" data-lectio-calt="on">
+  <div class="lectio-specimen__toolbar">
+    <div class="lectio-specimen__presets" role="group" aria-label="Sample Hebrew passages">
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_gen1" aria-pressed="true">Genesis 1:1 (WLC)</button>
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_gen1_2" aria-pressed="false">Genesis 1:1–2</button>
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_shema" aria-pressed="false">Shema (Deut 6:4–5)</button>
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_prov1" aria-pressed="false">Prov 1:7 &amp; Pairs</button>
+    </div>
+    <div class="lectio-specimen__controls">
+      <label class="lectio-specimen__control">
+        <span>Palette</span>
+        <select class="lectio-specimen__select" data-lectio-palette-select aria-label="Font color palette">
+          <option value="auto" selected>Auto (Theme)</option>
+          <option value="dark">Dark Amber (Palette 0)</option>
+          <option value="light">Light Ochre (Palette 1)</option>
+          <option value="off">Hints Off (Palette 2)</option>
+        </select>
+      </label>
+      <label class="lectio-specimen__control">
+        <input type="checkbox" data-lectio-calt-toggle checked>
+        <span><code>calt</code> Cues</span>
+      </label>
+      <label class="lectio-specimen__control">
+        <span>Size</span>
+        <input type="range" class="lectio-specimen__range" data-lectio-size-range min="20" max="48" value="32" aria-label="Specimen font size">
+        <span data-lectio-size-value>32px</span>
+      </label>
+    </div>
+  </div>
+  <div class="lectio-specimen__stage">
+    <textarea class="lectio-specimen__input" data-lectio-input dir="rtl" lang="he" spellcheck="false" aria-label="Editable Lectio Hebrew specimen">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</textarea>
+  </div>
+  <div class="lectio-specimen__footer">
+    Rendered with <code>LectioHebrew-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1, RTL). Toggle <code>calt</code> to verify zero line-reflow.
+  </div>
+</div>
 
 ## Unicode & Script Scope
 

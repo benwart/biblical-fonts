@@ -4,7 +4,7 @@ Separate OpenType fonts for **Biblical Greek (Koine)**, **Biblical Hebrew**, and
 
 ## Interactive Font Showcase
 
-Try **Lectio Latin** live right in your browser, and preview the upcoming **Lectio Greek (Koine)** and **Lectio Hebrew (Biblical)** releases.
+Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)** live right in your browser.
 
 <div class="lectio-showcase">
   <section class="lectio-specimen" data-lectio-specimen data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Latin live interactive showcase">
@@ -53,59 +53,96 @@ Try **Lectio Latin** live right in your browser, and preview the upcoming **Lect
     </div>
   </section>
 
-  <div class="lectio-showcase__upcoming">
-    <section class="lectio-showcase__card" aria-label="Lectio Greek coming soon showcase">
-      <div class="lectio-showcase__card-header">
-        <div class="lectio-showcase__title-group">
-          <span class="lectio-showcase__title">Lectio Greek (Koine)</span>
-          <span class="lectio-badge lectio-badge--soon">Coming Soon</span>
-          <span class="lectio-showcase__meta">Base: Gentium v7 &middot; SIL OFL 1.1</span>
-        </div>
-        <div class="lectio-showcase__link"><a href="fonts/greek/">Greek Docs &rarr;</a></div>
+  <section class="lectio-specimen" data-lectio-specimen data-lectio-font="greek" data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Greek live interactive showcase">
+    <div class="lectio-showcase__card-header">
+      <div class="lectio-showcase__title-group">
+        <span class="lectio-showcase__title">Lectio Greek (Koine)</span>
+        <span class="lectio-badge lectio-badge--live">Available Now</span>
+        <span class="lectio-showcase__meta">Base: Gentium v7 &middot; SIL OFL 1.1</span>
       </div>
+      <div class="lectio-showcase__link"><a href="fonts/greek/">Full Greek Docs &rarr;</a></div>
+    </div>
 
-      <div class="lectio-showcase__card-controls" aria-label="Planned Greek variations">
-        <button type="button" class="lectio-showcase__pill" disabled>Erasmian (Default)</button>
-        <button type="button" class="lectio-showcase__pill" disabled>Reconstructed Koine (<code>ss01</code>)</button>
-        <button type="button" class="lectio-showcase__pill" disabled>Dark / Light / Off <code>COLR</code></button>
+    <div class="lectio-specimen__toolbar">
+      <div class="lectio-showcase__pills" role="group" aria-label="Lectio Greek palette variations">
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="auto" aria-pressed="true">Auto (Theme)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="dark" aria-pressed="false">Dark Amber (Palette 0)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="light" aria-pressed="false">Light Ochre (Palette 1)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="off" aria-pressed="false">Hints Off (Palette 2)</button>
       </div>
+      <div class="lectio-specimen__controls">
+        <label class="lectio-specimen__control">
+          <input type="checkbox" data-lectio-calt-toggle checked>
+          <span><code>calt</code> Cues</span>
+        </label>
+        <label class="lectio-specimen__control">
+          <span>Size</span>
+          <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="48" value="30" aria-label="Greek specimen font size">
+          <span data-lectio-size-value>30px</span>
+        </label>
+      </div>
+    </div>
 
-      <div class="lectio-showcase__card-stage">
-        <p class="lectio-showcase__reference">John 3:16 &mdash; Greek New Testament (Koine)</p>
-        <p class="lectio-showcase__sample lectio-showcase__sample--greek" lang="grc">Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλʼ ἔχῃ ζωὴν αἰώνιον.</p>
-      </div>
+    <div class="lectio-specimen__stage">
+      <p class="lectio-showcase__reference" data-lectio-reference>John 3:16 &mdash; Greek New Testament (Koine)</p>
+      <textarea class="lectio-specimen__input" data-lectio-input lang="grc" spellcheck="false" aria-label="Editable Lectio Greek scripture specimen">Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλʼ ἔχῃ ζωὴν αἰώνιον.</textarea>
+    </div>
 
-      <div class="lectio-showcase__card-footer">
-        Planned cues: diphthongs, rough/smooth breathings, gamma-nasals, iota subscript, and vowel length.
+    <div class="lectio-showcase__preset-bar">
+      <div class="lectio-specimen__presets" role="group" aria-label="Greek scripture presets">
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_john316" aria-pressed="true">John 3:16 (Koine)</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_john1" aria-pressed="false">John 1:1&ndash;2, 14</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_probes" aria-pressed="false">Probes &amp; Diaeresis</button>
       </div>
-    </section>
+      <span class="lectio-showcase__meta">Rendered live with <code>LectioGreek-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1). Toggle <code>calt</code> for zero line-reflow.</span>
+    </div>
+  </section>
 
-    <section class="lectio-showcase__card" aria-label="Lectio Hebrew coming soon showcase">
-      <div class="lectio-showcase__card-header">
-        <div class="lectio-showcase__title-group">
-          <span class="lectio-showcase__title">Lectio Hebrew (Biblical)</span>
-          <span class="lectio-badge lectio-badge--soon">Coming Soon</span>
-          <span class="lectio-showcase__meta">Base: Noto Serif Hebrew &middot; SIL OFL 1.1</span>
-        </div>
-        <div class="lectio-showcase__link"><a href="fonts/hebrew/">Hebrew Docs &rarr;</a></div>
+  <section class="lectio-specimen" data-lectio-specimen data-lectio-font="hebrew" data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Hebrew live interactive showcase">
+    <div class="lectio-showcase__card-header">
+      <div class="lectio-showcase__title-group">
+        <span class="lectio-showcase__title">Lectio Hebrew (Biblical)</span>
+        <span class="lectio-badge lectio-badge--live">Available Now</span>
+        <span class="lectio-showcase__meta">Base: Noto Serif Hebrew &middot; SIL OFL 1.1</span>
       </div>
+      <div class="lectio-showcase__link"><a href="fonts/hebrew/">Full Hebrew Docs &rarr;</a></div>
+    </div>
 
-      <div class="lectio-showcase__card-controls" aria-label="Planned Hebrew variations">
-        <button type="button" class="lectio-showcase__pill" disabled>Academic / Israeli (Default)</button>
-        <button type="button" class="lectio-showcase__pill" disabled>Tiberian Cues (<code>ss01</code>)</button>
-        <button type="button" class="lectio-showcase__pill" disabled>Dark / Light / Off <code>COLR</code></button>
+    <div class="lectio-specimen__toolbar">
+      <div class="lectio-showcase__pills" role="group" aria-label="Lectio Hebrew palette variations">
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="auto" aria-pressed="true">Auto (Theme)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="dark" aria-pressed="false">Dark Amber (Palette 0)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="light" aria-pressed="false">Light Ochre (Palette 1)</button>
+        <button type="button" class="lectio-showcase__pill" data-lectio-palette-btn="off" aria-pressed="false">Hints Off (Palette 2)</button>
       </div>
+      <div class="lectio-specimen__controls">
+        <label class="lectio-specimen__control">
+          <input type="checkbox" data-lectio-calt-toggle checked>
+          <span><code>calt</code> Cues</span>
+        </label>
+        <label class="lectio-specimen__control">
+          <span>Size</span>
+          <input type="range" class="lectio-specimen__range" data-lectio-size-range min="20" max="52" value="34" aria-label="Hebrew specimen font size">
+          <span data-lectio-size-value>34px</span>
+        </label>
+      </div>
+    </div>
 
-      <div class="lectio-showcase__card-stage">
-        <p class="lectio-showcase__reference">Genesis 1:1 &mdash; Westminster Leningrad Codex</p>
-        <p class="lectio-showcase__sample lectio-showcase__sample--hebrew rtl-sample" dir="rtl" lang="he">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</p>
-      </div>
+    <div class="lectio-specimen__stage">
+      <p class="lectio-showcase__reference" data-lectio-reference>Genesis 1:1 &mdash; Westminster Leningrad Codex</p>
+      <textarea class="lectio-specimen__input" data-lectio-input dir="rtl" lang="he" spellcheck="false" aria-label="Editable Lectio Hebrew scripture specimen">בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃</textarea>
+    </div>
 
-      <div class="lectio-showcase__card-footer">
-        Planned cues: vocal vs. silent sheva, qamats gadol vs. qatan, begadkefat dagesh, and quiescent letters.
+    <div class="lectio-showcase__preset-bar">
+      <div class="lectio-specimen__presets" role="group" aria-label="Hebrew scripture presets">
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_gen1" aria-pressed="true">Genesis 1:1 (WLC)</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_gen1_2" aria-pressed="false">Genesis 1:1&ndash;2</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_shema" aria-pressed="false">Shema (Deut 6:4&ndash;5)</button>
+        <button type="button" class="lectio-specimen__preset" data-lectio-preset="hebrew_prov1" aria-pressed="false">Prov 1:7 &amp; Pairs</button>
       </div>
-    </section>
-  </div>
+      <span class="lectio-showcase__meta">Rendered live with <code>LectioHebrew-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1, RTL). Toggle <code>calt</code> for zero line-reflow.</span>
+    </div>
+  </section>
 </div>
 
 ## Vision

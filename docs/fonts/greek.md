@@ -5,9 +5,49 @@ A dedicated font for **Koine Greek** (the Greek of the New Testament and the Sep
 !!! success "Approved Starter Base Font"
     - **Base Font**: **Gentium v7** (SIL Global)
     - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
-    - **RFN Constraint**: Reserved Font Names `"Gentium"` and `"SIL"` — derived font must use an original family name.
-    - **Source Format**: Native UFO3 + `.designspace` + `.feax` (compiled via `fontmake`/`ufo2ft` + `fontTools`)
+    - **RFN Constraint**: Reserved Font Names `"Gentium"` and `"SIL"` — derived font must use an original family name (`Lectio Greek`).
+    - **Build Pipeline**: Compiled from pinned Gentium `v7.000` via `fontTools` + `feaLib` (`GSUB` `ccmp`/`calt`, `COLR` v0, `CPAL` v1)
     - **Spike Reference**: See [Greek Font Selection Spike](../spikes/greek.md) for the candidate comparison, canonical polytonic test passages, and open questions.
+
+## Live Interactive Specimen
+
+Type or edit any polytonic Koine Greek text below to test live OpenType `ccmp`/`calt` contextual substitutions and `COLR` v0 / `CPAL` v1 color palettes directly in your browser.
+
+<div class="lectio-specimen" data-lectio-specimen data-lectio-font="greek" data-lectio-palette="auto" data-lectio-calt="on">
+  <div class="lectio-specimen__toolbar">
+    <div class="lectio-specimen__presets" role="group" aria-label="Sample Greek passages">
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_john316" aria-pressed="true">John 3:16 (Koine)</button>
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_john1" aria-pressed="false">John 1:1–2, 14</button>
+      <button type="button" class="lectio-specimen__preset" data-lectio-preset="greek_probes" aria-pressed="false">Probes &amp; Diaeresis</button>
+    </div>
+    <div class="lectio-specimen__controls">
+      <label class="lectio-specimen__control">
+        <span>Palette</span>
+        <select class="lectio-specimen__select" data-lectio-palette-select aria-label="Font color palette">
+          <option value="auto" selected>Auto (Theme)</option>
+          <option value="dark">Dark Amber (Palette 0)</option>
+          <option value="light">Light Ochre (Palette 1)</option>
+          <option value="off">Hints Off (Palette 2)</option>
+        </select>
+      </label>
+      <label class="lectio-specimen__control">
+        <input type="checkbox" data-lectio-calt-toggle checked>
+        <span><code>calt</code> Cues</span>
+      </label>
+      <label class="lectio-specimen__control">
+        <span>Size</span>
+        <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="42" value="28" aria-label="Specimen font size">
+        <span data-lectio-size-value>28px</span>
+      </label>
+    </div>
+  </div>
+  <div class="lectio-specimen__stage">
+    <textarea class="lectio-specimen__input" data-lectio-input lang="grc" spellcheck="false" aria-label="Editable Lectio Greek specimen">Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλʼ ἔχῃ ζωὴν αἰώνιον.</textarea>
+  </div>
+  <div class="lectio-specimen__footer">
+    Rendered with <code>LectioGreek-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1). Toggle <code>calt</code> to verify zero line-reflow.
+  </div>
+</div>
 
 ## Unicode & Script Scope
 

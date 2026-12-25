@@ -29,8 +29,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --locked
 
-      - name: Build Lectio Latin font
-        run: uv run python -m biblical_fonts.build.latin
+      - name: Build Lectio fonts
+        run: |
+          uv run python -m biblical_fonts.build.latin
+          uv run python -m biblical_fonts.build.greek
+          uv run python -m biblical_fonts.build.hebrew
 
       - name: Build documentation site
         run: uv run zensical build --strict

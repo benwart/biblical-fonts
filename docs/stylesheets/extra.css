@@ -80,10 +80,26 @@
 .color-chip--ochre { background-color: #C8750B; }
 .color-chip--slate { background-color: #64748B; }
 
-/* Lectio Latin Webfont & CPAL v1 Palettes */
+/* Lectio Webfonts & CPAL v1 Palettes */
 @font-face {
   font-family: "Lectio Latin";
   src: url("../assets/fonts/LectioLatin-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Greek";
+  src: url("../assets/fonts/LectioGreek-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Hebrew";
+  src: url("../assets/fonts/LectioHebrew-Regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -101,6 +117,36 @@
 
 @font-palette-values --lectio-off {
   font-family: "Lectio Latin";
+  base-palette: 2;
+}
+
+@font-palette-values --lectio-greek-dark {
+  font-family: "Lectio Greek";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-greek-light {
+  font-family: "Lectio Greek";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-greek-off {
+  font-family: "Lectio Greek";
+  base-palette: 2;
+}
+
+@font-palette-values --lectio-hebrew-dark {
+  font-family: "Lectio Hebrew";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-hebrew-light {
+  font-family: "Lectio Hebrew";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-hebrew-off {
+  font-family: "Lectio Hebrew";
   base-palette: 2;
 }
 
@@ -223,6 +269,65 @@
 
 .lectio-specimen[data-lectio-palette="off"] .lectio-specimen__input {
   font-palette: --lectio-off;
+}
+
+.lectio-specimen[data-lectio-font="greek"] .lectio-specimen__input {
+  font-family: "Lectio Greek", "Gentium Plus", Georgia, serif;
+  font-palette: --lectio-greek-dark;
+}
+
+[data-md-color-scheme="default"] .lectio-specimen[data-lectio-font="greek"][data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-greek-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-specimen[data-lectio-font="greek"][data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-greek-dark;
+}
+
+.lectio-specimen[data-lectio-font="greek"][data-lectio-palette="dark"] .lectio-specimen__input {
+  font-palette: --lectio-greek-dark;
+}
+
+.lectio-specimen[data-lectio-font="greek"][data-lectio-palette="light"] .lectio-specimen__input {
+  font-palette: --lectio-greek-light;
+}
+
+.lectio-specimen[data-lectio-font="greek"][data-lectio-palette="off"] .lectio-specimen__input {
+  font-palette: --lectio-greek-off;
+}
+
+.lectio-specimen[data-lectio-font="hebrew"] .lectio-specimen__input {
+  font-family: "Lectio Hebrew", "Noto Serif Hebrew", "Times New Roman", serif;
+  direction: rtl;
+  text-align: right;
+  unicode-bidi: plaintext;
+  line-height: 2.25;
+  font-palette: --lectio-hebrew-dark;
+}
+
+.lectio-specimen__input[dir="rtl"] {
+  direction: rtl;
+  text-align: right;
+}
+
+[data-md-color-scheme="default"] .lectio-specimen[data-lectio-font="hebrew"][data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-hebrew-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-specimen[data-lectio-font="hebrew"][data-lectio-palette="auto"] .lectio-specimen__input {
+  font-palette: --lectio-hebrew-dark;
+}
+
+.lectio-specimen[data-lectio-font="hebrew"][data-lectio-palette="dark"] .lectio-specimen__input {
+  font-palette: --lectio-hebrew-dark;
+}
+
+.lectio-specimen[data-lectio-font="hebrew"][data-lectio-palette="light"] .lectio-specimen__input {
+  font-palette: --lectio-hebrew-light;
+}
+
+.lectio-specimen[data-lectio-font="hebrew"][data-lectio-palette="off"] .lectio-specimen__input {
+  font-palette: --lectio-hebrew-off;
 }
 
 .lectio-specimen[data-lectio-calt="off"] .lectio-specimen__input {
