@@ -1,0 +1,68 @@
+{
+  "branches": ["main"],
+  "plugins": [
+    [
+      "@semantic-release/commit-analyzer",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/release-notes-generator",
+      {
+        "preset": "conventionalcommits"
+      }
+    ],
+    [
+      "@semantic-release/github",
+      {
+        "assets": [
+          {
+            "path": "release-assets/LectioLatin-Regular.ttf",
+            "label": "Lectio Latin Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioLatin-Regular.woff2",
+            "label": "Lectio Latin Regular (WOFF2)"
+          },
+          {
+            "path": "release-assets/LectioGreek-Regular.ttf",
+            "label": "Lectio Greek Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioGreek-Regular.woff2",
+            "label": "Lectio Greek Regular (WOFF2)"
+          },
+          {
+            "path": "release-assets/LectioHebrew-Regular.ttf",
+            "label": "Lectio Hebrew Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioHebrew-Regular.woff2",
+            "label": "Lectio Hebrew Regular (WOFF2)"
+          },
+          {
+            "path": "release-assets/lectio-latin.zip",
+            "label": "Lectio Latin Bundle (ZIP + OFL)"
+          },
+          {
+            "path": "release-assets/lectio-greek.zip",
+            "label": "Lectio Greek Bundle (ZIP + OFL)"
+          },
+          {
+            "path": "release-assets/lectio-hebrew.zip",
+            "label": "Lectio Hebrew Bundle (ZIP + OFL)"
+          },
+          {
+            "path": "release-assets/lectio-fonts-all.zip",
+            "label": "All Lectio Fonts Bundle (ZIP + OFL)"
+          },
+          {
+            "path": "release-assets/SHA256SUMS.txt",
+            "label": "SHA-256 Checksums"
+          }
+        ]
+      }
+    ]
+  ]
+}
