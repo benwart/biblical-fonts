@@ -109,6 +109,9 @@ def test_rfn_and_name_metadata(font_path: Path) -> None:
             assert "monotype" not in lowered, (
                 f"Upstream 'monotype' leaked in {font_path.name} nameID={record.nameID}: {text!r}"
             )
+            assert "source" not in lowered, (
+                f"Upstream 'source' leaked in {font_path.name} nameID={record.nameID}: {text!r}"
+            )
 
         assert name_table.getDebugName(1) == "Lectio Hebrew"
         assert name_table.getDebugName(2) == "Regular"
@@ -185,7 +188,71 @@ def test_ofl_license_bundled() -> None:
     content = OFL_PATH.read_text(encoding="utf-8")
     assert "SIL OPEN FONT LICENSE Version 1.1" in content
     assert "Copyright 2022 The Noto Project Authors" in content
+    assert (
+        "Copyright 2014 - 2023 Adobe (http://www.adobe.com/), "
+        "with Reserved Font Name 'Source'. All Rights Reserved."
+    ) in content
     assert "Lectio Fonts Contributors" in content
+
+
+def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
+    expected_spoken_cues = [
+        ("uni05D1", "begadkefat_hard_b"),
+        ("uni05D1", "begadkefat_soft_v"),
+        ("uni05DB", "begadkefat_hard_k"),
+        ("uni05DB", "begadkefat_soft_kh"),
+        ("uni05E4", "begadkefat_hard_p"),
+        ("uni05E4", "begadkefat_soft_f"),
+        ("uni05C1", "shin_sh"),
+        ("uni05C2", "sin_s"),
+        ("uni05BC", "dagesh_chazak"),
+        ("uni05B0", "sheva_vocal"),
+        ("uni05B8", "qamats_gadol"),
+        ("uni05B8", "qamats_qatan"),
+        ("uni05C7", "qamats_qatan"),
+        ("uni05B7", "furtive_patah"),
+    ]
+    assert len({cue_id for _, cue_id in expected_spoken_cues}) == 13
+
+    silent_cues = [
+        ("uni05B0", "sheva_silent"),
+        ("uni05D0", "quiescent_alef"),
+        ("uni05D4", "silent_final_he"),
+    ]
+
+    with TTFont(TTF_PATH) as font:
+        glyf = font["glyf"]
+        colr_layers = font["COLR"].ColorLayers
+        os2 = font["OS/2"]
+        hhea = font["hhea"]
+
+        for base_glyph, cue_id in expected_spoken_cues:
+            target = f"{base_glyph}.{cue_id}"
+            cue_glyph_name = f"cue.{base_glyph}.{cue_id}"
+            assert target in colr_layers, f"Missing COLR entry for {target}"
+            layers = colr_layers[target]
+            assert len(layers) == 3, f"Expected 3 COLR layers for {target}, got {len(layers)}"
+            assert layers[0].name == base_glyph and layers[0].colorID == 0xFFFF
+            assert layers[1].name == base_glyph
+            assert layers[2].name == cue_glyph_name
+            assert layers[2].colorID == layers[1].colorID
+
+            assert cue_glyph_name in glyf, f"Missing cue glyph {cue_glyph_name}"
+            cue_glyph = glyf[cue_glyph_name]
+            cue_glyph.recalcBounds(glyf)
+            assert cue_glyph.numberOfContours > 0, f"Empty cue outline for {cue_glyph_name}"
+            assert cue_glyph.yMax <= os2.sTypoAscender
+            assert cue_glyph.yMax <= os2.usWinAscent
+            assert cue_glyph.yMax <= hhea.ascender
+            assert cue_glyph.yMin >= os2.sTypoDescender
+            assert cue_glyph.yMin >= -os2.usWinDescent
+            assert cue_glyph.yMin >= hhea.descender
+
+        for base_glyph, cue_id in silent_cues:
+            target = f"{base_glyph}.{cue_id}"
+            assert target in colr_layers
+            assert len(colr_layers[target]) == 2
+            assert f"cue.{base_glyph}.{cue_id}" not in glyf
 
 
 def test_gpos_mark_base_attachment_preserved(hb_font: hb.Font) -> None:

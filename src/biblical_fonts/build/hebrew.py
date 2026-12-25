@@ -90,6 +90,7 @@ def apply_lectio_hebrew_naming(font: TTFont) -> None:
 
     assert_no_reserved_font_name(font, reserved="noto")
     assert_no_reserved_font_name(font, reserved="monotype")
+    assert_no_reserved_font_name(font, reserved="source")
 
 
 def build_hebrew_font(repo_root: Path | None = None) -> HebrewBuildArtifacts:
@@ -102,10 +103,12 @@ def build_hebrew_font(repo_root: Path | None = None) -> HebrewBuildArtifacts:
         expected_sha256=NOTO_SERIF_HEBREW_SHA256,
         cache_relpath=NOTO_SERIF_HEBREW_CACHE_RELPATH,
     )
+    latin_ttf = ensure_upstream_font(root)
 
     font = TTFont(upstream_ttf)
     specs = collect_hebrew_glyph_specs(font)
-    build_hebrew_cue_glyphs_and_color_tables(font, specs)
+    with TTFont(latin_ttf) as latin_font:
+        build_hebrew_cue_glyphs_and_color_tables(font, specs, latin_font)
     compile_hebrew_fea(font, rules)
     apply_lectio_hebrew_naming(font)
 

@@ -7,6 +7,8 @@ import math
 from dataclasses import dataclass
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
+from fontTools.pens.recordingPen import DecomposingRecordingPen
+from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
 
@@ -14,6 +16,32 @@ FOREGROUND_COLOR_INDEX = 0xFFFF
 PRIMARY_ACCENT_INDEX = 0
 MUTED_SILENT_INDEX = 1
 SECONDARY_ACCENT_INDEX = 2
+
+MICRO_CUE_SCALE = 0.28
+MICRO_CUE_TRACKING = 18
+
+ABOVE_CONSONANT_BASELINE_Y = 920
+UPPER_STAGGERED_BASELINE_Y = 1140
+BELOW_NIQQUD_BASELINE_Y = -460
+
+HEBREW_CUE_TEXT_LABELS: dict[str, tuple[str, int]] = {
+    # Above consonant lane (baseline_y = 920)
+    "begadkefat_hard_b": ("b", ABOVE_CONSONANT_BASELINE_Y),
+    "begadkefat_soft_v": ("v", ABOVE_CONSONANT_BASELINE_Y),
+    "begadkefat_hard_k": ("k", ABOVE_CONSONANT_BASELINE_Y),
+    "begadkefat_soft_kh": ("kh", ABOVE_CONSONANT_BASELINE_Y),
+    "begadkefat_hard_p": ("p", ABOVE_CONSONANT_BASELINE_Y),
+    "begadkefat_soft_f": ("f", ABOVE_CONSONANT_BASELINE_Y),
+    "shin_sh": ("sh", ABOVE_CONSONANT_BASELINE_Y),
+    "sin_s": ("s", ABOVE_CONSONANT_BASELINE_Y),
+    # Upper-staggered lane (baseline_y = 1140)
+    "dagesh_chazak": ("2x", UPPER_STAGGERED_BASELINE_Y),
+    # Below niqqud lane (baseline_y = -460)
+    "sheva_vocal": ("eh", BELOW_NIQQUD_BASELINE_Y),
+    "qamats_gadol": ("ah", BELOW_NIQQUD_BASELINE_Y),
+    "qamats_qatan": ("o", BELOW_NIQQUD_BASELINE_Y),
+    "furtive_patah": ("a", BELOW_NIQQUD_BASELINE_Y),
+}
 
 PALETTE_TYPES = [
     0x0002,  # Palette 0: Dark (USABLE_WITH_DARK_BACKGROUND)
@@ -92,28 +120,18 @@ def _add_glyph_to_font(font: TTFont, name: str, glyph, advance_width: int, lsb: 
     font["hmtx"][name] = (advance_width, lsb)
 
 
-def _build_furtive_patah_arrow_glyph(font: TTFont, base_glyph: str) -> str:
+def _draw_furtive_patah_arrow(pen: TTGlyphPen, center_x: float) -> None:
     """Draw a geometric left-pointing arrow below patah (y = -210..-155)."""
-    layer_name = f"cue.{base_glyph}.furtive_patah"
-    if layer_name in font["glyf"]:
-        return layer_name
-
-    glyf = font["glyf"]
-    patah = glyf[base_glyph]
-    patah.recalcBounds(glyf)
-    center_x = round((patah.xMin + patah.xMax) / 2.0)
-
-    # Left-pointing arrow centered under patah, clockwise TrueType outer contour
-    tip_x = center_x - 65
-    head_x = center_x - 21
-    tail_x = center_x + 65
+    cx = round(center_x)
+    tip_x = cx - 65
+    head_x = cx - 21
+    tail_x = cx + 65
     mid_y = -182
     top_y = -155
     bot_y = -210
     shaft_top = -176
     shaft_bot = -188
 
-    pen = TTGlyphPen(None)
     pen.moveTo((tip_x, mid_y))
     pen.lineTo((head_x, top_y))
     pen.lineTo((head_x, shaft_top))
@@ -123,15 +141,77 @@ def _build_furtive_patah_arrow_glyph(font: TTFont, base_glyph: str) -> str:
     pen.lineTo((head_x, bot_y))
     pen.closePath()
 
+
+def _draw_micro_text_into_pen(
+    pen: TTGlyphPen,
+    latin_font: TTFont,
+    label: str,
+    center_x: float,
+    baseline_y: float,
+) -> None:
+    """Draw scaled Latin micro-text glyphs from latin_font centered at center_x."""
+    cmap = latin_font.getBestCmap()
+    glyph_set = latin_font.getGlyphSet()
+    hmtx = latin_font["hmtx"]
+
+    char_glyphs = [cmap[ord(ch)] for ch in label]
+    total_width = 0.0
+    for idx, gname in enumerate(char_glyphs):
+        total_width += hmtx[gname][0] * MICRO_CUE_SCALE
+        if idx < len(char_glyphs) - 1:
+            total_width += MICRO_CUE_TRACKING
+
+    cursor_x = center_x - total_width / 2.0
+    for idx, gname in enumerate(char_glyphs):
+        rec = DecomposingRecordingPen(glyph_set)
+        glyph_set[gname].draw(rec)
+        rec.replay(
+            TransformPen(
+                pen,
+                (MICRO_CUE_SCALE, 0, 0, MICRO_CUE_SCALE, round(cursor_x), round(baseline_y)),
+            )
+        )
+        cursor_x += hmtx[gname][0] * MICRO_CUE_SCALE
+        if idx < len(char_glyphs) - 1:
+            cursor_x += MICRO_CUE_TRACKING
+
+
+def _build_cue_label_glyph(
+    font: TTFont,
+    latin_font: TTFont,
+    base_glyph: str,
+    cue_id: str,
+    *,
+    is_mark: bool,
+) -> str:
+    """Create non-encoded cue.<base_glyph>.<cue_id> outline centered on base_glyph."""
+    layer_name = f"cue.{base_glyph}.{cue_id}"
+    if layer_name in font["glyf"]:
+        return layer_name
+
+    glyf = font["glyf"]
+    base = glyf[base_glyph]
+    base.recalcBounds(glyf)
+    center_x = (base.xMin + base.xMax) / 2.0
+
+    label, baseline_y = HEBREW_CUE_TEXT_LABELS[cue_id]
+    pen = TTGlyphPen(None)
+    if cue_id == "furtive_patah":
+        _draw_furtive_patah_arrow(pen, center_x)
+    _draw_micro_text_into_pen(pen, latin_font, label, center_x, baseline_y)
+
     glyph = pen.glyph()
     glyph.recalcBounds(glyf)
-    _add_glyph_to_font(font, layer_name, glyph, 0, glyph.xMin)
+    advance_width = 0 if is_mark else font["hmtx"][base_glyph][0]
+    lsb = glyph.xMin if glyph.numberOfContours != 0 else 0
+    _add_glyph_to_font(font, layer_name, glyph, advance_width, lsb)
     return layer_name
 
 
 def build_hebrew_cue_glyphs_and_color_tables(
     font: TTFont,
     specs: list[HebrewCueGlyphSpec],
+    latin_font: TTFont,
 ) -> None:
     """Create substituted Hebrew glyphs, COLR v0, CPAL v1, GDEF/GPOS propagation, and metrics."""
     glyf = font["glyf"]
@@ -152,9 +232,15 @@ def build_hebrew_cue_glyphs_and_color_tables(
             (spec.base_glyph, FOREGROUND_COLOR_INDEX),
             (spec.base_glyph, color_idx),
         ]
-        if spec.cue_id == "furtive_patah":
-            arrow_layer = _build_furtive_patah_arrow_glyph(font, spec.base_glyph)
-            layers.append((arrow_layer, PRIMARY_ACCENT_INDEX))
+        if spec.cue_id in HEBREW_CUE_TEXT_LABELS:
+            cue_layer = _build_cue_label_glyph(
+                font,
+                latin_font,
+                spec.base_glyph,
+                spec.cue_id,
+                is_mark=spec.is_mark,
+            )
+            layers.append((cue_layer, color_idx))
 
         color_glyphs[spec.target_glyph] = layers
 
@@ -295,8 +381,8 @@ def _update_hebrew_vertical_metrics(font: TTFont) -> None:
     os2 = font["OS/2"]
     hhea = font["hhea"]
 
-    target_asc = max(os2.sTypoAscender, math.ceil((max_y + 80) / 50) * 50)
-    target_desc = min(os2.sTypoDescender, math.floor((min_y - 80) / 50) * 50, -350)
+    target_asc = max(os2.sTypoAscender, math.ceil((max_y + 60) / 50) * 50)
+    target_desc = min(os2.sTypoDescender, math.floor((min_y - 60) / 50) * 50, -350)
 
     os2.version = max(os2.version, 4)
     os2.sTypoAscender = target_asc
