@@ -17,15 +17,15 @@ PRIMARY_ACCENT_INDEX = 0
 MUTED_SILENT_INDEX = 1
 SECONDARY_ACCENT_INDEX = 2
 
-MICRO_CUE_SCALE = 0.28
-MICRO_CUE_TRACKING = 18
+MICRO_CUE_SCALE = 0.42
+MICRO_CUE_TRACKING = 26
 
-ABOVE_CONSONANT_BASELINE_Y = 920
-UPPER_STAGGERED_BASELINE_Y = 1140
-BELOW_NIQQUD_BASELINE_Y = -460
+ABOVE_CONSONANT_BASELINE_Y = 930
+UPPER_STAGGERED_BASELINE_Y = 1310
+BELOW_NIQQUD_BASELINE_Y = -640
 
 HEBREW_CUE_TEXT_LABELS: dict[str, tuple[str, int]] = {
-    # Above consonant lane (baseline_y = 920)
+    # Above consonant lane (baseline_y = 930)
     "begadkefat_hard_b": ("b", ABOVE_CONSONANT_BASELINE_Y),
     "begadkefat_soft_v": ("v", ABOVE_CONSONANT_BASELINE_Y),
     "begadkefat_hard_k": ("k", ABOVE_CONSONANT_BASELINE_Y),
@@ -34,9 +34,9 @@ HEBREW_CUE_TEXT_LABELS: dict[str, tuple[str, int]] = {
     "begadkefat_soft_f": ("f", ABOVE_CONSONANT_BASELINE_Y),
     "shin_sh": ("sh", ABOVE_CONSONANT_BASELINE_Y),
     "sin_s": ("s", ABOVE_CONSONANT_BASELINE_Y),
-    # Upper-staggered lane (baseline_y = 1140)
+    # Upper-staggered lane (baseline_y = 1310)
     "dagesh_chazak": ("2x", UPPER_STAGGERED_BASELINE_Y),
-    # Below niqqud lane (baseline_y = -460)
+    # Below niqqud lane (baseline_y = -640)
     "sheva_vocal": ("eh", BELOW_NIQQUD_BASELINE_Y),
     "qamats_gadol": ("ah", BELOW_NIQQUD_BASELINE_Y),
     "qamats_qatan": ("o", BELOW_NIQQUD_BASELINE_Y),

@@ -140,6 +140,37 @@ def test_ofl_license_bundled() -> None:
     assert "Lectio Fonts Contributors" in content
 
 
+def test_vertical_metrics_and_cue_clearance() -> None:
+    with TTFont(TTF_PATH) as font:
+        glyf = font["glyf"]
+        os2 = font["OS/2"]
+        hhea = font["hhea"]
+
+        for target, layers in font["COLR"].ColorLayers.items():
+            base_name = layers[0].name
+            base = glyf[base_name]
+            base.recalcBounds(glyf)
+            cue_layers = [layer.name for layer in layers[1:] if layer.name != base_name]
+            for cue_name in cue_layers:
+                cg = glyf[cue_name]
+                cg.recalcBounds(glyf)
+                assert cg.yMax <= os2.sTypoAscender, f"{cue_name} clips sTypoAscender"
+                assert cg.yMax <= os2.usWinAscent, f"{cue_name} clips usWinAscent"
+                assert cg.yMax <= hhea.ascender, f"{cue_name} clips hhea.ascender"
+                assert cg.yMin >= os2.sTypoDescender, f"{cue_name} clips sTypoDescender"
+                assert cg.yMin >= -os2.usWinDescent, f"{cue_name} clips usWinDescent"
+                assert cg.yMin >= hhea.descender, f"{cue_name} clips hhea.descender"
+                assert cg.yMin >= base.yMax or cg.yMax <= base.yMin, (
+                    f"{target}: cue {cue_name} overlaps base {base_name}"
+                )
+            for i in range(len(cue_layers)):
+                for j in range(i + 1, len(cue_layers)):
+                    g1, g2 = glyf[cue_layers[i]], glyf[cue_layers[j]]
+                    assert g1.yMin >= g2.yMax or g1.yMax <= g2.yMin, (
+                        f"{target}: cues {cue_layers[i]} and {cue_layers[j]} overlap"
+                    )
+
+
 @pytest.mark.parametrize("case", ALL_GREEK_CASES, ids=lambda c: c.id)
 def test_zero_advance_width_shift(hb_font: hb.Font, case: CorpusCase) -> None:
     _, adv_on = _shape(hb_font, case.text, calt=True, ccmp=True)

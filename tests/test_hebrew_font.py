@@ -254,6 +254,50 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
             assert len(colr_layers[target]) == 2
             assert f"cue.{base_glyph}.{cue_id}" not in glyf
 
+        # Verify lane separation at scaled cue size:
+        # 1. Above-lane cues stay strictly above consonants and shin/sin dots
+        above_lane_cues = [
+            "cue.uni05D1.begadkefat_hard_b",
+            "cue.uni05D1.begadkefat_soft_v",
+            "cue.uni05DB.begadkefat_hard_k",
+            "cue.uni05DB.begadkefat_soft_kh",
+            "cue.uni05E4.begadkefat_hard_p",
+            "cue.uni05E4.begadkefat_soft_f",
+            "cue.uni05C1.shin_sh",
+            "cue.uni05C2.sin_s",
+        ]
+        top_mark_ymax = max(glyf[g].yMax for g in ("uni05C1", "uni05C2"))
+        above_lane_ymin = min(glyf[g].yMin for g in above_lane_cues)
+        above_lane_ymax = max(glyf[g].yMax for g in above_lane_cues)
+        assert above_lane_ymin > top_mark_ymax, (
+            f"Above-lane cue yMin ({above_lane_ymin}) must clear top marks ({top_mark_ymax})"
+        )
+
+        # 2. Upper-staggered dagesh_chazak clears above-lane begadkefat by >= 60 UPM
+        chazak = glyf["cue.uni05BC.dagesh_chazak"]
+        assert chazak.yMin >= above_lane_ymax + 60, (
+            f"dagesh_chazak yMin ({chazak.yMin}) must clear above-lane yMax ({above_lane_ymax}) "
+            "by >= 60 UPM"
+        )
+
+        # 3. Below-lane text cues stay strictly below niqqud and furtive_patah arrow (yMin=-210)
+        niqqud_ymin = min(glyf[g].yMin for g in ("uni05B0", "uni05B8", "uni05C7", "uni05B7"))
+        furtive_arrow_ymin = -210
+        below_lane_cues = [
+            "cue.uni05B0.sheva_vocal",
+            "cue.uni05B8.qamats_gadol",
+            "cue.uni05B8.qamats_qatan",
+            "cue.uni05C7.qamats_qatan",
+        ]
+        for cue_name in below_lane_cues:
+            cue_ymax = glyf[cue_name].yMax
+            assert cue_ymax < niqqud_ymin, (
+                f"{cue_name} yMax ({cue_ymax}) overlaps niqqud yMin ({niqqud_ymin})"
+            )
+            assert cue_ymax < furtive_arrow_ymin, (
+                f"{cue_name} yMax ({cue_ymax}) overlaps furtive_patah arrow ({furtive_arrow_ymin})"
+            )
+
 
 def test_gpos_mark_base_attachment_preserved(hb_font: hb.Font) -> None:
     """Verify niqqud & te'amim keep exact MarkBasePos offsets and do not collapse to (0, 0)."""

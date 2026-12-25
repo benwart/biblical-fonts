@@ -219,7 +219,7 @@
 }
 
 .lectio-specimen__stage {
-  padding: 1.25rem 1.4rem;
+  padding: 1.5rem 1.4rem;
   background: var(--md-default-bg-color);
   color: var(--md-default-fg-color);
 }
@@ -228,6 +228,7 @@
   display: block;
   width: 100%;
   min-height: 9.5rem;
+  padding: 0.35em 0;
   border: 0;
   outline: none;
   resize: vertical;
@@ -235,7 +236,7 @@
   color: inherit;
   font-family: "Lectio Latin", Georgia, serif;
   font-size: var(--lectio-font-size);
-  line-height: 2.05;
+  line-height: 2.2;
   letter-spacing: 0;
   font-feature-settings: "ccmp" 1, "calt" 1;
   font-palette: --lectio-dark;
@@ -273,6 +274,7 @@
 
 .lectio-specimen[data-lectio-font="greek"] .lectio-specimen__input {
   font-family: "Lectio Greek", "Gentium Plus", Georgia, serif;
+  line-height: 2.45;
   font-palette: --lectio-greek-dark;
 }
 
@@ -301,7 +303,7 @@
   direction: rtl;
   text-align: right;
   unicode-bidi: plaintext;
-  line-height: 2.25;
+  line-height: 2.55;
   font-palette: --lectio-hebrew-dark;
 }
 
