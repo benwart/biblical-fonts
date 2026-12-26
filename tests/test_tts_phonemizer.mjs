@@ -13,9 +13,12 @@ const VENDOR_DIR = path.join(REPO_ROOT, "docs", "assets", "vendor", "neural-tts"
 const {
   MAX_TTS_CHARS,
   VOICE_META,
+  resolveLang,
   phonemizeGreek,
   phonemizeHebrew,
   phonemizeLatin,
+  tokenizeTtsChunks,
+  distributeChunkTimings,
   prepareTtsInput,
   splitSentences,
   ipaToPhonemeIds,
@@ -167,6 +170,86 @@ test("splitSentences splits multi-sentence IPA cleanly", () => {
   assert.deepEqual(splitSentences("   "), []);
 });
 
+test("resolveLang uses own-property lookup safely", () => {
+  assert.equal(resolveLang("la"), "latin");
+  assert.equal(resolveLang("grc"), "greek");
+  assert.equal(resolveLang("he"), "hebrew");
+  assert.equal(resolveLang("toString"), "latin");
+  assert.equal(resolveLang("constructor"), "latin");
+  assert.equal(resolveLang("__proto__"), "latin");
+});
+
+test("tokenizeTtsChunks preserves exact word span offsets across Latin, Greek, and Hebrew", () => {
+  const cases = [
+    {
+      lang: "latin",
+      text: "  In princípio erat Verbum, et Verbum erat apud Deum. Ómnia per ipsum facta sunt.",
+      minChunks: 2,
+    },
+    {
+      lang: "greek",
+      text: "  Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν. Οὗτος ἦν ἐν ἀρχῇ.",
+      minChunks: 2,
+    },
+    {
+      lang: "hebrew",
+      text:
+        "  בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃ " +
+        "שְׁמַ֖ע יִשְׂרָאֵ֑ל יְהוָ֥ה ׀ אֶחָֽד׃ בְּכָל־לְבָבְךָ֥",
+      minChunks: 2,
+    },
+  ];
+
+  for (const tc of cases) {
+    const res = tokenizeTtsChunks(tc.text, tc.lang);
+    assert.equal(res.empty, false);
+    assert.ok(res.chunks.length >= tc.minChunks, `${tc.lang}: expected >= ${tc.minChunks} chunks`);
+    assert.ok(res.words.length > 0, `${tc.lang}: expected non-empty words`);
+
+    let prevEnd = 0;
+    for (const w of res.words) {
+      assert.ok(w.start >= prevEnd, `${tc.lang}: overlapping word span`);
+      assert.ok(w.end > w.start, `${tc.lang}: empty word span`);
+      assert.equal(
+        tc.text.slice(w.start, w.end),
+        w.text,
+        `${tc.lang}: span slice mismatch for ${w.text}`
+      );
+      assert.equal(/\s/.test(w.text), false, `${tc.lang}: word contains whitespace`);
+      assert.ok(w.weight >= 1, `${tc.lang}: weight must be >= 1`);
+      prevEnd = w.end;
+    }
+
+    const flattened = res.chunks.flatMap((c) => c.words);
+    assert.equal(flattened.length, res.words.length);
+  }
+});
+
+test("distributeChunkTimings produces monotonic non-overlapping timings summing to total duration", () => {
+  const sample = "In princípio erat Verbum. Et Deus erat Verbum.";
+  const res = tokenizeTtsChunks(sample, "latin");
+  assert.equal(res.chunks.length, 2);
+
+  const durations = [1.8, 1.4];
+  const silenceSec = 0.18;
+  const timings = distributeChunkTimings(res.chunks, durations, silenceSec);
+
+  assert.equal(timings.length, res.words.length);
+  for (let i = 0; i < timings.length; i++) {
+    assert.ok(timings[i].startSec >= 0);
+    assert.ok(timings[i].endSec > timings[i].startSec);
+    if (i > 0) {
+      assert.ok(
+        timings[i].startSec >= timings[i - 1].endSec - 1e-12,
+        `Timing ${i} overlaps previous`
+      );
+    }
+  }
+
+  const expectedTotal = durations[0] + silenceSec + durations[1];
+  assert.ok(Math.abs(timings[timings.length - 1].endSec - expectedTotal) < 1e-9);
+});
+
 test("100% phoneme_id_map coverage across all 3 vendored voice configs", () => {
   const corpora = {
     latin:
@@ -250,8 +333,10 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
 
       const noiseScale = config.inference?.noise_scale ?? 0.667;
       const noiseW = config.inference?.noise_w ?? 0.8;
+      const sampleRate = config.audio?.sample_rate ?? 22050;
 
       let normalLen = 0;
+      let normalTimings = [];
       for (const lengthScale of [1.0, 1.35]) {
         const scalesTensor = new ort.Tensor(
           "float32",
@@ -286,12 +371,25 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
         assert.ok(peak > 0.05, `${lang} (scale=${lengthScale}) peak too low: ${peak}`);
         assert.ok(rms > 0.01, `${lang} (scale=${lengthScale}) RMS too low: ${rms}`);
 
+        const durationSec = pcm.length / sampleRate;
+        const timings = distributeChunkTimings(prepared.chunks, [durationSec], 0.18);
+        assert.equal(timings.length, prepared.words.length);
+        assert.ok(
+          Math.abs(timings[timings.length - 1].endSec - durationSec) < 1e-9,
+          `${lang} timings should end at synthesized duration`
+        );
+
         if (lengthScale === 1.0) {
           normalLen = pcm.length;
+          normalTimings = timings;
         } else {
           assert.ok(
             pcm.length > normalLen,
             `${lang} slow speed (1.35) should produce more samples than 1.0 (${pcm.length} vs ${normalLen})`
+          );
+          assert.ok(
+            timings[timings.length - 1].endSec > normalTimings[normalTimings.length - 1].endSec,
+            `${lang} 0.7x timings should be slower than 1.0x`
           );
         }
       }

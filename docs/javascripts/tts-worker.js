@@ -333,6 +333,54 @@ function concatPcmChunks(chunks, sampleRate) {
   return combined;
 }
 
+function distributeChunkTimings(chunkEntries, sampleRate) {
+  const silenceSamples = Math.round((sampleRate * SILENCE_MS) / 1000);
+  const silenceSec = silenceSamples / sampleRate;
+  const timings = [];
+  let offsetSec = 0;
+
+  for (let c = 0; c < chunkEntries.length; c++) {
+    const entry = chunkEntries[c];
+    const durationSec = entry.pcm.length / sampleRate;
+    const words = Array.isArray(entry.words) ? entry.words : [];
+
+    if (words.length > 0 && durationSec > 0) {
+      let totalWeight = 0;
+      for (let i = 0; i < words.length; i++) {
+        const w = Number(words[i].weight);
+        totalWeight += Number.isFinite(w) && w > 0 ? w : 1;
+      }
+
+      let cursor = offsetSec;
+      let cumWeight = 0;
+      for (let i = 0; i < words.length; i++) {
+        const word = words[i];
+        const w = Number(word.weight);
+        cumWeight += Number.isFinite(w) && w > 0 ? w : 1;
+        const isLast = i === words.length - 1;
+        const rawEnd = isLast
+          ? offsetSec + durationSec
+          : offsetSec + (durationSec * cumWeight) / totalWeight;
+        const endSec = Math.max(cursor, rawEnd);
+        timings.push({
+          start: word.start,
+          end: word.end,
+          startSec: cursor,
+          endSec: endSec,
+        });
+        cursor = endSec;
+      }
+    }
+
+    offsetSec += durationSec;
+    if (c < chunkEntries.length - 1) {
+      offsetSec += silenceSec;
+    }
+  }
+
+  return timings;
+}
+
 async function synthesize(id, lang, chunks, lengthScale, signal) {
   if (!ALLOWED_LANGS.has(lang)) {
     throw new Error("Unsupported language: " + String(lang));
@@ -371,11 +419,16 @@ async function synthesize(id, lang, chunks, lengthScale, signal) {
     [3]
   );
 
-  const pcmChunks = [];
-  for (const chunkIpa of chunks) {
+  const synthesizedChunks = [];
+  for (const chunk of chunks) {
     if (signal && signal.aborted) {
       throw createAbortError();
     }
+    const chunkIpa = typeof chunk === "string" ? chunk : chunk && chunk.ipa;
+    const chunkWords =
+      chunk && typeof chunk === "object" && Array.isArray(chunk.words)
+        ? chunk.words
+        : [];
     const phonemeIds = ipaToPhonemeIds(chunkIpa, config.phoneme_id_map);
     if (phonemeIds.length <= 2) {
       continue;
@@ -398,15 +451,22 @@ async function synthesize(id, lang, chunks, lengthScale, signal) {
     if (!outputTensor || !outputTensor.data || outputTensor.data.length === 0) {
       continue;
     }
-    pcmChunks.push(clampPcm(outputTensor.data));
+    synthesizedChunks.push({
+      pcm: clampPcm(outputTensor.data),
+      words: chunkWords,
+    });
   }
 
-  if (pcmChunks.length === 0) {
+  if (synthesizedChunks.length === 0) {
     throw new Error("Voice synthesis produced no audio");
   }
 
-  const pcm = concatPcmChunks(pcmChunks, sampleRate);
-  return { pcm: pcm, sampleRate: sampleRate };
+  const pcm = concatPcmChunks(
+    synthesizedChunks.map((entry) => entry.pcm),
+    sampleRate
+  );
+  const timings = distributeChunkTimings(synthesizedChunks, sampleRate);
+  return { pcm: pcm, sampleRate: sampleRate, timings: timings };
 }
 
 self.addEventListener("message", (event) => {
@@ -446,6 +506,7 @@ self.addEventListener("message", (event) => {
             ok: true,
             pcm: result.pcm.buffer,
             sampleRate: result.sampleRate,
+            timings: result.timings,
           },
           [result.pcm.buffer]
         );

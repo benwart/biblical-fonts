@@ -901,3 +901,45 @@ dialog.lectio-tts-modal::backdrop {
     animation: none;
   }
 }
+
+/* Live TTS Spoken-Word Preview & Highlight Marker */
+.lectio-specimen__input[hidden],
+.lectio-tts-preview[hidden] {
+  display: none;
+}
+
+.lectio-tts-preview {
+  margin: 0;
+  resize: none;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  cursor: text;
+}
+
+.lectio-tts-word {
+  border-radius: 0.18em;
+  transition: background-color 0.1s ease, box-shadow 0.1s ease;
+}
+
+.lectio-tts-word--active {
+  background-color: rgba(56, 189, 248, 0.24);
+  box-shadow: 0 0 0 0.08em rgba(56, 189, 248, 0.28);
+}
+
+[data-md-color-scheme="default"] .lectio-specimen[data-lectio-palette="auto"] .lectio-tts-word--active,
+.lectio-specimen[data-lectio-palette="light"] .lectio-tts-word--active {
+  background-color: rgba(2, 132, 199, 0.18);
+  box-shadow: 0 0 0 0.08em rgba(2, 132, 199, 0.22);
+}
+
+[data-md-color-scheme="slate"] .lectio-specimen[data-lectio-palette="auto"] .lectio-tts-word--active,
+.lectio-specimen[data-lectio-palette="dark"] .lectio-tts-word--active {
+  background-color: rgba(56, 189, 248, 0.24);
+  box-shadow: 0 0 0 0.08em rgba(56, 189, 248, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lectio-tts-word {
+    transition: none;
+  }
+}

@@ -92,6 +92,7 @@
         return;
       }
       input.value = PRESETS[key];
+      input.dispatchEvent(new Event("input", { bubbles: true }));
       if (referenceEl && Object.prototype.hasOwnProperty.call(PRESET_REFERENCES, key)) {
         referenceEl.textContent = PRESET_REFERENCES[key];
       }

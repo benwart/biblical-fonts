@@ -13,6 +13,7 @@ VENDOR_DIR = DOCS_DIR / "assets" / "vendor" / "neural-tts"
 JS_DIR = DOCS_DIR / "javascripts"
 ZENSICAL_TOML = REPO_ROOT / "zensical.toml"
 GITIGNORE = REPO_ROOT / ".gitignore"
+EXTRA_CSS = DOCS_DIR / "stylesheets" / "extra.css"
 PHONEMIZER_TEST = REPO_ROOT / "tests" / "test_tts_phonemizer.mjs"
 
 EXPECTED_PAGE_FONTS: dict[str, list[str]] = {
@@ -157,6 +158,9 @@ def test_vendored_neural_tts_assets_present_and_valid() -> None:
 
 def test_tts_js_security_hygiene() -> None:
     tts_files = sorted(JS_DIR.glob("tts*.js"))
+    specimen_js = JS_DIR / "specimen.js"
+    if specimen_js.is_file():
+        tts_files.append(specimen_js)
     assert tts_files, "No docs/javascripts/tts*.js files found"
 
     for js_path in tts_files:
@@ -165,6 +169,24 @@ def test_tts_js_security_hygiene() -> None:
             assert pattern.search(source) is None, (
                 f"Forbidden pattern {label!r} found in {js_path.relative_to(REPO_ROOT)}"
             )
+
+
+def test_tts_marker_css_and_modal_actions_alignment() -> None:
+    css = EXTRA_CSS.read_text(encoding="utf-8")
+    for selector in (
+        ".lectio-tts-preview",
+        ".lectio-tts-word",
+        ".lectio-tts-word--active",
+        ".lectio-tts-modal__actions",
+        "prefers-reduced-motion",
+    ):
+        assert selector in css, f"Missing expected CSS rule {selector!r} in {EXTRA_CSS}"
+
+    tts_js = (JS_DIR / "tts.js").read_text(encoding="utf-8")
+    assert "lectio-tts-modal__actions" in tts_js
+    assert "lectio-tts-modal__footer" not in tts_js
+    assert "lectio-tts-word--active" in tts_js
+    assert 'aria-current", "true"' in tts_js
 
 
 def test_node_tts_phonemizer_unit_suite() -> None:

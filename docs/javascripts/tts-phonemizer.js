@@ -786,20 +786,56 @@
   // Public pipeline helpers
   // ---------------------------------------------------------------------------
 
+  const SENTENCE_END_RE = /[.?!\u037E\u05C3]$/;
+  const CLAUSE_PAUSE_RE = /[,;:\u00B7\u0387]$/;
+
   function resolveLang(lang) {
     const key = typeof lang === "string" ? lang.trim().toLowerCase() : "";
-    return LANG_ALIASES[key] || "latin";
+    return Object.prototype.hasOwnProperty.call(LANG_ALIASES, key)
+      ? LANG_ALIASES[key]
+      : "latin";
   }
 
-  function prepareTtsInput(rawText, lang) {
+  function phonemizeForLang(text, canonicalLang) {
+    if (canonicalLang === "greek") {
+      return phonemizeGreek(text);
+    }
+    if (canonicalLang === "hebrew") {
+      return phonemizeHebrew(text);
+    }
+    return phonemizeLatin(text);
+  }
+
+  function computeWordWeight(wordIpa, rawWord) {
+    const spoken = String(wordIpa || "").replace(/[.,?!\s]+/g, "");
+    let weight = Math.max(1, Array.from(spoken).length);
+    const raw = String(rawWord || "");
+    const ipa = String(wordIpa || "");
+    if (SENTENCE_END_RE.test(raw) || /[.?!]$/.test(ipa)) {
+      weight += 2.5;
+    } else if (CLAUSE_PAUSE_RE.test(raw) || /,$/.test(ipa)) {
+      weight += 1.5;
+    }
+    return weight;
+  }
+
+  function tokenizeTtsChunks(rawText, lang) {
     const canonicalLang = resolveLang(lang);
     const source = rawText == null ? "" : String(rawText);
-    const trimmed = source.trim();
+    const firstNonSpace = source.search(/\S/);
 
-    if (!trimmed) {
-      return { ipa: "", lang: canonicalLang, truncated: false, empty: true };
+    if (firstNonSpace === -1) {
+      return {
+        ipa: "",
+        lang: canonicalLang,
+        truncated: false,
+        empty: true,
+        words: [],
+        chunks: [],
+      };
     }
 
+    const trimmed = source.trim();
     let truncated = false;
     let bounded = trimmed;
     if (bounded.length > MAX_TTS_CHARS) {
@@ -807,17 +843,70 @@
       truncated = true;
     }
 
-    let ipa;
-    if (canonicalLang === "greek") {
-      ipa = phonemizeGreek(bounded);
-    } else if (canonicalLang === "hebrew") {
-      ipa = phonemizeHebrew(bounded);
-    } else {
-      ipa = phonemizeLatin(bounded);
+    const words = [];
+    const chunks = [];
+    let currentWords = [];
+    const wordRe = /\S+/g;
+    let match;
+
+    while ((match = wordRe.exec(bounded)) !== null) {
+      const tokenText = match[0];
+      const start = firstNonSpace + match.index;
+      const end = start + tokenText.length;
+      const wordIpa = phonemizeForLang(tokenText, canonicalLang);
+
+      if (!wordIpa) {
+        if (currentWords.length > 0 && SENTENCE_END_RE.test(tokenText)) {
+          chunks.push({
+            ipa: currentWords.map(function (w) { return w.ipa; }).join(" "),
+            words: currentWords,
+          });
+          currentWords = [];
+        }
+        continue;
+      }
+
+      const wordEntry = {
+        start: start,
+        end: end,
+        text: tokenText,
+        ipa: wordIpa,
+        weight: computeWordWeight(wordIpa, tokenText),
+      };
+      words.push(wordEntry);
+      currentWords.push(wordEntry);
+
+      if (/[.?!]$/.test(wordIpa) || SENTENCE_END_RE.test(tokenText)) {
+        chunks.push({
+          ipa: currentWords.map(function (w) { return w.ipa; }).join(" "),
+          words: currentWords,
+        });
+        currentWords = [];
+      }
     }
 
+    if (currentWords.length > 0) {
+      chunks.push({
+        ipa: currentWords.map(function (w) { return w.ipa; }).join(" "),
+        words: currentWords,
+      });
+    }
+
+    const ipa = chunks
+      .map(function (c) { return c.ipa; })
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+
     if (!ipa) {
-      return { ipa: "", lang: canonicalLang, truncated: truncated, empty: true };
+      return {
+        ipa: "",
+        lang: canonicalLang,
+        truncated: truncated,
+        empty: true,
+        words: [],
+        chunks: [],
+      };
     }
 
     return {
@@ -825,7 +914,64 @@
       lang: canonicalLang,
       truncated: truncated,
       empty: false,
+      words: words,
+      chunks: chunks,
     };
+  }
+
+  function distributeChunkTimings(chunks, chunkDurationsSec, silenceSec) {
+    const timings = [];
+    const gapSec =
+      typeof silenceSec === "number" && Number.isFinite(silenceSec) && silenceSec > 0
+        ? silenceSec
+        : 0;
+    let offsetSec = 0;
+
+    for (let c = 0; c < chunks.length; c++) {
+      const durationSec = Number(chunkDurationsSec[c]) || 0;
+      const chunk = chunks[c];
+      const chunkWords =
+        chunk && Array.isArray(chunk.words) ? chunk.words : [];
+
+      if (chunkWords.length > 0 && durationSec > 0) {
+        let totalWeight = 0;
+        for (let i = 0; i < chunkWords.length; i++) {
+          const w = Number(chunkWords[i].weight);
+          totalWeight += Number.isFinite(w) && w > 0 ? w : 1;
+        }
+
+        let cursor = offsetSec;
+        let cumWeight = 0;
+        for (let i = 0; i < chunkWords.length; i++) {
+          const word = chunkWords[i];
+          const w = Number(word.weight);
+          cumWeight += Number.isFinite(w) && w > 0 ? w : 1;
+          const isLast = i === chunkWords.length - 1;
+          const rawEnd = isLast
+            ? offsetSec + durationSec
+            : offsetSec + (durationSec * cumWeight) / totalWeight;
+          const endSec = Math.max(cursor, rawEnd);
+          timings.push({
+            start: word.start,
+            end: word.end,
+            startSec: cursor,
+            endSec: endSec,
+          });
+          cursor = endSec;
+        }
+      }
+
+      offsetSec += durationSec;
+      if (c < chunks.length - 1) {
+        offsetSec += gapSec;
+      }
+    }
+
+    return timings;
+  }
+
+  function prepareTtsInput(rawText, lang) {
+    return tokenizeTtsChunks(rawText, lang);
   }
 
   function splitSentences(ipa) {
@@ -877,9 +1023,13 @@
   return Object.freeze({
     MAX_TTS_CHARS: MAX_TTS_CHARS,
     VOICE_META: VOICE_META,
+    resolveLang: resolveLang,
     phonemizeGreek: phonemizeGreek,
     phonemizeHebrew: phonemizeHebrew,
     phonemizeLatin: phonemizeLatin,
+    computeWordWeight: computeWordWeight,
+    tokenizeTtsChunks: tokenizeTtsChunks,
+    distributeChunkTimings: distributeChunkTimings,
     prepareTtsInput: prepareTtsInput,
     splitSentences: splitSentences,
     ipaToPhonemeIds: ipaToPhonemeIds,

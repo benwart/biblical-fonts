@@ -17,8 +17,16 @@
   let worker = null;
   let audioCtx = null;
   let activeSource = null;
+  let activeRoot = null;
   let activeButton = null;
   let activeStatus = null;
+  let activeInput = null;
+  let activePreview = null;
+  let activeWordSpans = [];
+  let activeTimings = [];
+  let activeWordIndex = -1;
+  let activeRafId = null;
+  let playbackStartTime = 0;
   let activeRequestId = 0;
   let activeWorkerRequestId = null;
   let nextRequestId = 1;
@@ -91,7 +99,7 @@
     meta.textContent = "0% \u2014 0.0 MB / 0.0 MB";
 
     const footer = document.createElement("div");
-    footer.className = "lectio-tts-modal__footer";
+    footer.className = "lectio-tts-modal__actions";
 
     const cancelBtn = document.createElement("button");
     cancelBtn.type = "button";
@@ -257,6 +265,7 @@
         entry.resolve({
           pcm: new Float32Array(msg.pcm),
           sampleRate: msg.sampleRate || 22050,
+          timings: Array.isArray(msg.timings) ? msg.timings : [],
         });
       } else if (msg.cancelled) {
         const err = new Error("Download cancelled");
@@ -340,9 +349,169 @@
     }
   }
 
+  function clearActiveMarker() {
+    if (activeRafId !== null && typeof window.cancelAnimationFrame === "function") {
+      window.cancelAnimationFrame(activeRafId);
+    }
+    activeRafId = null;
+
+    if (activeWordIndex >= 0 && activeWordSpans[activeWordIndex]) {
+      activeWordSpans[activeWordIndex].classList.remove("lectio-tts-word--active");
+      activeWordSpans[activeWordIndex].removeAttribute("aria-current");
+    }
+
+    if (activePreview) {
+      activePreview.replaceChildren();
+      activePreview.hidden = true;
+      activePreview.style.minHeight = "";
+    }
+    if (activeInput) {
+      activeInput.hidden = false;
+    }
+
+    activePreview = null;
+    activeInput = null;
+    activeWordSpans = [];
+    activeTimings = [];
+    activeWordIndex = -1;
+    playbackStartTime = 0;
+  }
+
+  function ensurePreviewElement(root, input) {
+    let preview = root.querySelector("[data-lectio-tts-preview]");
+    if (!preview) {
+      preview = document.createElement("div");
+      preview.className = "lectio-specimen__input lectio-tts-preview";
+      preview.setAttribute("data-lectio-tts-preview", "");
+      preview.hidden = true;
+      preview.addEventListener("pointerdown", function () {
+        if (activeRoot === root) {
+          stopActive(true);
+          input.focus();
+        }
+      });
+      if (input.parentNode) {
+        input.parentNode.insertBefore(preview, input.nextSibling);
+      }
+    }
+
+    const langAttr = input.getAttribute("lang");
+    if (langAttr) {
+      preview.setAttribute("lang", langAttr);
+    } else {
+      preview.removeAttribute("lang");
+    }
+
+    const dirAttr = input.getAttribute("dir");
+    if (dirAttr) {
+      preview.setAttribute("dir", dirAttr);
+    } else {
+      preview.removeAttribute("dir");
+    }
+
+    const ariaLabel = input.getAttribute("aria-label");
+    if (ariaLabel) {
+      preview.setAttribute("aria-label", ariaLabel);
+    }
+
+    return preview;
+  }
+
+  function renderSpokenPreview(root, input, rawText, timings) {
+    clearActiveMarker();
+    if (!Array.isArray(timings) || timings.length === 0) {
+      return false;
+    }
+
+    const preview = ensurePreviewElement(root, input);
+    const fragment = document.createDocumentFragment();
+    const spans = [];
+    let cursor = 0;
+
+    for (let i = 0; i < timings.length; i++) {
+      const item = timings[i];
+      const start = Math.max(cursor, Math.min(rawText.length, item.start));
+      const end = Math.max(start, Math.min(rawText.length, item.end));
+
+      if (start > cursor) {
+        fragment.appendChild(document.createTextNode(rawText.slice(cursor, start)));
+      }
+
+      const span = document.createElement("span");
+      span.className = "lectio-tts-word";
+      span.dataset.wordIndex = String(i);
+      span.textContent = rawText.slice(start, end);
+      fragment.appendChild(span);
+      spans.push(span);
+      cursor = end;
+    }
+
+    if (cursor < rawText.length) {
+      fragment.appendChild(document.createTextNode(rawText.slice(cursor)));
+    }
+
+    const rect = input.getBoundingClientRect();
+    if (rect && rect.height > 0) {
+      preview.style.minHeight = rect.height + "px";
+    }
+
+    preview.replaceChildren(fragment);
+    input.hidden = true;
+    preview.hidden = false;
+
+    activeInput = input;
+    activePreview = preview;
+    activeWordSpans = spans;
+    activeTimings = timings;
+    activeWordIndex = -1;
+    return true;
+  }
+
+  function findActiveWordIndex(timings, elapsedSec) {
+    for (let i = 0; i < timings.length; i++) {
+      const item = timings[i];
+      if (elapsedSec >= item.startSec && elapsedSec < item.endSec) {
+        return i;
+      }
+    }
+    return -1;
+  }
+
+  function startMarkerLoop(ctx) {
+    playbackStartTime = ctx.currentTime;
+
+    function tick() {
+      if (!activeSource || !activePreview || !audioCtx) {
+        activeRafId = null;
+        return;
+      }
+      const elapsed = Math.max(0, audioCtx.currentTime - playbackStartTime);
+      const nextIndex = findActiveWordIndex(activeTimings, elapsed);
+
+      if (nextIndex !== activeWordIndex) {
+        if (activeWordIndex >= 0 && activeWordSpans[activeWordIndex]) {
+          activeWordSpans[activeWordIndex].classList.remove("lectio-tts-word--active");
+          activeWordSpans[activeWordIndex].removeAttribute("aria-current");
+        }
+        if (nextIndex >= 0 && activeWordSpans[nextIndex]) {
+          activeWordSpans[nextIndex].classList.add("lectio-tts-word--active");
+          activeWordSpans[nextIndex].setAttribute("aria-current", "true");
+        }
+        activeWordIndex = nextIndex;
+      }
+
+      if (typeof window.requestAnimationFrame === "function") {
+        activeRafId = window.requestAnimationFrame(tick);
+      }
+    }
+
+    tick();
+  }
+
   function stopActive(clearStatus) {
     activeRequestId++;
     closeDownloadModal();
+    clearActiveMarker();
     if (activeWorkerRequestId != null) {
       const reqId = activeWorkerRequestId;
       activeWorkerRequestId = null;
@@ -370,6 +539,7 @@
       setStatus(activeStatus, "");
     }
     activeStatus = null;
+    activeRoot = null;
   }
 
   function dispatchAudioStart() {
@@ -418,6 +588,12 @@
       });
     }
 
+    input.addEventListener("input", function () {
+      if (activeRoot === root) {
+        stopActive(true);
+      }
+    });
+
     playBtn.addEventListener("click", async function () {
       const phonemizer = window.LectioTtsPhonemizer;
       if (!phonemizer || typeof phonemizer.prepareTtsInput !== "function") {
@@ -431,17 +607,33 @@
         return;
       }
 
+      const rawText = input.value;
       const lang = root.dataset.lectioFont || "latin";
-      const prepared = phonemizer.prepareTtsInput(input.value, lang);
+      const prepared = phonemizer.prepareTtsInput(rawText, lang);
       if (prepared.empty) {
         setStatus(statusEl, "Enter text to listen");
         return;
       }
 
       const chunks =
-        typeof phonemizer.splitSentences === "function"
-          ? phonemizer.splitSentences(prepared.ipa)
-          : [prepared.ipa];
+        Array.isArray(prepared.chunks) && prepared.chunks.length > 0
+          ? prepared.chunks.map(function (chunk) {
+              return {
+                ipa: chunk.ipa,
+                words: Array.isArray(chunk.words)
+                  ? chunk.words.map(function (word) {
+                      return {
+                        start: word.start,
+                        end: word.end,
+                        weight: word.weight,
+                      };
+                    })
+                  : [],
+              };
+            })
+          : typeof phonemizer.splitSentences === "function"
+            ? phonemizer.splitSentences(prepared.ipa)
+            : [prepared.ipa];
       if (chunks.length === 0) {
         setStatus(statusEl, "Enter text to listen");
         return;
@@ -451,6 +643,7 @@
       dispatchAudioStart();
 
       const requestToken = ++activeRequestId;
+      activeRoot = root;
       activeButton = playBtn;
       activeStatus = statusEl;
 
@@ -524,8 +717,12 @@
       );
 
       source.onended = function () {
+        clearActiveMarker();
         if (activeSource === source) {
           activeSource = null;
+        }
+        if (activeRoot === root) {
+          activeRoot = null;
         }
         if (activeButton === playBtn) {
           setButtonState(playBtn, "idle");
@@ -537,7 +734,16 @@
         }
       };
 
+      const hasPreview = renderSpokenPreview(
+        root,
+        input,
+        rawText,
+        synthResult.timings
+      );
       source.start(0);
+      if (hasPreview) {
+        startMarkerLoop(ctx);
+      }
     });
   }
 
