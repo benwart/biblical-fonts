@@ -79,6 +79,8 @@
 .color-chip--amber { background-color: #F5A524; }
 .color-chip--ochre { background-color: #C8750B; }
 .color-chip--slate { background-color: #64748B; }
+.color-chip--sky { background-color: #38BDF8; }
+.color-chip--deep-sky { background-color: #0284C7; }
 
 /* Lectio Webfonts & CPAL v1 Palettes */
 @font-face {
@@ -549,4 +551,161 @@
   .lectio-showcase__card-stage {
     padding: 1rem;
   }
+}
+
+/* Phonetic Audio Player Button */
+.lectio-audio-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  appearance: none;
+  border: 1px solid rgba(100, 116, 139, 0.45);
+  border-radius: 999px;
+  background: var(--md-code-bg-color);
+  color: var(--md-default-fg-color);
+  padding: 0.22rem 0.65rem;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.lectio-audio-btn__icon::before {
+  content: "\25B6";
+  display: inline-block;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+.lectio-audio-btn[data-audio-state="playing"] .lectio-audio-btn__icon::before {
+  content: "\25A0";
+}
+
+.lectio-audio-btn:hover,
+.lectio-audio-btn[data-audio-state="playing"] {
+  border-color: #F5A524;
+  background-color: rgba(245, 165, 36, 0.16);
+}
+
+[data-md-color-scheme="default"] .lectio-audio-btn:hover,
+[data-md-color-scheme="default"] .lectio-audio-btn[data-audio-state="playing"] {
+  border-color: #C8750B;
+  background-color: rgba(200, 117, 11, 0.12);
+}
+
+.lectio-audio-btn:focus-visible {
+  outline: 2px solid #F5A524;
+  outline-offset: 2px;
+}
+
+[data-md-color-scheme="default"] .lectio-audio-btn:focus-visible {
+  outline-color: #C8750B;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lectio-audio-btn {
+    transition: none;
+  }
+}
+
+/* Inline Live Lectio Font Demonstrations */
+.lectio-inline-demo {
+  display: inline-block;
+  padding: 0.15em 0.1em;
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+  vertical-align: middle;
+}
+
+.lectio-inline-demo[data-lectio-font="latin"] {
+  font-family: "Lectio Latin", Georgia, serif;
+  line-height: 2.2;
+  font-palette: --lectio-dark;
+}
+
+[data-md-color-scheme="default"] .lectio-inline-demo[data-lectio-font="latin"] {
+  font-palette: --lectio-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-inline-demo[data-lectio-font="latin"] {
+  font-palette: --lectio-dark;
+}
+
+.lectio-inline-demo[data-lectio-font="greek"] {
+  font-family: "Lectio Greek", "Gentium Plus", Georgia, serif;
+  line-height: 2.6;
+  font-palette: --lectio-greek-dark;
+}
+
+[data-md-color-scheme="default"] .lectio-inline-demo[data-lectio-font="greek"] {
+  font-palette: --lectio-greek-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-inline-demo[data-lectio-font="greek"] {
+  font-palette: --lectio-greek-dark;
+}
+
+.lectio-inline-demo[data-lectio-font="hebrew"] {
+  font-family: "Lectio Hebrew", "Noto Serif Hebrew", "Times New Roman", serif;
+  font-size: 1.65rem;
+  line-height: 2.75;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-palette: --lectio-hebrew-dark;
+}
+
+[data-md-color-scheme="default"] .lectio-inline-demo[data-lectio-font="hebrew"] {
+  font-palette: --lectio-hebrew-light;
+}
+
+[data-md-color-scheme="slate"] .lectio-inline-demo[data-lectio-font="hebrew"] {
+  font-palette: --lectio-hebrew-dark;
+}
+
+/* Lane & Color Guide Cards + Phrase Bar */
+.lectio-lane-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.9rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.lectio-lane-card {
+  border: 1px solid rgba(100, 116, 139, 0.35);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  background: var(--md-code-bg-color);
+}
+
+.lectio-lane-card__title {
+  margin: 0 0 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--md-default-fg-color);
+}
+
+.lectio-lane-card__meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.45;
+}
+
+.lectio-phrase-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin: 0.75rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid rgba(100, 116, 139, 0.32);
+  border-radius: 10px;
+  background: var(--md-code-bg-color);
+  font-size: 0.86rem;
 }
