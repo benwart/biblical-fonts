@@ -274,7 +274,7 @@
 
 .lectio-specimen[data-lectio-font="greek"] .lectio-specimen__input {
   font-family: "Lectio Greek", "Gentium Plus", Georgia, serif;
-  line-height: 2.45;
+  line-height: 2.6;
   font-palette: --lectio-greek-dark;
 }
 
@@ -303,7 +303,7 @@
   direction: rtl;
   text-align: right;
   unicode-bidi: plaintext;
-  line-height: 2.55;
+  line-height: 2.75;
   font-palette: --lectio-hebrew-dark;
 }
 
