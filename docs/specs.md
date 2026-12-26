@@ -1,8 +1,8 @@
 # Pronunciation Rule Specs & Test Corpora
 
-Phase 1 establishes machine-readable YAML pronunciation specifications and verified biblical test corpora for **Lectio Greek**, **Lectio Hebrew**, and **Lectio Latin**, backed by a pure-Python schema validator and deterministic reference evaluator (`src/biblical_fonts/specs/`).
+Machine-readable YAML pronunciation specifications and verified biblical test corpora for **Lectio Greek**, **Lectio Hebrew**, and **Lectio Latin**, backed by a pure-Python schema validator and deterministic reference evaluator (`src/biblical_fonts/specs/`).
 
-Every contextual rule in `specs/<lang>/rules.yaml` uses fixed-length token lists (no unbounded regular expressions) so Phase 2 OpenType Feature File (`.fea`) generation can compile them directly into `GSUB` Chaining Contextual Substitution lookups.
+Every contextual rule in `specs/<lang>/rules.yaml` uses fixed-length token lists (no unbounded regular expressions) so the OpenType Feature File (`.fea`) generator can compile them directly into `GSUB` Chaining Contextual Substitution lookups.
 
 ## Corpus & Spec Coverage
 

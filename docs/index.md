@@ -11,7 +11,6 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
     <div class="lectio-showcase__card-header">
       <div class="lectio-showcase__title-group">
         <span class="lectio-showcase__title">Lectio Latin</span>
-        <span class="lectio-badge lectio-badge--live">Available Now</span>
         <span class="lectio-showcase__meta">Base: Source Serif 4 &middot; SIL OFL 1.1</span>
       </div>
       <div class="lectio-showcase__link"><a href="fonts/latin/">Full Latin Docs &rarr;</a></div>
@@ -75,7 +74,6 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
     <div class="lectio-showcase__card-header">
       <div class="lectio-showcase__title-group">
         <span class="lectio-showcase__title">Lectio Greek (Koine)</span>
-        <span class="lectio-badge lectio-badge--live">Available Now</span>
         <span class="lectio-showcase__meta">Base: Gentium v7 &middot; SIL OFL 1.1</span>
       </div>
       <div class="lectio-showcase__link"><a href="fonts/greek/">Full Greek Docs &rarr;</a></div>
@@ -138,7 +136,6 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
     <div class="lectio-showcase__card-header">
       <div class="lectio-showcase__title-group">
         <span class="lectio-showcase__title">Lectio Hebrew (Biblical)</span>
-        <span class="lectio-badge lectio-badge--live">Available Now</span>
         <span class="lectio-showcase__meta">Base: Noto Serif Hebrew &middot; SIL OFL 1.1</span>
       </div>
       <div class="lectio-showcase__link"><a href="fonts/hebrew/">Full Hebrew Docs &rarr;</a></div>
@@ -239,4 +236,4 @@ flowchart LR
     C --> R["Rendered Original Script + Pronunciation Cues"]
 ```
 
-For technical details on the font compilation pipeline, OpenType tables, and project milestones, see [Architecture & Roadmap](architecture.md). For the complete guide to every above/below pronunciation cue with playable audio, see the [Phonetic Legend](phonetics.md). For Phase 1 machine-readable pronunciation rules and test corpora, see [Pronunciation Rule Specs](specs.md). For base-font candidate evaluations, see [Font Selection & Architecture Spikes](spikes/index.md), and for the **Lectio** brand marks and palette, see [Logo & Brand](logo.md).
+To embed the fonts on your own site with a single stylesheet or `@font-face` rules, see [Web Usage](usage.md). For the complete guide to every above/below pronunciation cue with playable audio, see the [Phonetic Legend](phonetics.md). For technical details on the font compilation pipeline and OpenType tables, see [Architecture](architecture.md). For machine-readable pronunciation rules and test corpora, see [Pronunciation Rule Specs](specs.md), and for the **Lectio** brand marks and palette, see [Logo & Brand](logo.md).

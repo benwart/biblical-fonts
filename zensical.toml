@@ -15,14 +15,9 @@ nav = [
     { "Biblical Hebrew" = "fonts/hebrew.md" },
     { "Biblical / Ecclesiastical Latin" = "fonts/latin.md" },
   ] },
+  { "Web Usage" = "usage.md" },
   { "Phonetic Legend" = "phonetics.md" },
-  { "Spikes" = [
-    { "Overview" = "spikes/index.md" },
-    { "Greek Font Selection" = "spikes/greek.md" },
-    { "Hebrew Font Selection" = "spikes/hebrew.md" },
-    { "Latin Font Selection" = "spikes/latin.md" },
-  ] },
-  { "Architecture & Roadmap" = "architecture.md" },
+  { "Architecture" = "architecture.md" },
   { "Specs" = "specs.md" },
   { "Logo & Brand" = "logo.md" },
 ]

@@ -1,0 +1,112 @@
+/* Lectio Biblical Language Fonts — Hosted Web Stylesheet
+ * https://benwart.github.io/biblical-fonts/assets/fonts/lectio.css
+ * Fonts licensed under SIL OFL 1.1; stylesheet licensed under MIT.
+ */
+
+@font-face {
+  font-family: "Lectio Latin";
+  src: url("./LectioLatin-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Greek";
+  src: url("./LectioGreek-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Hebrew";
+  src: url("./LectioHebrew-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* CPAL v1 Palettes: 0 = Dark, 1 = Light, 2 = Hints Off (transparent) */
+@font-palette-values --lectio-latin-dark {
+  font-family: "Lectio Latin";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-latin-light {
+  font-family: "Lectio Latin";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-latin-off {
+  font-family: "Lectio Latin";
+  base-palette: 2;
+}
+
+@font-palette-values --lectio-greek-dark {
+  font-family: "Lectio Greek";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-greek-light {
+  font-family: "Lectio Greek";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-greek-off {
+  font-family: "Lectio Greek";
+  base-palette: 2;
+}
+
+@font-palette-values --lectio-hebrew-dark {
+  font-family: "Lectio Hebrew";
+  base-palette: 0;
+}
+
+@font-palette-values --lectio-hebrew-light {
+  font-family: "Lectio Hebrew";
+  base-palette: 1;
+}
+
+@font-palette-values --lectio-hebrew-off {
+  font-family: "Lectio Hebrew";
+  base-palette: 2;
+}
+
+/* Ready-to-use helper classes */
+.lectio-latin {
+  font-family: "Lectio Latin", Georgia, serif;
+  line-height: 2.2;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+  font-palette: --lectio-latin-light;
+}
+
+.lectio-greek {
+  font-family: "Lectio Greek", "Gentium Plus", Georgia, serif;
+  line-height: 2.6;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+  font-palette: --lectio-greek-light;
+}
+
+.lectio-hebrew {
+  font-family: "Lectio Hebrew", "Noto Serif Hebrew", "Times New Roman", serif;
+  line-height: 2.75;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+  font-palette: --lectio-hebrew-light;
+}
+
+@media (prefers-color-scheme: dark) {
+  .lectio-latin {
+    font-palette: --lectio-latin-dark;
+  }
+
+  .lectio-greek {
+    font-palette: --lectio-greek-dark;
+  }
+
+  .lectio-hebrew {
+    font-palette: --lectio-hebrew-dark;
+  }
+}

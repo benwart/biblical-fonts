@@ -7,7 +7,6 @@ A dedicated font for **Koine Greek** (the Greek of the New Testament and the Sep
     - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
     - **RFN Constraint**: Reserved Font Names `"Gentium"` and `"SIL"` — derived font must use an original family name (`Lectio Greek`).
     - **Build Pipeline**: Compiled from pinned Gentium `v7.000` via `fontTools` + `feaLib` (`GSUB` `ccmp`/`calt`, `COLR` v0, `CPAL` v1)
-    - **Spike Reference**: See [Greek Font Selection Spike](../spikes/greek.md) for the candidate comparison, canonical polytonic test passages, and open questions.
 
 ## Live Interactive Specimen
 

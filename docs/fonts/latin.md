@@ -7,7 +7,6 @@ A dedicated font for **Biblical and Ecclesiastical Latin** (the Latin Vulgate an
     - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
     - **RFN Constraint**: Reserved Font Name `"Source"` — derived font must use an original family name (`Lectio Latin`).
     - **Build Pipeline**: Compiled from pinned Source Serif 4 `4.005R` via `fontTools` + `feaLib` (`GSUB` `ccmp`/`calt`, `COLR` v0, `CPAL` v1)
-    - **Spike Reference**: See [Latin Font Selection Spike](../spikes/latin.md) for the candidate comparison, Vulgate/liturgical test passages, and open questions.
 
 ## Live Interactive Specimen
 

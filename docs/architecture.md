@@ -1,6 +1,6 @@
-# Architecture & Roadmap
+# Architecture
 
-This page outlines the technical architecture for building the three pronunciation fonts and the phased roadmap from specification to release.
+This page outlines the technical architecture for building the three Lectio pronunciation fonts.
 
 ## Why Three Separate Fonts?
 
@@ -51,14 +51,3 @@ flowchart TD
    - Ships both **light** and **dark** `CPAL` palettes (`font-palette` / `@font-palette-values` on the web) so hints stay legible in both themes.
 4. **Optional Variable Axis (Stretch Goal)**:
    - Following Say Sans's "Help" slider concept, an OpenType variation axis can let readers smoothly scale down or hide pronunciation cues as their fluency grows.
-
-## Roadmap & Milestones
-
-| Phase | Milestone | Scope & Exit Criteria |
-| :--- | :--- | :--- |
-| **Phase 0** | **Documentation & Specification** *(Complete)* | Zensical documentation site live on GitHub Pages; scope, pronunciation targets, and architecture defined for all three languages. |
-| **Phase 1** | **Pronunciation Rule Specs & Test Corpora** *(Complete)* | Machine-readable YAML rule specs (`specs/{greek,hebrew,latin}/rules.yaml`), representative biblical test corpora (`corpus.yaml`), pure-Python schema validator and reference evaluator (`src/biblical_fonts/specs/`), and full automated `pytest` suite. See [Pronunciation Rule Specs](specs.md). |
-| **Phase 2** | **OpenType Prototypes (Latin, Greek & Hebrew)** *(Complete)* | End-to-end build pipelines (`src/biblical_fonts/build/`) compiling `specs/{latin,greek,hebrew}/rules.yaml` over pinned Source Serif 4 `4.005R`, Gentium `v7.000`, and Noto Serif Hebrew `v2.004` via `fontTools` + `feaLib` into `Lectio{Latin,Greek,Hebrew}-Regular.ttf` and `.woff2` with `ccmp`/`calt`, `GPOS` mark positioning, `COLR` v0/`CPAL` v1 (Dark/Light/Hints-Off palettes), full `uharfbuzz` shaping verification (`tests/test_{latin,greek,hebrew}_font.py`), and live interactive web specimens across [Biblical / Ecclesiastical Latin](fonts/latin.md), [Biblical Greek (Koine)](fonts/greek.md), [Biblical Hebrew](fonts/hebrew.md), and the home-page showcase. |
-| **Phase 3** | **Expand to All Three Languages** | Implement contextual rule engines and glyph hint layers for Biblical Greek, Biblical Hebrew (RTL), and Ecclesiastical Latin. |
-| **Phase 4** | **Cross-Platform Testing & Interactive Specimen** | Automated shaping verification (HarfBuzz) and visual checks across Chrome, Safari, Firefox, and macOS/Windows desktop apps, plus interactive web specimens in the docs. |
-| **Phase 5** | **Packaging & Open Release** | Versioned `.ttf` / `.woff2` release bundles under **SIL OFL 1.1** (`LICENSE-OFL.txt`, with upstream copyright notices and `OFL.txt` bundled per font release and original family names avoiding upstream RFNs), while code, build scripts, FEA generators, tests, and documentation remain **MIT** (`LICENSE`), alongside installation and `@font-face` guides. |

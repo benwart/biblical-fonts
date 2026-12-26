@@ -7,7 +7,6 @@ A dedicated right-to-left (RTL) font for **pointed Biblical Hebrew** (the Masore
     - **License**: `SIL OFL 1.1` (`LICENSE-OFL.txt`; bundle upstream copyright and `OFL.txt` with releases)
     - **RFN Constraint**: None (no Reserved Font Name declared upstream; derived family named `Lectio Hebrew`).
     - **Build Pipeline**: Compiled from pinned Noto Serif Hebrew `v2.004` via `fontTools` + `feaLib` (`GSUB` `ccmp`/`calt`, `GPOS` `MarkBasePos`, `COLR` v0, `CPAL` v1)
-    - **Spike Reference**: See [Hebrew Font Selection Spike](../spikes/hebrew.md) for the candidate comparison, Masoretic test passages, pure-`GSUB` *sheva*/*qamats qatan* analysis, and open questions.
 
 ## Live Interactive Specimen
 

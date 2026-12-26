@@ -2,7 +2,7 @@
 
 Bible Language Fonts with Visual Display of Pronunciation.
 
-Documentation: [benwart.github.io/biblical-fonts](https://benwart.github.io/biblical-fonts/) · [Rule Specs](docs/specs.md) · [Lectio Logo & Brand](docs/logo.md)
+Documentation: [benwart.github.io/biblical-fonts](https://benwart.github.io/biblical-fonts/) · [Web Usage](docs/usage.md) · [Rule Specs](docs/specs.md) · [Lectio Logo & Brand](docs/logo.md)
 
 ## Approved Starter Base Fonts
 
