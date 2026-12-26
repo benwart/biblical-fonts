@@ -9,11 +9,11 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DOCS_DIR = REPO_ROOT / "docs"
-VENDOR_DIR = DOCS_DIR / "assets" / "vendor" / "espeak-ng"
+VENDOR_DIR = DOCS_DIR / "assets" / "vendor" / "neural-tts"
 JS_DIR = DOCS_DIR / "javascripts"
 ZENSICAL_TOML = REPO_ROOT / "zensical.toml"
 GITIGNORE = REPO_ROOT / ".gitignore"
-PREPROCESS_TEST = REPO_ROOT / "tests" / "test_tts_preprocess.mjs"
+PHONEMIZER_TEST = REPO_ROOT / "tests" / "test_tts_phonemizer.mjs"
 
 EXPECTED_PAGE_FONTS: dict[str, list[str]] = {
     "index.md": ["latin", "greek", "hebrew"],
@@ -22,7 +22,14 @@ EXPECTED_PAGE_FONTS: dict[str, list[str]] = {
     "fonts/hebrew.md": ["hebrew"],
 }
 
-REQUIRED_VENDOR_FILES = ("espeak-ng.js", "espeak-ng.wasm", "LICENSE")
+REQUIRED_ORT_FILES = (
+    "ort/ort.wasm.min.mjs",
+    "ort/ort-wasm-simd-threaded.mjs",
+    "ort/ort-wasm-simd-threaded.wasm",
+)
+VOICE_LANGS = ("latin", "greek", "hebrew")
+REQUIRED_VOICE_FILES = ("model.onnx", "model.onnx.json", "MODEL_CARD")
+
 FORBIDDEN_JS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("innerHTML", re.compile(r"\binnerHTML\b")),
     ("outerHTML", re.compile(r"\bouterHTML\b")),
@@ -32,6 +39,7 @@ FORBIDDEN_JS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("new Function", re.compile(r"\bnew\s+Function\b")),
     ("http://", re.compile(r"http://")),
     ("https://", re.compile(r"https://")),
+    ("espeak-ng", re.compile(r"espeak-ng", re.IGNORECASE)),
 )
 
 
@@ -106,33 +114,45 @@ def test_all_four_docs_pages_have_complete_tts_controls() -> None:
     assert total_specimens == 6, f"Expected 6 specimens across 4 pages, found {total_specimens}"
 
 
-def test_zensical_toml_loads_tts_preprocess_before_tts() -> None:
+def test_zensical_toml_loads_tts_phonemizer_before_tts() -> None:
     config = tomllib.loads(ZENSICAL_TOML.read_text(encoding="utf-8"))
     extra_js = config["project"]["extra_javascript"]
-    assert "javascripts/tts-preprocess.js" in extra_js
+    assert "javascripts/tts-preprocess.js" not in extra_js
+    assert "javascripts/tts-phonemizer.js" in extra_js
     assert "javascripts/tts.js" in extra_js
-    assert extra_js.index("javascripts/tts-preprocess.js") < extra_js.index("javascripts/tts.js")
+    assert extra_js.index("javascripts/tts-phonemizer.js") < extra_js.index("javascripts/tts.js")
 
 
-def test_gitignore_excludes_vendored_espeak_ng() -> None:
+def test_gitignore_excludes_vendored_neural_tts() -> None:
     lines = [
         line.strip()
         for line in GITIGNORE.read_text(encoding="utf-8").splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     ]
-    assert "docs/assets/vendor/espeak-ng/" in lines
+    assert "docs/assets/vendor/neural-tts/" in lines
+    assert "docs/assets/vendor/espeak-ng/" not in lines
 
 
-def test_vendored_espeak_ng_assets_present_and_valid() -> None:
-    for filename in REQUIRED_VENDOR_FILES:
-        path = VENDOR_DIR / filename
+def test_vendored_neural_tts_assets_present_and_valid() -> None:
+    for rel_path in REQUIRED_ORT_FILES:
+        path = VENDOR_DIR / rel_path
         assert path.is_file(), (
-            f"Missing vendored asset {path}; run `uv run python scripts/vendor_espeak_ng.py`"
+            f"Missing vendored ORT asset {path}; run `uv run python scripts/vendor_neural_tts.py`"
         )
-        assert path.stat().st_size > 0, f"Vendored asset {path} is empty"
+        assert path.stat().st_size > 0, f"Vendored ORT asset {path} is empty"
 
-    wasm_header = (VENDOR_DIR / "espeak-ng.wasm").read_bytes()[:4]
-    assert wasm_header == b"\x00asm", f"Invalid WASM header in espeak-ng.wasm: {wasm_header!r}"
+    wasm_path = VENDOR_DIR / "ort" / "ort-wasm-simd-threaded.wasm"
+    wasm_header = wasm_path.read_bytes()[:4]
+    assert wasm_header == b"\x00asm", f"Invalid WASM header in {wasm_path.name}: {wasm_header!r}"
+
+    for lang in VOICE_LANGS:
+        for filename in REQUIRED_VOICE_FILES:
+            path = VENDOR_DIR / "voices" / lang / filename
+            assert path.is_file(), (
+                f"Missing vendored voice asset {path}; "
+                "run `uv run python scripts/vendor_neural_tts.py`"
+            )
+            assert path.stat().st_size > 0, f"Vendored voice asset {path} is empty"
 
 
 def test_tts_js_security_hygiene() -> None:
@@ -147,19 +167,19 @@ def test_tts_js_security_hygiene() -> None:
             )
 
 
-def test_node_tts_preprocess_unit_suite() -> None:
+def test_node_tts_phonemizer_unit_suite() -> None:
     node_bin = shutil.which("node")
-    assert node_bin is not None, "node executable is required to run tests/test_tts_preprocess.mjs"
-    assert PREPROCESS_TEST.is_file(), f"Missing JS test file: {PREPROCESS_TEST}"
+    assert node_bin is not None, "node executable is required to run tests/test_tts_phonemizer.mjs"
+    assert PHONEMIZER_TEST.is_file(), f"Missing JS test file: {PHONEMIZER_TEST}"
 
     result = subprocess.run(
-        [node_bin, "--test", str(PREPROCESS_TEST)],
+        [node_bin, "--test", str(PHONEMIZER_TEST)],
         cwd=REPO_ROOT,
         capture_output=True,
         text=True,
         check=False,
     )
     assert result.returncode == 0, (
-        f"node --test {PREPROCESS_TEST.name} failed (exit {result.returncode}):\n"
+        f"node --test {PHONEMIZER_TEST.name} failed (exit {result.returncode}):\n"
         f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
     )

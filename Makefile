@@ -12,7 +12,7 @@ build-hebrew:
 build-all: build-latin build-greek build-hebrew
 
 tts-vendor:
-	uv run python scripts/vendor_espeak_ng.py
+	uv run python scripts/vendor_neural_tts.py
 
 docs-build: build-all tts-vendor
 	uv run zensical build --strict

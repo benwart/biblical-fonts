@@ -6,7 +6,7 @@ repo_url = "https://github.com/benwart/biblical-fonts"
 repo_name = "benwart/biblical-fonts"
 
 extra_css = ["stylesheets/extra.css"]
-extra_javascript = ["javascripts/specimen.js", "javascripts/audio.js", "javascripts/tts-preprocess.js", "javascripts/tts.js"]
+extra_javascript = ["javascripts/specimen.js", "javascripts/audio.js", "javascripts/tts-phonemizer.js", "javascripts/tts.js"]
 
 nav = [
   { "Overview" = "index.md" },
