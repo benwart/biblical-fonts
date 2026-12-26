@@ -1,15 +1,34 @@
 from __future__ import annotations
 
+import importlib.util
+import math
 import re
+import struct
+import subprocess
+import tempfile
+import wave
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 AUDIO_DIR = REPO_ROOT / "docs" / "assets" / "audio"
 AUDIO_JS = REPO_ROOT / "docs" / "javascripts" / "audio.js"
 DOCS_DIR = REPO_ROOT / "docs"
+GENERATE_AUDIO_PY = REPO_ROOT / "scripts" / "generate_audio.py"
+AFCONVERT_BIN = Path("/usr/bin/afconvert")
 
 EXPECTED_CLIP_COUNT = 56
 MAX_TOTAL_AUDIO_BYTES = 1_200_000
+MIN_DURATION_SEC = 0.4
+MAX_DURATION_SEC = 8.0
+MIN_DECODED_RMS = 0.02
+
+
+def _load_generate_audio_module():
+    spec = importlib.util.spec_from_file_location("generate_audio", GENERATE_AUDIO_PY)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _parse_allowed_audio_ids() -> set[str]:
@@ -19,9 +38,76 @@ def _parse_allowed_audio_ids() -> set[str]:
     return set(re.findall(r'"([a-z0-9_]+)"', match.group(1)))
 
 
+def _parse_m4a_duration_sec(data: bytes) -> float:
+    """Parse duration in seconds from the MP4 moov/mvhd box."""
+    offset = 0
+    end = len(data)
+
+    def _find_mvhd(start: int, stop: int) -> float | None:
+        pos = start
+        while pos + 8 <= stop:
+            size, box_type = struct.unpack(">I4s", data[pos : pos + 8])
+            if size == 1 and pos + 16 <= stop:
+                size = struct.unpack(">Q", data[pos + 8 : pos + 16])[0]
+                header = 16
+            else:
+                header = 8
+            if size < header or pos + size > stop:
+                break
+            if box_type == b"moov":
+                res = _find_mvhd(pos + header, pos + size)
+                if res is not None:
+                    return res
+            elif box_type == b"mvhd":
+                version = data[pos + header]
+                if version == 0:
+                    timescale, duration = struct.unpack(
+                        ">II", data[pos + header + 12 : pos + header + 20]
+                    )
+                else:
+                    timescale, duration = struct.unpack(
+                        ">IQ", data[pos + header + 20 : pos + header + 32]
+                    )
+                if timescale > 0:
+                    return duration / timescale
+            pos += size
+        return None
+
+    dur = _find_mvhd(offset, end)
+    assert dur is not None, "Missing moov/mvhd duration box in MP4/M4A file"
+    return dur
+
+
+def _decode_m4a_rms(m4a_path: Path, tmp_dir: Path) -> float:
+    wav_path = tmp_dir / f"{m4a_path.stem}.wav"
+    subprocess.run(
+        [
+            str(AFCONVERT_BIN),
+            "-f",
+            "WAVE",
+            "-d",
+            "LEI16",
+            str(m4a_path),
+            str(wav_path),
+        ],
+        check=True,
+    )
+    with wave.open(str(wav_path), "rb") as wf:
+        frames = wf.readframes(wf.getnframes())
+    n_samples = len(frames) // 2
+    assert n_samples > 0, f"{m4a_path} decoded to 0 PCM samples"
+    samples = struct.unpack(f"<{n_samples}h", frames)
+    mean_sq = sum((s / 32768.0) ** 2 for s in samples) / n_samples
+    return math.sqrt(mean_sq)
+
+
 def test_allowed_audio_ids_count() -> None:
     allowed = _parse_allowed_audio_ids()
     assert len(allowed) == EXPECTED_CLIP_COUNT
+
+    ga = _load_generate_audio_module()
+    manifest_ids = {clip.clip_id for clip in ga.AUDIO_CLIPS}
+    assert manifest_ids == allowed
 
 
 def test_all_audio_clips_exist_and_are_valid_m4a() -> None:
@@ -34,12 +120,25 @@ def test_all_audio_clips_exist_and_are_valid_m4a() -> None:
     )
 
     total_bytes = 0
-    for clip_id in sorted(allowed):
-        path = AUDIO_DIR / f"{clip_id}.m4a"
-        data = path.read_bytes()
-        assert len(data) > 0, f"{path} is empty"
-        assert data[4:8] == b"ftyp", f"{path} missing MP4 ftyp box header (got {data[:12]!r})"
-        total_bytes += len(data)
+    with tempfile.TemporaryDirectory(prefix="lectio-audio-verify-") as tmp:
+        tmp_dir = Path(tmp)
+        for clip_id in sorted(allowed):
+            path = AUDIO_DIR / f"{clip_id}.m4a"
+            data = path.read_bytes()
+            assert len(data) > 0, f"{path} is empty"
+            assert data[4:8] == b"ftyp", (
+                f"{path} missing MP4 ftyp box header (got {data[:12]!r})"
+            )
+            dur = _parse_m4a_duration_sec(data)
+            assert MIN_DURATION_SEC <= dur <= MAX_DURATION_SEC, (
+                f"{path} duration {dur:.2f}s outside [{MIN_DURATION_SEC}, {MAX_DURATION_SEC}]s"
+            )
+            if AFCONVERT_BIN.is_file():
+                rms = _decode_m4a_rms(path, tmp_dir)
+                assert rms >= MIN_DECODED_RMS, (
+                    f"{path} decoded RMS {rms:.4f} below {MIN_DECODED_RMS}"
+                )
+            total_bytes += len(data)
 
     assert total_bytes < MAX_TOTAL_AUDIO_BYTES, (
         f"Total audio size {total_bytes:,} bytes exceeds budget {MAX_TOTAL_AUDIO_BYTES:,} bytes"
@@ -56,11 +155,57 @@ def test_all_markdown_audio_references_are_allowlisted_and_present() -> None:
         for clip_id in pattern.findall(text):
             referenced.append((md_path, clip_id))
 
+    assert len(referenced) > 0
     for md_path, clip_id in referenced:
-        assert clip_id in allowed, f"{md_path} references non-allowlisted data-audio-id={clip_id!r}"
+        assert clip_id in allowed, (
+            f"{md_path} references non-allowlisted data-audio-id={clip_id!r}"
+        )
         assert (AUDIO_DIR / f"{clip_id}.m4a").is_file(), (
             f"{md_path} references missing audio file {clip_id}.m4a"
         )
+
+
+def test_legend_example_text_matches_audio_manifest() -> None:
+    ga = _load_generate_audio_module()
+    clips_by_id = ga.CLIPS_BY_ID
+    pattern = re.compile(r'data-audio-id="([^"]+)"')
+
+    legend_docs = [
+        DOCS_DIR / "phonetics.md",
+        DOCS_DIR / "fonts" / "latin.md",
+        DOCS_DIR / "fonts" / "greek.md",
+        DOCS_DIR / "fonts" / "hebrew.md",
+    ]
+    checked_rows = 0
+    for md_path in legend_docs:
+        for lineno, line in enumerate(md_path.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.startswith("|"):
+                continue
+            match = pattern.search(line)
+            if not match:
+                continue
+            clip_id = match.group(1)
+            clip = clips_by_id[clip_id]
+            if clip.kind != "legend":
+                continue
+            # Strip HTML tags and markdown emphasis (*, `) so bolded partial words
+            # like f**a**ther normalize cleanly to "father".
+            plain_row = re.sub(r"<[^>]+>", "", line).replace("*", "").replace("`", "")
+            assert clip.example_word.lower() in plain_row.lower(), (
+                f"{md_path}:{lineno} ({clip_id}) does not contain expected example "
+                f"{clip.example_word!r}: {plain_row}"
+            )
+            checked_rows += 1
+
+    assert checked_rows >= 53
+
+
+def test_generate_audio_uses_neural_piper_not_say_or_espeak() -> None:
+    source = GENERATE_AUDIO_PY.read_text(encoding="utf-8")
+    assert "/usr/bin/say" not in source
+    assert "espeak" not in source.lower()
+    assert "en_US-joe-medium" in source
+    assert "synthesize_neural_clips.mjs" in source
 
 
 def test_audio_js_security_hygiene() -> None:

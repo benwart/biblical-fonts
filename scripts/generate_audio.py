@@ -1,4 +1,15 @@
-"""Generate self-hosted static phonetic audio clips (.m4a) via macOS say + afconvert.
+"""Generate self-hosted static phonetic audio clips (.m4a) via Neural Piper VITS.
+
+Synthesizes each phonetic legend clip by combining:
+  1. The target sound / syllable using the language-specific CC0 Piper voice
+     (Latin: ``it_IT-paola-medium``, Greek: ``el_GR-rapunzelina-medium``,
+     Hebrew: ``de_DE-thorsten-medium``).
+  2. A clean ~220ms pause.
+  3. The English explanation (``"as in <word>"``) using a pinned, SHA-256-verified
+     CC0 English Piper voice (``en_US-joe-medium``) cached under ``.cache/``.
+
+Biblical phrase clips (``p_*``) are synthesized with their respective language
+neural voice using the IPA rules in ``docs/javascripts/tts-phonemizer.js``.
 
 Usage:
     uv run python scripts/generate_audio.py
@@ -6,174 +17,714 @@ Usage:
 
 from __future__ import annotations
 
+import json
+import shutil
 import subprocess
+import sys
 import tempfile
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from pathlib import Path
 
-REPO_ROOT = Path(__file__).resolve().parent.parent
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import vendor_neural_tts  # noqa: E402
+
+REPO_ROOT = SCRIPT_DIR.parent
 AUDIO_DIR = REPO_ROOT / "docs" / "assets" / "audio"
-SAY_BIN = "/usr/bin/say"
+VENDOR_DIR = vendor_neural_tts.VENDOR_DIR
+ENGLISH_VOICE_DIR = REPO_ROOT / ".cache" / "neural-tts" / "en_US-joe-medium"
+SYNTH_SCRIPT = SCRIPT_DIR / "synthesize_neural_clips.mjs"
 AFCONVERT_BIN = "/usr/bin/afconvert"
-FALLBACK_VOICE = "Samantha"
+
+# Pinned CC0 English Piper voice (OHF-Voice/voice-datasets, CC0; rdh CC0 base).
+ENGLISH_VOICE_ID = "en_US-joe-medium"
+ENGLISH_VOICE_LICENSE = "CC0"
+ENGLISH_VOICE_FILES: dict[str, tuple[str, str]] = {
+    "en_US-joe-medium.onnx": (
+        "en/en_US/joe/medium/en_US-joe-medium.onnx",
+        "abf4b998e34045cbd00eaf050de2de620f81ded6eb8b85a24b022a1c2b3f08d2",
+    ),
+    "en_US-joe-medium.onnx.json": (
+        "en/en_US/joe/medium/en_US-joe-medium.onnx.json",
+        "9b91a652090ffa8a49e36569afa9acc8ead2b3a22a950e8e6ca11914f3e85d56",
+    ),
+    "MODEL_CARD": (
+        "en/en_US/joe/medium/MODEL_CARD",
+        "4b319248135916e8f5433ce7a9fe5271026b05cb598bab05807b22cb17fd129b",
+    ),
+}
+
+MIN_CLIP_DURATION_SEC = 0.4
+MAX_CLIP_DURATION_SEC = 8.0
+MIN_CLIP_RMS = 0.03
+MIN_CLIP_PEAK = 0.15
 
 
 @dataclass(frozen=True)
 class AudioClip:
     clip_id: str
-    text: str
-    voice: str = "Samantha"
-    rate: int = 155
+    kind: str  # "legend" or "phrase"
+    sound_voice: str  # "latin", "greek", or "hebrew"
+    example_word: str = ""
+    sound_ipa: str = ""
+    english_text: str = ""
+    english_ipa: str = ""
+    phrase_text: str = ""
+    order: str = "sound_first"  # "sound_first" or "english_first"
+    sound_length_scale: float = 1.1
+    english_length_scale: float = 1.0
 
 
 AUDIO_CLIPS: tuple[AudioClip, ...] = (
     # 16 Vowel & Diphthong clips (v_*)
-    AudioClip("v_a", "ah, as in father"),
-    AudioClip("v_e", "eh, as in bet"),
-    AudioClip("v_eh", "eh, as in met"),
-    AudioClip("v_ay", "ay, as in they"),
-    AudioClip("v_i", "ee, as in machine"),
-    AudioClip("v_ee", "ee, as in see"),
-    AudioClip("v_o", "aw, as in cloth"),
-    AudioClip("v_oh", "oh, as in note"),
-    AudioClip("v_u", "oo, as in flute"),
-    AudioClip("v_oo", "oo, as in food"),
-    AudioClip("v_eye", "eye, as in aisle"),
-    AudioClip("v_oy", "oy, as in oil"),
-    AudioClip("v_ow", "ow, as in house"),
-    AudioClip("v_eu", "eh-oo, as in feud"),
-    AudioClip("v_ay_oo", "ay-oo, long eh plus oo"),
-    AudioClip("v_wee", "wee, as in suite"),
+    AudioClip(
+        "v_a",
+        "legend",
+        "greek",
+        example_word="father",
+        sound_ipa="ˈaː",
+        english_text="as in father",
+        english_ipa="æz ɪn ˈfɑːðɚ",
+    ),
+    AudioClip(
+        "v_e",
+        "legend",
+        "latin",
+        example_word="met",
+        sound_ipa="ˈeː",
+        english_text="as in met",
+        english_ipa="æz ɪn mˈɛt",
+    ),
+    AudioClip(
+        "v_eh",
+        "legend",
+        "greek",
+        example_word="bet",
+        sound_ipa="ˈɛ",
+        english_text="as in bet",
+        english_ipa="æz ɪn bˈɛt",
+    ),
+    AudioClip(
+        "v_ay",
+        "legend",
+        "greek",
+        example_word="say",
+        sound_ipa="ˈeː",
+        english_text="as in say",
+        english_ipa="æz ɪn sˈeɪ",
+    ),
+    AudioClip(
+        "v_i",
+        "legend",
+        "greek",
+        example_word="machine",
+        sound_ipa="ˈiː",
+        english_text="as in machine",
+        english_ipa="æz ɪn məʃˈiːn",
+    ),
+    AudioClip(
+        "v_ee",
+        "legend",
+        "hebrew",
+        example_word="see",
+        sound_ipa="ˈiː",
+        english_text="as in see",
+        english_ipa="æz ɪn sˈiː",
+    ),
+    AudioClip(
+        "v_o",
+        "legend",
+        "greek",
+        example_word="more",
+        sound_ipa="ˈo",
+        english_text="as in more",
+        english_ipa="æz ɪn mˈɔːɹ",
+    ),
+    AudioClip(
+        "v_oh",
+        "legend",
+        "greek",
+        example_word="go",
+        sound_ipa="ˈoː",
+        english_text="as in go",
+        english_ipa="æz ɪn ɡˈoʊ",
+    ),
+    AudioClip(
+        "v_u",
+        "legend",
+        "greek",
+        example_word="too",
+        sound_ipa="ˈuː",
+        english_text="as in too",
+        english_ipa="æz ɪn tˈuː",
+    ),
+    AudioClip(
+        "v_oo",
+        "legend",
+        "greek",
+        example_word="food",
+        sound_ipa="ˈuː",
+        english_text="as in food",
+        english_ipa="æz ɪn fˈuːd",
+    ),
+    AudioClip(
+        "v_eye",
+        "legend",
+        "greek",
+        example_word="isle",
+        sound_ipa="ˈai",
+        english_text="as in isle",
+        english_ipa="æz ɪn ˈaɪl",
+    ),
+    AudioClip(
+        "v_oy",
+        "legend",
+        "greek",
+        example_word="boy",
+        sound_ipa="ˈoi",
+        english_text="as in boy",
+        english_ipa="æz ɪn bˈɔɪ",
+    ),
+    AudioClip(
+        "v_ow",
+        "legend",
+        "greek",
+        example_word="cow",
+        sound_ipa="ˈau",
+        english_text="as in cow",
+        english_ipa="æz ɪn kˈaʊ",
+    ),
+    AudioClip(
+        "v_eu",
+        "legend",
+        "greek",
+        example_word="feud",
+        sound_ipa="ˈeu",
+        english_text="as in feud",
+        english_ipa="æz ɪn fjˈuːd",
+    ),
+    AudioClip(
+        "v_ay_oo",
+        "legend",
+        "greek",
+        example_word="gliding to oo",
+        sound_ipa="ˈeːu",
+        english_text="long ay gliding to oo",
+        english_ipa="lˈɔŋ ˈeɪ ɡlˈaɪdɪŋ tuː ˈuː",
+    ),
+    AudioClip(
+        "v_wee",
+        "legend",
+        "greek",
+        example_word="queen",
+        sound_ipa="ˈui",
+        english_text="as in queen",
+        english_ipa="æz ɪn kwˈiːn",
+    ),
     # 16 Simple Consonant clips (c_*)
-    AudioClip("c_b", "b, as in book"),
-    AudioClip("c_d", "d, as in day"),
-    AudioClip("c_f", "f, as in faith"),
-    AudioClip("c_g", "g, as in go"),
-    AudioClip("c_h", "h, as in house"),
-    AudioClip("c_k", "k, as in king"),
-    AudioClip("c_l", "l, as in light"),
-    AudioClip("c_m", "m, as in mercy"),
-    AudioClip("c_n", "n, as in name"),
-    AudioClip("c_p", "p, as in peace"),
-    AudioClip("c_r", "r, as in road"),
-    AudioClip("c_s", "s, as in sun"),
-    AudioClip("c_t", "t, as in truth"),
-    AudioClip("c_v", "v, as in vine"),
-    AudioClip("c_y", "y, as in yes"),
-    AudioClip("c_z", "z, as in zeal"),
+    AudioClip(
+        "c_b",
+        "legend",
+        "greek",
+        example_word="book",
+        sound_ipa="bˈa",
+        english_text="as in book",
+        english_ipa="æz ɪn bˈʊk",
+    ),
+    AudioClip(
+        "c_d",
+        "legend",
+        "greek",
+        example_word="day",
+        sound_ipa="dˈa",
+        english_text="as in day",
+        english_ipa="æz ɪn dˈeɪ",
+    ),
+    AudioClip(
+        "c_f",
+        "legend",
+        "latin",
+        example_word="fish",
+        sound_ipa="fˈa",
+        english_text="as in fish",
+        english_ipa="æz ɪn fˈɪʃ",
+    ),
+    AudioClip(
+        "c_g",
+        "legend",
+        "greek",
+        example_word="go",
+        sound_ipa="ɡˈa",
+        english_text="as in go",
+        english_ipa="æz ɪn ɡˈoʊ",
+    ),
+    AudioClip(
+        "c_h",
+        "legend",
+        "hebrew",
+        example_word="house",
+        sound_ipa="hˈa",
+        english_text="as in house",
+        english_ipa="æz ɪn hˈaʊs",
+    ),
+    AudioClip(
+        "c_k",
+        "legend",
+        "latin",
+        example_word="king",
+        sound_ipa="kˈa",
+        english_text="as in king",
+        english_ipa="æz ɪn kˈɪŋ",
+    ),
+    AudioClip(
+        "c_l",
+        "legend",
+        "greek",
+        example_word="light",
+        sound_ipa="lˈa",
+        english_text="as in light",
+        english_ipa="æz ɪn lˈaɪt",
+    ),
+    AudioClip(
+        "c_m",
+        "legend",
+        "greek",
+        example_word="man",
+        sound_ipa="mˈa",
+        english_text="as in man",
+        english_ipa="æz ɪn mˈæn",
+    ),
+    AudioClip(
+        "c_n",
+        "legend",
+        "greek",
+        example_word="name",
+        sound_ipa="nˈa",
+        english_text="as in name",
+        english_ipa="æz ɪn nˈeɪm",
+    ),
+    AudioClip(
+        "c_p",
+        "legend",
+        "greek",
+        example_word="peace",
+        sound_ipa="pˈa",
+        english_text="as in peace",
+        english_ipa="æz ɪn pˈiːs",
+    ),
+    AudioClip(
+        "c_r",
+        "legend",
+        "latin",
+        example_word="red",
+        sound_ipa="rˈa",
+        english_text="as in red",
+        english_ipa="æz ɪn ɹˈɛd",
+    ),
+    AudioClip(
+        "c_s",
+        "legend",
+        "greek",
+        example_word="sun",
+        sound_ipa="sˈa",
+        english_text="as in sun",
+        english_ipa="æz ɪn sˈʌn",
+    ),
+    AudioClip(
+        "c_t",
+        "legend",
+        "latin",
+        example_word="top",
+        sound_ipa="tˈa",
+        english_text="as in top",
+        english_ipa="æz ɪn tˈɑːp",
+    ),
+    AudioClip(
+        "c_v",
+        "legend",
+        "hebrew",
+        example_word="vine",
+        sound_ipa="vˈa",
+        english_text="as in vine",
+        english_ipa="æz ɪn vˈaɪn",
+    ),
+    AudioClip(
+        "c_y",
+        "legend",
+        "hebrew",
+        example_word="yes",
+        sound_ipa="jˈa",
+        english_text="as in yes",
+        english_ipa="æz ɪn jˈɛs",
+    ),
+    AudioClip(
+        "c_z",
+        "legend",
+        "hebrew",
+        example_word="zoo",
+        sound_ipa="zˈa",
+        english_text="as in zoo",
+        english_ipa="æz ɪn zˈuː",
+    ),
     # 18 Digraph / Cluster clips (d_*)
-    AudioClip("d_ch", "ch, as in church"),
-    AudioClip("d_tch", "tch, as in match"),
-    AudioClip("d_j", "j, as in joy"),
-    AudioClip("d_sh", "sh, as in shine"),
-    AudioClip("d_ksh", "ksh, as in bookshop"),
-    AudioClip("d_ny", "ny, as in canyon"),
-    AudioClip("d_ts", "ts, as in cats"),
-    AudioClip("d_dz", "dz, as in adds"),
-    AudioClip("d_th", "th, as in thin"),
-    AudioClip("d_kh", "kh, as in Bach"),
-    AudioClip("d_ks", "ks, as in box"),
-    AudioClip("d_ps", "ps, as in lips"),
-    AudioClip("d_rh", "rh, as in rhythm"),
-    AudioClip("d_ng_g", "ng-g, as in finger"),
-    AudioClip("d_ng_k", "ng-k, as in think"),
-    AudioClip("d_ng_ks", "ng-ks, as in lynx"),
-    AudioClip("d_ng_kh", "ng-kh, as in inkhorn"),
-    AudioClip("d_glottal", "glottal stop, as in uh-oh"),
+    AudioClip(
+        "d_ch",
+        "legend",
+        "latin",
+        example_word="church",
+        sound_ipa="tʃˈe",
+        english_text="as in church",
+        english_ipa="æz ɪn tʃˈɜːtʃ",
+    ),
+    AudioClip(
+        "d_tch",
+        "legend",
+        "latin",
+        example_word="match",
+        sound_ipa="ˈettʃe",
+        english_text="as in match",
+        english_ipa="æz ɪn mˈætʃ",
+    ),
+    AudioClip(
+        "d_j",
+        "legend",
+        "latin",
+        example_word="judge",
+        sound_ipa="dʒˈe",
+        english_text="as in judge",
+        english_ipa="æz ɪn dʒˈʌdʒ",
+    ),
+    AudioClip(
+        "d_sh",
+        "legend",
+        "latin",
+        example_word="ship",
+        sound_ipa="ʃˈe",
+        english_text="as in ship",
+        english_ipa="æz ɪn ʃˈɪp",
+    ),
+    AudioClip(
+        "d_ksh",
+        "legend",
+        "latin",
+        example_word="bookshop",
+        sound_ipa="ekʃˈe",
+        english_text="as in bookshop",
+        english_ipa="æz ɪn bˈʊkʃɑːp",
+    ),
+    AudioClip(
+        "d_ny",
+        "legend",
+        "latin",
+        example_word="canyon",
+        sound_ipa="ˈaɲa",
+        english_text="as in canyon",
+        english_ipa="æz ɪn kˈænjən",
+    ),
+    AudioClip(
+        "d_ts",
+        "legend",
+        "latin",
+        example_word="cats",
+        sound_ipa="tsˈa",
+        english_text="as in cats",
+        english_ipa="æz ɪn kˈæts",
+    ),
+    AudioClip(
+        "d_dz",
+        "legend",
+        "greek",
+        example_word="adds",
+        sound_ipa="dzˈa",
+        english_text="as in adds",
+        english_ipa="æz ɪn ˈædz",
+    ),
+    AudioClip(
+        "d_th",
+        "legend",
+        "greek",
+        example_word="thin",
+        sound_ipa="θˈa",
+        english_text="as in thin",
+        english_ipa="æz ɪn θˈɪn",
+    ),
+    AudioClip(
+        "d_kh",
+        "legend",
+        "hebrew",
+        example_word="Bach",
+        sound_ipa="ˈax",
+        english_text="as in Bach",
+        english_ipa="æz ɪn bˈɑːx",
+    ),
+    AudioClip(
+        "d_ks",
+        "legend",
+        "greek",
+        example_word="box",
+        sound_ipa="ksˈa",
+        english_text="as in box",
+        english_ipa="æz ɪn bˈɑːks",
+    ),
+    AudioClip(
+        "d_ps",
+        "legend",
+        "greek",
+        example_word="lips",
+        sound_ipa="psˈa",
+        english_text="as in lips",
+        english_ipa="æz ɪn lˈɪps",
+    ),
+    AudioClip(
+        "d_rh",
+        "legend",
+        "greek",
+        example_word="rhythm",
+        sound_ipa="hrˈeː",
+        english_text="aspirated r, as in rhythm",
+        english_ipa="ˈæspɚeɪtɪd ˈɑːɹ, æz ɪn ɹˈɪðəm",
+    ),
+    AudioClip(
+        "d_ng_g",
+        "legend",
+        "greek",
+        example_word="finger",
+        sound_ipa="ˈaŋɡe",
+        english_text="as in finger",
+        english_ipa="æz ɪn fˈɪŋɡɚ",
+    ),
+    AudioClip(
+        "d_ng_k",
+        "legend",
+        "greek",
+        example_word="think",
+        sound_ipa="ˈaŋke",
+        english_text="as in think",
+        english_ipa="æz ɪn θˈɪŋk",
+    ),
+    AudioClip(
+        "d_ng_ks",
+        "legend",
+        "greek",
+        example_word="sphinx",
+        sound_ipa="ˈaŋks",
+        english_text="as in sphinx",
+        english_ipa="æz ɪn sfˈɪŋks",
+    ),
+    AudioClip(
+        "d_ng_kh",
+        "legend",
+        "greek",
+        example_word="Bach",
+        sound_ipa="ˈeŋxo",
+        english_text="ng plus guttural kh, as in Bach",
+        english_ipa="ˈɛn dʒˈiː plˈʌs ɡˈʌtɚəl xˈɑː, æz ɪn bˈɑːx",
+    ),
+    AudioClip(
+        "d_glottal",
+        "legend",
+        "hebrew",
+        example_word="uh-oh",
+        sound_ipa="ˈaʔa",
+        english_text="glottal stop, as in uh-oh",
+        english_ipa="ɡlˈɑːtəl stˈɑːp, æz ɪn ˈʌʔoʊ",
+    ),
     # 3 Modifier / Mark clips (m_*)
-    AudioClip("m_2x", "doubled consonant, as in bookkeeper"),
-    AudioClip("m_furtive_patah", "roo-akh, a sounded before final kh"),
-    AudioClip("m_stress", "stressed syllable, dee-lek-sit"),
+    AudioClip(
+        "m_2x",
+        "legend",
+        "hebrew",
+        example_word="bookkeeper",
+        sound_ipa="haʃˈʃa",
+        english_text="doubled consonant, as in bookkeeper",
+        english_ipa="dˈʌbəld kˈɑːnsənənt, æz ɪn bˈʊkkiːpɚ",
+    ),
+    AudioClip(
+        "m_furtive_patah",
+        "legend",
+        "hebrew",
+        example_word="ru-akh",
+        sound_ipa="ʁˈuax",
+        english_text="a sounded before final kh",
+        english_ipa="ˈɑː sˈaʊndɪd bɪfˈɔːɹ fˈaɪnəl xˈɑː",
+    ),
+    AudioClip(
+        "m_stress",
+        "legend",
+        "latin",
+        example_word="diléxit",
+        sound_ipa="dilˈeksit",
+        english_text="stressed syllable",
+        english_ipa="stɹˈɛst sˈɪləbəl",
+        order="english_first",
+    ),
     # 3 Biblical Phrase clips (p_*)
     AudioClip(
         "p_latin_john316",
-        "Sic enim Deus dilexit mundum",
-        voice="Alice",
-        rate=150,
+        "phrase",
+        "latin",
+        phrase_text="Sic enim Deus diléxit mundum",
+        sound_length_scale=1.05,
     ),
     AudioClip(
         "p_greek_john1",
-        "En ark-hay ayn ho lo-gos",
-        voice="Samantha",
-        rate=145,
+        "phrase",
+        "greek",
+        phrase_text="Ἐν ἀρχῇ ἦν ὁ λόγος",
+        sound_length_scale=1.05,
     ),
     AudioClip(
         "p_hebrew_gen1",
-        "בְּרֵאשִׁית בָּרָא אֱלֹהִים",
-        voice="Carmit",
-        rate=145,
+        "phrase",
+        "hebrew",
+        phrase_text="בְּרֵאשִׁית בָּרָא אֱלֹהִים",
+        sound_length_scale=1.05,
     ),
 )
 
-
-def installed_voices() -> set[str]:
-    result = subprocess.run(
-        [SAY_BIN, "-v", "?"],
-        check=True,
-        capture_output=True,
-        text=True,
-    )
-    voices: set[str] = set()
-    for line in result.stdout.splitlines():
-        if not line.strip():
-            continue
-        # Lines look like: "Alice               it_IT    # ..." or
-        # "Samantha (English (US)) en_US    # ..."
-        name = line.split("#", 1)[0].strip()
-        if not name:
-            continue
-        base_name = name.split("(", 1)[0].strip().split()[0]
-        voices.add(base_name)
-    return voices
+CLIPS_BY_ID: dict[str, AudioClip] = {clip.clip_id: clip for clip in AUDIO_CLIPS}
 
 
-def resolve_voice(requested: str, available: set[str]) -> str:
-    if requested in available:
-        return requested
-    return FALLBACK_VOICE
+def ensure_english_voice(voice_dir: Path = ENGLISH_VOICE_DIR) -> Path:
+    """Download and SHA-256 verify the pinned CC0 English Piper voice in .cache/."""
+    for dest_name, (rel_url, expected_hash) in ENGLISH_VOICE_FILES.items():
+        vendor_neural_tts._download_verified_file(
+            vendor_neural_tts.PIPER_BASE_URL + rel_url,
+            voice_dir / dest_name,
+            expected_hash,
+        )
+    return voice_dir
 
 
-def generate_all(output_dir: Path = AUDIO_DIR) -> list[Path]:
+def _encode_wav_to_m4a(wav_path: Path, m4a_path: Path) -> None:
+    if Path(AFCONVERT_BIN).is_file():
+        subprocess.run(
+            [
+                AFCONVERT_BIN,
+                "-f",
+                "m4af",
+                "-d",
+                "aac",
+                "-c",
+                "1",
+                "-b",
+                "48000",
+                str(wav_path),
+                str(m4a_path),
+            ],
+            check=True,
+        )
+        return
+
+    ffmpeg_bin = shutil.which("ffmpeg")
+    if ffmpeg_bin is not None:
+        subprocess.run(
+            [
+                ffmpeg_bin,
+                "-y",
+                "-loglevel",
+                "error",
+                "-i",
+                str(wav_path),
+                "-c:a",
+                "aac",
+                "-ac",
+                "1",
+                "-b:a",
+                "48k",
+                str(m4a_path),
+            ],
+            check=True,
+        )
+        return
+
+    raise RuntimeError("Neither /usr/bin/afconvert nor ffmpeg is available for .m4a encoding")
+
+
+def generate_all(output_dir: Path = AUDIO_DIR) -> tuple[list[Path], list[dict[str, object]]]:
+    """Synthesize and encode all neural legend and biblical phrase .m4a clips."""
+    vendor_neural_tts.fetch_and_verify(VENDOR_DIR)
+    en_dir = ensure_english_voice(ENGLISH_VOICE_DIR)
+
+    node_bin = shutil.which("node")
+    if node_bin is None:
+        raise RuntimeError("node is required to run Neural Piper ONNX synthesis")
+
     output_dir.mkdir(parents=True, exist_ok=True)
-    available = installed_voices()
+
+    manifest = {
+        "ort_dir": str(VENDOR_DIR / "ort"),
+        "voices": {
+            "latin": {
+                "model": str(VENDOR_DIR / "voices" / "latin" / "model.onnx"),
+                "config": str(VENDOR_DIR / "voices" / "latin" / "model.onnx.json"),
+            },
+            "greek": {
+                "model": str(VENDOR_DIR / "voices" / "greek" / "model.onnx"),
+                "config": str(VENDOR_DIR / "voices" / "greek" / "model.onnx.json"),
+            },
+            "hebrew": {
+                "model": str(VENDOR_DIR / "voices" / "hebrew" / "model.onnx"),
+                "config": str(VENDOR_DIR / "voices" / "hebrew" / "model.onnx.json"),
+            },
+            "english": {
+                "model": str(en_dir / "en_US-joe-medium.onnx"),
+                "config": str(en_dir / "en_US-joe-medium.onnx.json"),
+            },
+        },
+        "clips": [asdict(clip) for clip in AUDIO_CLIPS],
+    }
+
     generated: list[Path] = []
-
-    with tempfile.TemporaryDirectory(prefix="lectio-audio-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="lectio-neural-audio-") as tmp:
         tmp_dir = Path(tmp)
-        for clip in AUDIO_CLIPS:
-            voice = resolve_voice(clip.voice, available)
-            aiff_path = tmp_dir / f"{clip.clip_id}.aiff"
-            m4a_path = output_dir / f"{clip.clip_id}.m4a"
+        manifest_path = tmp_dir / "manifest.json"
+        wav_dir = tmp_dir / "wavs"
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False), encoding="utf-8")
 
-            subprocess.run(
-                [SAY_BIN, "-v", voice, "-r", str(clip.rate), "-o", str(aiff_path), clip.text],
-                check=True,
-            )
-            subprocess.run(
-                [
-                    AFCONVERT_BIN,
-                    "-f",
-                    "m4af",
-                    "-d",
-                    "aac",
-                    "-c",
-                    "1",
-                    "-b",
-                    "48000",
-                    str(aiff_path),
-                    str(m4a_path),
-                ],
-                check=True,
-            )
+        result = subprocess.run(
+            [node_bin, str(SYNTH_SCRIPT), str(manifest_path), str(wav_dir)],
+            check=True,
+            capture_output=True,
+            text=True,
+        )
+        metrics: list[dict[str, object]] = json.loads(result.stdout)
+
+        for entry in metrics:
+            clip_id = str(entry["clip_id"])
+            duration_sec = float(entry["duration_sec"])
+            rms = float(entry["rms"])
+            peak = float(entry["peak"])
+            if not (MIN_CLIP_DURATION_SEC <= duration_sec <= MAX_CLIP_DURATION_SEC):
+                raise RuntimeError(
+                    f"Clip {clip_id} duration {duration_sec}s outside "
+                    f"[{MIN_CLIP_DURATION_SEC}, {MAX_CLIP_DURATION_SEC}]s"
+                )
+            if rms < MIN_CLIP_RMS or peak < MIN_CLIP_PEAK:
+                raise RuntimeError(
+                    f"Clip {clip_id} audio too quiet (rms={rms}, peak={peak})"
+                )
+
+            wav_path = wav_dir / f"{clip_id}.wav"
+            m4a_path = output_dir / f"{clip_id}.m4a"
+            _encode_wav_to_m4a(wav_path, m4a_path)
             generated.append(m4a_path)
 
-    return generated
+    return generated, metrics
 
 
 def main() -> None:
-    paths = generate_all()
+    paths, metrics = generate_all()
     total_bytes = sum(p.stat().st_size for p in paths)
-    print(f"Generated {len(paths)} clips in {AUDIO_DIR} ({total_bytes:,} bytes total)")
+    min_dur = min(float(m["duration_sec"]) for m in metrics)
+    max_dur = max(float(m["duration_sec"]) for m in metrics)
+    min_rms = min(float(m["rms"]) for m in metrics)
+    print(
+        f"Generated {len(paths)} neural clips in {AUDIO_DIR} "
+        f"({total_bytes:,} bytes total; dur={min_dur:.2f}s–{max_dur:.2f}s; min_rms={min_rms:.4f})"
+    )
 
 
 if __name__ == "__main__":
