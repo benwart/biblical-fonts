@@ -56,8 +56,9 @@ ENGLISH_VOICE_FILES: dict[str, tuple[str, str]] = {
     ),
 }
 
-MIN_CLIP_DURATION_SEC = 0.4
-MAX_CLIP_DURATION_SEC = 8.0
+MIN_CLIP_DURATION_SEC = 1.0
+MAX_CLIP_DURATION_SEC = 6.0
+MAX_LEGEND_SOUND_DURATION_SEC = 1.2
 MIN_CLIP_RMS = 0.03
 MIN_CLIP_PEAK = 0.15
 
@@ -66,27 +67,31 @@ MIN_CLIP_PEAK = 0.15
 class AudioClip:
     clip_id: str
     kind: str  # "legend" or "phrase"
-    sound_voice: str  # "latin", "greek", or "hebrew"
+    sound_voice: str  # "latin", "greek", "hebrew", or "english"
     example_word: str = ""
     sound_ipa: str = ""
     english_text: str = ""
     english_ipa: str = ""
     phrase_text: str = ""
     order: str = "sound_first"  # "sound_first" or "english_first"
-    sound_length_scale: float = 1.1
-    english_length_scale: float = 1.0
+    sound_length_scale: float = 1.15
+    english_length_scale: float = 1.12
 
 
 AUDIO_CLIPS: tuple[AudioClip, ...] = (
     # 16 Vowel & Diphthong clips (v_*)
+    # Isolated 1-syllable legend sounds use latin (it_IT-paola-medium),
+    # hebrew (de_DE-thorsten-medium), or english (en_US-joe-medium) because
+    # el_GR-rapunzelina-medium hallucinates on single-syllable inputs while
+    # speaking full Greek phrases cleanly (p_greek_john1).
     AudioClip(
         "v_a",
         "legend",
-        "greek",
+        "latin",
         example_word="father",
         sound_ipa="ˈaː",
         english_text="as in father",
-        english_ipa="æz ɪn ˈfɑːðɚ",
+        english_ipa="æz ɪn ˈfɑːðɚ.",
     ),
     AudioClip(
         "v_e",
@@ -95,34 +100,34 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="met",
         sound_ipa="ˈeː",
         english_text="as in met",
-        english_ipa="æz ɪn mˈɛt",
+        english_ipa="æz ɪn mˈɛt.",
     ),
     AudioClip(
         "v_eh",
         "legend",
-        "greek",
+        "latin",
         example_word="bet",
         sound_ipa="ˈɛ",
         english_text="as in bet",
-        english_ipa="æz ɪn bˈɛt",
+        english_ipa="æz ɪn bˈɛt.",
     ),
     AudioClip(
         "v_ay",
         "legend",
-        "greek",
+        "latin",
         example_word="say",
         sound_ipa="ˈeː",
         english_text="as in say",
-        english_ipa="æz ɪn sˈeɪ",
+        english_ipa="æz ɪn sˈeɪ.",
     ),
     AudioClip(
         "v_i",
         "legend",
-        "greek",
+        "latin",
         example_word="machine",
         sound_ipa="ˈiː",
         english_text="as in machine",
-        english_ipa="æz ɪn məʃˈiːn",
+        english_ipa="æz ɪn məʃˈiːn.",
     ),
     AudioClip(
         "v_ee",
@@ -131,116 +136,116 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="see",
         sound_ipa="ˈiː",
         english_text="as in see",
-        english_ipa="æz ɪn sˈiː",
+        english_ipa="æz ɪn sˈiː.",
     ),
     AudioClip(
         "v_o",
         "legend",
-        "greek",
+        "latin",
         example_word="more",
         sound_ipa="ˈo",
         english_text="as in more",
-        english_ipa="æz ɪn mˈɔːɹ",
+        english_ipa="æz ɪn mˈɔːɹ.",
     ),
     AudioClip(
         "v_oh",
         "legend",
-        "greek",
+        "latin",
         example_word="go",
         sound_ipa="ˈoː",
         english_text="as in go",
-        english_ipa="æz ɪn ɡˈoʊ",
+        english_ipa="æz ɪn ɡˈoʊ.",
     ),
     AudioClip(
         "v_u",
         "legend",
-        "greek",
+        "latin",
         example_word="too",
         sound_ipa="ˈuː",
         english_text="as in too",
-        english_ipa="æz ɪn tˈuː",
+        english_ipa="æz ɪn tˈuː.",
     ),
     AudioClip(
         "v_oo",
         "legend",
-        "greek",
+        "latin",
         example_word="food",
         sound_ipa="ˈuː",
         english_text="as in food",
-        english_ipa="æz ɪn fˈuːd",
+        english_ipa="æz ɪn fˈuːd.",
     ),
     AudioClip(
         "v_eye",
         "legend",
-        "greek",
+        "latin",
         example_word="isle",
         sound_ipa="ˈai",
         english_text="as in isle",
-        english_ipa="æz ɪn ˈaɪl",
+        english_ipa="æz ɪn ˈaɪl.",
     ),
     AudioClip(
         "v_oy",
         "legend",
-        "greek",
+        "latin",
         example_word="boy",
         sound_ipa="ˈoi",
         english_text="as in boy",
-        english_ipa="æz ɪn bˈɔɪ",
+        english_ipa="æz ɪn bˈɔɪ.",
     ),
     AudioClip(
         "v_ow",
         "legend",
-        "greek",
+        "latin",
         example_word="cow",
         sound_ipa="ˈau",
         english_text="as in cow",
-        english_ipa="æz ɪn kˈaʊ",
+        english_ipa="æz ɪn kˈaʊ.",
     ),
     AudioClip(
         "v_eu",
         "legend",
-        "greek",
+        "latin",
         example_word="feud",
         sound_ipa="ˈeu",
         english_text="as in feud",
-        english_ipa="æz ɪn fjˈuːd",
+        english_ipa="æz ɪn fjˈuːd.",
     ),
     AudioClip(
         "v_ay_oo",
         "legend",
-        "greek",
+        "latin",
         example_word="gliding to oo",
         sound_ipa="ˈeːu",
         english_text="long ay gliding to oo",
-        english_ipa="lˈɔŋ ˈeɪ ɡlˈaɪdɪŋ tuː ˈuː",
+        english_ipa="lˈɔŋ ˈeɪ ɡlˈaɪdɪŋ tuː ˈuː.",
     ),
     AudioClip(
         "v_wee",
         "legend",
-        "greek",
+        "latin",
         example_word="queen",
         sound_ipa="ˈui",
         english_text="as in queen",
-        english_ipa="æz ɪn kwˈiːn",
+        english_ipa="æz ɪn kwˈiːn.",
     ),
     # 16 Simple Consonant clips (c_*)
     AudioClip(
         "c_b",
         "legend",
-        "greek",
+        "latin",
         example_word="book",
         sound_ipa="bˈa",
         english_text="as in book",
-        english_ipa="æz ɪn bˈʊk",
+        english_ipa="æz ɪn bˈʊk.",
     ),
     AudioClip(
         "c_d",
         "legend",
-        "greek",
+        "latin",
         example_word="day",
         sound_ipa="dˈa",
         english_text="as in day",
-        english_ipa="æz ɪn dˈeɪ",
+        english_ipa="æz ɪn dˈeɪ.",
     ),
     AudioClip(
         "c_f",
@@ -249,16 +254,16 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="fish",
         sound_ipa="fˈa",
         english_text="as in fish",
-        english_ipa="æz ɪn fˈɪʃ",
+        english_ipa="æz ɪn fˈɪʃ.",
     ),
     AudioClip(
         "c_g",
         "legend",
-        "greek",
+        "latin",
         example_word="go",
         sound_ipa="ɡˈa",
         english_text="as in go",
-        english_ipa="æz ɪn ɡˈoʊ",
+        english_ipa="æz ɪn ɡˈoʊ.",
     ),
     AudioClip(
         "c_h",
@@ -267,7 +272,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="house",
         sound_ipa="hˈa",
         english_text="as in house",
-        english_ipa="æz ɪn hˈaʊs",
+        english_ipa="æz ɪn hˈaʊs.",
     ),
     AudioClip(
         "c_k",
@@ -276,43 +281,43 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="king",
         sound_ipa="kˈa",
         english_text="as in king",
-        english_ipa="æz ɪn kˈɪŋ",
+        english_ipa="æz ɪn kˈɪŋ.",
     ),
     AudioClip(
         "c_l",
         "legend",
-        "greek",
+        "latin",
         example_word="light",
         sound_ipa="lˈa",
         english_text="as in light",
-        english_ipa="æz ɪn lˈaɪt",
+        english_ipa="æz ɪn lˈaɪt.",
     ),
     AudioClip(
         "c_m",
         "legend",
-        "greek",
+        "latin",
         example_word="man",
         sound_ipa="mˈa",
         english_text="as in man",
-        english_ipa="æz ɪn mˈæn",
+        english_ipa="æz ɪn mˈæn.",
     ),
     AudioClip(
         "c_n",
         "legend",
-        "greek",
+        "latin",
         example_word="name",
         sound_ipa="nˈa",
         english_text="as in name",
-        english_ipa="æz ɪn nˈeɪm",
+        english_ipa="æz ɪn nˈeɪm.",
     ),
     AudioClip(
         "c_p",
         "legend",
-        "greek",
+        "latin",
         example_word="peace",
         sound_ipa="pˈa",
         english_text="as in peace",
-        english_ipa="æz ɪn pˈiːs",
+        english_ipa="æz ɪn pˈiːs.",
     ),
     AudioClip(
         "c_r",
@@ -321,16 +326,16 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="red",
         sound_ipa="rˈa",
         english_text="as in red",
-        english_ipa="æz ɪn ɹˈɛd",
+        english_ipa="æz ɪn ɹˈɛd.",
     ),
     AudioClip(
         "c_s",
         "legend",
-        "greek",
+        "latin",
         example_word="sun",
         sound_ipa="sˈa",
         english_text="as in sun",
-        english_ipa="æz ɪn sˈʌn",
+        english_ipa="æz ɪn sˈʌn.",
     ),
     AudioClip(
         "c_t",
@@ -339,7 +344,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="top",
         sound_ipa="tˈa",
         english_text="as in top",
-        english_ipa="æz ɪn tˈɑːp",
+        english_ipa="æz ɪn tˈɑːp.",
     ),
     AudioClip(
         "c_v",
@@ -348,7 +353,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="vine",
         sound_ipa="vˈa",
         english_text="as in vine",
-        english_ipa="æz ɪn vˈaɪn",
+        english_ipa="æz ɪn vˈaɪn.",
     ),
     AudioClip(
         "c_y",
@@ -357,7 +362,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="yes",
         sound_ipa="jˈa",
         english_text="as in yes",
-        english_ipa="æz ɪn jˈɛs",
+        english_ipa="æz ɪn jˈɛs.",
     ),
     AudioClip(
         "c_z",
@@ -366,7 +371,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="zoo",
         sound_ipa="zˈa",
         english_text="as in zoo",
-        english_ipa="æz ɪn zˈuː",
+        english_ipa="æz ɪn zˈuː.",
     ),
     # 18 Digraph / Cluster clips (d_*)
     AudioClip(
@@ -376,7 +381,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="church",
         sound_ipa="tʃˈe",
         english_text="as in church",
-        english_ipa="æz ɪn tʃˈɜːtʃ",
+        english_ipa="æz ɪn tʃˈɜːtʃ.",
     ),
     AudioClip(
         "d_tch",
@@ -385,7 +390,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="match",
         sound_ipa="ˈettʃe",
         english_text="as in match",
-        english_ipa="æz ɪn mˈætʃ",
+        english_ipa="æz ɪn mˈætʃ.",
     ),
     AudioClip(
         "d_j",
@@ -394,7 +399,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="judge",
         sound_ipa="dʒˈe",
         english_text="as in judge",
-        english_ipa="æz ɪn dʒˈʌdʒ",
+        english_ipa="æz ɪn dʒˈʌdʒ.",
     ),
     AudioClip(
         "d_sh",
@@ -403,7 +408,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="ship",
         sound_ipa="ʃˈe",
         english_text="as in ship",
-        english_ipa="æz ɪn ʃˈɪp",
+        english_ipa="æz ɪn ʃˈɪp.",
     ),
     AudioClip(
         "d_ksh",
@@ -412,7 +417,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="bookshop",
         sound_ipa="ekʃˈe",
         english_text="as in bookshop",
-        english_ipa="æz ɪn bˈʊkʃɑːp",
+        english_ipa="æz ɪn bˈʊkʃɑːp.",
     ),
     AudioClip(
         "d_ny",
@@ -421,7 +426,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="canyon",
         sound_ipa="ˈaɲa",
         english_text="as in canyon",
-        english_ipa="æz ɪn kˈænjən",
+        english_ipa="æz ɪn kˈænjən.",
     ),
     AudioClip(
         "d_ts",
@@ -430,25 +435,25 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="cats",
         sound_ipa="tsˈa",
         english_text="as in cats",
-        english_ipa="æz ɪn kˈæts",
+        english_ipa="æz ɪn kˈæts.",
     ),
     AudioClip(
         "d_dz",
         "legend",
-        "greek",
+        "latin",
         example_word="adds",
         sound_ipa="dzˈa",
         english_text="as in adds",
-        english_ipa="æz ɪn ˈædz",
+        english_ipa="æz ɪn ˈædz.",
     ),
     AudioClip(
         "d_th",
         "legend",
-        "greek",
+        "english",
         example_word="thin",
-        sound_ipa="θˈa",
+        sound_ipa="θˈɑː.",
         english_text="as in thin",
-        english_ipa="æz ɪn θˈɪn",
+        english_ipa="æz ɪn θˈɪn.",
     ),
     AudioClip(
         "d_kh",
@@ -457,70 +462,70 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="Bach",
         sound_ipa="ˈax",
         english_text="as in Bach",
-        english_ipa="æz ɪn bˈɑːx",
+        english_ipa="æz ɪn bˈɑːx.",
     ),
     AudioClip(
         "d_ks",
         "legend",
-        "greek",
+        "latin",
         example_word="box",
         sound_ipa="ksˈa",
         english_text="as in box",
-        english_ipa="æz ɪn bˈɑːks",
+        english_ipa="æz ɪn bˈɑːks.",
     ),
     AudioClip(
         "d_ps",
         "legend",
-        "greek",
+        "latin",
         example_word="lips",
         sound_ipa="psˈa",
         english_text="as in lips",
-        english_ipa="æz ɪn lˈɪps",
+        english_ipa="æz ɪn lˈɪps.",
     ),
     AudioClip(
         "d_rh",
         "legend",
-        "greek",
+        "hebrew",
         example_word="rhythm",
-        sound_ipa="hrˈeː",
+        sound_ipa="hʁˈeː",
         english_text="aspirated r, as in rhythm",
-        english_ipa="ˈæspɚeɪtɪd ˈɑːɹ, æz ɪn ɹˈɪðəm",
+        english_ipa="ˈæspɚeɪtɪd ˈɑːɹ, æz ɪn ɹˈɪðəm.",
     ),
     AudioClip(
         "d_ng_g",
         "legend",
-        "greek",
+        "hebrew",
         example_word="finger",
         sound_ipa="ˈaŋɡe",
         english_text="as in finger",
-        english_ipa="æz ɪn fˈɪŋɡɚ",
+        english_ipa="æz ɪn fˈɪŋɡɚ.",
     ),
     AudioClip(
         "d_ng_k",
         "legend",
-        "greek",
+        "hebrew",
         example_word="think",
         sound_ipa="ˈaŋke",
         english_text="as in think",
-        english_ipa="æz ɪn θˈɪŋk",
+        english_ipa="æz ɪn θˈɪŋk.",
     ),
     AudioClip(
         "d_ng_ks",
         "legend",
-        "greek",
+        "hebrew",
         example_word="sphinx",
         sound_ipa="ˈaŋks",
         english_text="as in sphinx",
-        english_ipa="æz ɪn sfˈɪŋks",
+        english_ipa="æz ɪn sfˈɪŋks.",
     ),
     AudioClip(
         "d_ng_kh",
         "legend",
-        "greek",
+        "hebrew",
         example_word="Bach",
         sound_ipa="ˈeŋxo",
         english_text="ng plus guttural kh, as in Bach",
-        english_ipa="ˈɛn dʒˈiː plˈʌs ɡˈʌtɚəl xˈɑː, æz ɪn bˈɑːx",
+        english_ipa="ˈɛn dʒˈiː plˈʌs ɡˈʌtɚəl xˈɑː, æz ɪn bˈɑːx.",
     ),
     AudioClip(
         "d_glottal",
@@ -529,7 +534,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="uh-oh",
         sound_ipa="ˈaʔa",
         english_text="glottal stop, as in uh-oh",
-        english_ipa="ɡlˈɑːtəl stˈɑːp, æz ɪn ˈʌʔoʊ",
+        english_ipa="ɡlˈɑːtəl stˈɑːp, æz ɪn ˈʌʔoʊ.",
     ),
     # 3 Modifier / Mark clips (m_*)
     AudioClip(
@@ -539,7 +544,7 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="bookkeeper",
         sound_ipa="haʃˈʃa",
         english_text="doubled consonant, as in bookkeeper",
-        english_ipa="dˈʌbəld kˈɑːnsənənt, æz ɪn bˈʊkkiːpɚ",
+        english_ipa="dˈʌbəld kˈɑːnsənənt, æz ɪn bˈʊkkiːpɚ.",
     ),
     AudioClip(
         "m_furtive_patah",
@@ -548,16 +553,16 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         example_word="ru-akh",
         sound_ipa="ʁˈuax",
         english_text="a sounded before final kh",
-        english_ipa="ˈɑː sˈaʊndɪd bɪfˈɔːɹ fˈaɪnəl xˈɑː",
+        english_ipa="ˈɑː sˈaʊndɪd bɪfˈɔːɹ fˈaɪnəl xˈɑː.",
     ),
     AudioClip(
         "m_stress",
         "legend",
         "latin",
         example_word="diléxit",
-        sound_ipa="dilˈeksit",
+        sound_ipa="dilˈeksit.",
         english_text="stressed syllable",
-        english_ipa="stɹˈɛst sˈɪləbəl",
+        english_ipa="stɹˈɛst sˈɪləbəl.",
         order="english_first",
     ),
     # 3 Biblical Phrase clips (p_*)
@@ -565,22 +570,22 @@ AUDIO_CLIPS: tuple[AudioClip, ...] = (
         "p_latin_john316",
         "phrase",
         "latin",
-        phrase_text="Sic enim Deus diléxit mundum",
-        sound_length_scale=1.05,
+        phrase_text="Sic enim Deus diléxit mundum.",
+        sound_length_scale=1.15,
     ),
     AudioClip(
         "p_greek_john1",
         "phrase",
         "greek",
-        phrase_text="Ἐν ἀρχῇ ἦν ὁ λόγος",
-        sound_length_scale=1.05,
+        phrase_text="Ἐν ἀρχῇ ἦν ὁ λόγος.",
+        sound_length_scale=1.15,
     ),
     AudioClip(
         "p_hebrew_gen1",
         "phrase",
         "hebrew",
-        phrase_text="בְּרֵאשִׁית בָּרָא אֱלֹהִים",
-        sound_length_scale=1.05,
+        phrase_text="בְּרֵאשִׁית בָּרָא אֱלֹהִים׃",
+        sound_length_scale=1.15,
     ),
 )
 
@@ -694,13 +699,24 @@ def generate_all(output_dir: Path = AUDIO_DIR) -> tuple[list[Path], list[dict[st
 
         for entry in metrics:
             clip_id = str(entry["clip_id"])
+            kind = str(entry.get("kind", ""))
             duration_sec = float(entry["duration_sec"])
+            sound_dur = entry.get("sound_duration_sec")
             rms = float(entry["rms"])
             peak = float(entry["peak"])
             if not (MIN_CLIP_DURATION_SEC <= duration_sec <= MAX_CLIP_DURATION_SEC):
                 raise RuntimeError(
                     f"Clip {clip_id} duration {duration_sec}s outside "
                     f"[{MIN_CLIP_DURATION_SEC}, {MAX_CLIP_DURATION_SEC}]s"
+                )
+            if (
+                kind == "legend"
+                and sound_dur is not None
+                and float(sound_dur) > MAX_LEGEND_SOUND_DURATION_SEC
+            ):
+                raise RuntimeError(
+                    f"Legend clip {clip_id} sound duration {sound_dur}s exceeds "
+                    f"{MAX_LEGEND_SOUND_DURATION_SEC}s (possible VITS hallucination)"
                 )
             if rms < MIN_CLIP_RMS or peak < MIN_CLIP_PEAK:
                 raise RuntimeError(

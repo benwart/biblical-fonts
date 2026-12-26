@@ -21,13 +21,15 @@ const { prepareTtsInput, ipaToPhonemeIds } = require(
 );
 
 const SAMPLE_RATE = 22050;
-const PAUSE_MS = 220;
+const PAUSE_MS = 260;
 const PHRASE_SENTENCE_PAUSE_MS = 180;
-const FADE_MS = 12;
+const LEAD_PAD_MS = 60;
+const TAIL_PAD_MS = 160;
+const FADE_MS = 10;
 const TARGET_RMS = 0.14;
 const MAX_PEAK = 0.90;
-const TRIM_THRESHOLD = 0.008;
-const TRIM_MARGIN_MS = 15;
+const TRIM_THRESHOLD = 0.002;
+const TRIM_MARGIN_MS = 60;
 
 function computeMetrics(pcm) {
   let peak = 0;
@@ -113,6 +115,12 @@ function concatSegments(segments, pauseSamples) {
     }
   }
   return merged;
+}
+
+function padSilence(pcm, leadSamples, tailSamples) {
+  const padded = new Float32Array(leadSamples + pcm.length + tailSamples);
+  padded.set(pcm, leadSamples);
+  return padded;
 }
 
 function encodeWav16Mono(pcm, sampleRate) {
@@ -224,12 +232,16 @@ async function main() {
     const phrasePauseSamples = Math.round(
       (PHRASE_SENTENCE_PAUSE_MS / 1000) * SAMPLE_RATE
     );
+    const leadPadSamples = Math.round((LEAD_PAD_MS / 1000) * SAMPLE_RATE);
+    const tailPadSamples = Math.round((TAIL_PAD_MS / 1000) * SAMPLE_RATE);
     const report = [];
 
     for (const clip of manifest.clips) {
       let finalPcm;
       let soundMetrics = null;
       let englishMetrics = null;
+      let soundDurationSec = null;
+      let englishDurationSec = null;
 
       if (clip.kind === "phrase") {
         const prepared = prepareTtsInput(clip.phrase_text, clip.sound_voice);
@@ -243,13 +255,15 @@ async function main() {
             ort,
             voice,
             chunk.ipa,
-            clip.sound_length_scale ?? 1.05,
+            clip.sound_length_scale ?? 1.15,
             `${clip.clip_id}:phrase`
           );
           segs.push(normalizeAndFade(raw, SAMPLE_RATE));
         }
-        finalPcm = concatSegments(segs, phrasePauseSamples);
-        soundMetrics = computeMetrics(finalPcm);
+        const merged = concatSegments(segs, phrasePauseSamples);
+        soundDurationSec = merged.length / SAMPLE_RATE;
+        finalPcm = padSilence(merged, leadPadSamples, tailPadSamples);
+        soundMetrics = computeMetrics(merged);
       } else {
         const langVoice = voices[clip.sound_voice];
         const enVoice = voices.english;
@@ -257,18 +271,20 @@ async function main() {
           ort,
           langVoice,
           clip.sound_ipa,
-          clip.sound_length_scale ?? 1.1,
+          clip.sound_length_scale ?? 1.15,
           `${clip.clip_id}:sound`
         );
         const rawEnglish = await synthesizeIpa(
           ort,
           enVoice,
           clip.english_ipa,
-          clip.english_length_scale ?? 1.0,
+          clip.english_length_scale ?? 1.12,
           `${clip.clip_id}:english`
         );
         const normSound = normalizeAndFade(rawSound, SAMPLE_RATE);
         const normEnglish = normalizeAndFade(rawEnglish, SAMPLE_RATE);
+        soundDurationSec = normSound.length / SAMPLE_RATE;
+        englishDurationSec = normEnglish.length / SAMPLE_RATE;
         soundMetrics = computeMetrics(normSound);
         englishMetrics = computeMetrics(normEnglish);
 
@@ -276,7 +292,11 @@ async function main() {
           clip.order === "english_first"
             ? [normEnglish, normSound]
             : [normSound, normEnglish];
-        finalPcm = concatSegments(ordered, pauseSamples);
+        finalPcm = padSilence(
+          concatSegments(ordered, pauseSamples),
+          leadPadSamples,
+          tailPadSamples
+        );
       }
 
       const wavPath = path.join(outDir, `${clip.clip_id}.wav`);
@@ -285,7 +305,14 @@ async function main() {
       const totalMetrics = computeMetrics(finalPcm);
       report.push({
         clip_id: clip.clip_id,
+        kind: clip.kind,
         duration_sec: Number((finalPcm.length / SAMPLE_RATE).toFixed(3)),
+        sound_duration_sec:
+          soundDurationSec !== null ? Number(soundDurationSec.toFixed(3)) : null,
+        english_duration_sec:
+          englishDurationSec !== null
+            ? Number(englishDurationSec.toFixed(3))
+            : null,
         rms: Number(totalMetrics.rms.toFixed(4)),
         peak: Number(totalMetrics.peak.toFixed(4)),
         sound_rms: soundMetrics ? Number(soundMetrics.rms.toFixed(4)) : null,

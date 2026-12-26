@@ -705,6 +705,22 @@
         return;
       }
 
+      try {
+        if (ctx.state === "suspended" && typeof ctx.resume === "function") {
+          await ctx.resume();
+        }
+      } catch (_err) {
+        if (requestToken === activeRequestId) {
+          stopActive(false);
+          setStatus(statusEl, "Audio playback blocked by browser");
+        }
+        return;
+      }
+
+      if (requestToken !== activeRequestId) {
+        return;
+      }
+
       const source = ctx.createBufferSource();
       source.buffer = audioBuffer;
       source.connect(ctx.destination);

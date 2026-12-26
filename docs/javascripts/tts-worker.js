@@ -4,6 +4,7 @@ const CACHE_NAME = "lectio-neural-tts-v1";
 const ALLOWED_LANGS = new Set(["latin", "greek", "hebrew"]);
 const PROGRESS_THROTTLE_MS = 60;
 const SILENCE_MS = 180;
+const TAIL_SILENCE_MS = 100;
 
 const VOICE_LABELS = Object.freeze({
   latin: "Ecclesiastical Latin (Paola)",
@@ -310,11 +311,9 @@ function clampPcm(samples) {
 }
 
 function concatPcmChunks(chunks, sampleRate) {
-  if (chunks.length === 1) {
-    return chunks[0];
-  }
   const silenceSamples = Math.round((sampleRate * SILENCE_MS) / 1000);
-  let totalLength = 0;
+  const tailSamples = Math.round((sampleRate * TAIL_SILENCE_MS) / 1000);
+  let totalLength = tailSamples;
   for (let i = 0; i < chunks.length; i++) {
     totalLength += chunks[i].length;
     if (i < chunks.length - 1) {

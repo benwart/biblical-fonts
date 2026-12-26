@@ -17,10 +17,11 @@ GENERATE_AUDIO_PY = REPO_ROOT / "scripts" / "generate_audio.py"
 AFCONVERT_BIN = Path("/usr/bin/afconvert")
 
 EXPECTED_CLIP_COUNT = 56
-MAX_TOTAL_AUDIO_BYTES = 1_200_000
-MIN_DURATION_SEC = 0.4
-MAX_DURATION_SEC = 8.0
+MAX_TOTAL_AUDIO_BYTES = 1_400_000
+MIN_DURATION_SEC = 1.0
+MAX_DURATION_SEC = 6.0
 MIN_DECODED_RMS = 0.02
+MIN_TAIL_SILENCE_MS = 50
 
 
 def _load_generate_audio_module():
@@ -78,7 +79,8 @@ def _parse_m4a_duration_sec(data: bytes) -> float:
     return dur
 
 
-def _decode_m4a_rms(m4a_path: Path, tmp_dir: Path) -> float:
+def _decode_m4a_stats(m4a_path: Path, tmp_dir: Path) -> tuple[float, float]:
+    """Return (rms, trailing_silence_ms) for a decoded .m4a clip."""
     wav_path = tmp_dir / f"{m4a_path.stem}.wav"
     subprocess.run(
         [
@@ -93,12 +95,18 @@ def _decode_m4a_rms(m4a_path: Path, tmp_dir: Path) -> float:
         check=True,
     )
     with wave.open(str(wav_path), "rb") as wf:
+        sample_rate = wf.getframerate()
         frames = wf.readframes(wf.getnframes())
     n_samples = len(frames) // 2
     assert n_samples > 0, f"{m4a_path} decoded to 0 PCM samples"
     samples = struct.unpack(f"<{n_samples}h", frames)
     mean_sq = sum((s / 32768.0) ** 2 for s in samples) / n_samples
-    return math.sqrt(mean_sq)
+    last_loud = n_samples - 1
+    threshold = int(0.01 * 32768)
+    while last_loud > 0 and abs(samples[last_loud]) < threshold:
+        last_loud -= 1
+    tail_silence_ms = ((n_samples - 1 - last_loud) / sample_rate) * 1000.0
+    return math.sqrt(mean_sq), tail_silence_ms
 
 
 def test_allowed_audio_ids_count() -> None:
@@ -134,9 +142,13 @@ def test_all_audio_clips_exist_and_are_valid_m4a() -> None:
                 f"{path} duration {dur:.2f}s outside [{MIN_DURATION_SEC}, {MAX_DURATION_SEC}]s"
             )
             if AFCONVERT_BIN.is_file():
-                rms = _decode_m4a_rms(path, tmp_dir)
+                rms, tail_silence_ms = _decode_m4a_stats(path, tmp_dir)
                 assert rms >= MIN_DECODED_RMS, (
                     f"{path} decoded RMS {rms:.4f} below {MIN_DECODED_RMS}"
+                )
+                assert tail_silence_ms >= MIN_TAIL_SILENCE_MS, (
+                    f"{path} trailing silence {tail_silence_ms:.1f}ms below "
+                    f"{MIN_TAIL_SILENCE_MS}ms (risk of clipped final syllable)"
                 )
             total_bytes += len(data)
 
@@ -206,6 +218,23 @@ def test_generate_audio_uses_neural_piper_not_say_or_espeak() -> None:
     assert "espeak" not in source.lower()
     assert "en_US-joe-medium" in source
     assert "synthesize_neural_clips.mjs" in source
+
+
+def test_generate_audio_manifest_prevents_truncation_and_hallucination() -> None:
+    ga = _load_generate_audio_module()
+    for clip in ga.AUDIO_CLIPS:
+        if clip.kind == "legend":
+            assert clip.sound_voice != "greek", (
+                f"{clip.clip_id}: isolated legend sounds must not use greek voice "
+                "(el_GR-rapunzelina-medium hallucinates on 1-syllable inputs)"
+            )
+            assert clip.english_ipa.endswith("."), (
+                f"{clip.clip_id}: english_ipa must end with '.' for natural release"
+            )
+        elif clip.kind == "phrase":
+            assert clip.phrase_text.endswith((".", "׃", "?", "!")), (
+                f"{clip.clip_id}: phrase_text must end with sentence punctuation"
+            )
 
 
 def test_audio_js_security_hygiene() -> None:

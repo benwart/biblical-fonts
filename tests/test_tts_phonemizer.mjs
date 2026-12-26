@@ -301,10 +301,15 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
   ort.env.wasm.wasmPaths = pathToFileURL(path.join(VENDOR_DIR, "ort") + path.sep).href;
 
   const samples = {
-    latin: "In princípio erat Verbum, et Verbum erat apud Deum.",
-    greek: "Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον.",
+    latin:
+      "Sic enim Deus diléxit mundum, ut Fílium suum unigénitum daret: " +
+      "ut omnis qui credit in eum, non péreat, sed hábeat vitam ætérnam.",
+    greek:
+      "Οὕτως γὰρ ἠγάπησεν ὁ θεὸς τὸν κόσμον, ὥστε τὸν υἱὸν τὸν μονογενῆ ἔδωκεν, " +
+      "ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλ\u02BC ἔχῃ ζωὴν αἰώνιον.",
     hebrew: "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
   };
+  const minDurationSec = { latin: 4.5, greek: 6.0, hebrew: 1.5 };
 
   for (const [lang, text] of Object.entries(samples)) {
     const modelPath = path.join(VENDOR_DIR, "voices", lang, "model.onnx");
@@ -372,6 +377,10 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
         assert.ok(rms > 0.01, `${lang} (scale=${lengthScale}) RMS too low: ${rms}`);
 
         const durationSec = pcm.length / sampleRate;
+        assert.ok(
+          durationSec >= minDurationSec[lang],
+          `${lang} (scale=${lengthScale}) duration ${durationSec.toFixed(2)}s below minimum ${minDurationSec[lang]}s`
+        );
         const timings = distributeChunkTimings(prepared.chunks, [durationSec], 0.18);
         assert.equal(timings.length, prepared.words.length);
         assert.ok(
