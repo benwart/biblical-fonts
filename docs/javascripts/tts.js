@@ -11,8 +11,13 @@
       ? document.currentScript.src
       : null;
 
-  const LENGTH_SCALE_NORMAL = 1.0;
-  const LENGTH_SCALE_SLOW = 1.35;
+  const SPEED_STOPS = Object.freeze([
+    Object.freeze({ label: "0.5x", lengthScale: 2.0 }),
+    Object.freeze({ label: "0.75x", lengthScale: 1.333 }),
+    Object.freeze({ label: "1x", lengthScale: 1.0 }),
+    Object.freeze({ label: "1.5x", lengthScale: 0.667 }),
+  ]);
+  const DEFAULT_SPEED_INDEX = 2;
 
   let worker = null;
   let audioCtx = null;
@@ -232,6 +237,7 @@
 
     if (msg.type === "download-start") {
       if (entry && msg.id === activeWorkerRequestId) {
+        setStatus(activeStatus, "");
         openDownloadModal(msg.label, msg.totalBytes);
       }
       return;
@@ -247,7 +253,7 @@
     if (msg.type === "synthesizing") {
       if (entry && msg.id === activeWorkerRequestId) {
         closeDownloadModal();
-        setStatus(activeStatus, "Synthesizing\u2026");
+        setStatus(activeStatus, "Synthesizing...");
       }
       return;
     }
@@ -332,7 +338,7 @@
       button.disabled = true;
       button.setAttribute("aria-pressed", "false");
       if (label) {
-        label.textContent = "Loading\u2026";
+        label.textContent = "Listen";
       }
     } else if (state === "playing") {
       button.disabled = false;
@@ -548,11 +554,30 @@
     );
   }
 
-  function getSelectedLengthScale(rateBtn) {
-    if (rateBtn && rateBtn.dataset.rate === "0.7") {
-      return LENGTH_SCALE_SLOW;
+  function getSpeedStop(rateInput) {
+    if (!rateInput) {
+      return SPEED_STOPS[DEFAULT_SPEED_INDEX];
     }
-    return LENGTH_SCALE_NORMAL;
+    const parsed = Number.parseInt(rateInput.value, 10);
+    const idx = Number.isInteger(parsed)
+      ? Math.max(0, Math.min(SPEED_STOPS.length - 1, parsed))
+      : DEFAULT_SPEED_INDEX;
+    return SPEED_STOPS[idx];
+  }
+
+  function getSelectedLengthScale(rateInput) {
+    return getSpeedStop(rateInput).lengthScale;
+  }
+
+  function syncRateDisplay(rateInput, rateValueEl) {
+    if (!rateInput) {
+      return;
+    }
+    const stop = getSpeedStop(rateInput);
+    rateInput.setAttribute("aria-valuetext", stop.label);
+    if (rateValueEl) {
+      rateValueEl.textContent = stop.label;
+    }
   }
 
   function bindSpecimenTts(root) {
@@ -566,26 +591,27 @@
     }
     root.dataset.lectioTtsBound = "1";
 
-    const rateBtn = root.querySelector("[data-lectio-tts-rate]");
+    const rateInput = root.querySelector("[data-lectio-tts-rate]");
+    const rateValueEl = root.querySelector("[data-lectio-tts-rate-value]");
     const statusEl = root.querySelector("[data-lectio-tts-status]");
 
     if (!isSupported()) {
       playBtn.disabled = true;
       playBtn.dataset.audioState = "idle";
-      if (rateBtn) {
-        rateBtn.disabled = true;
+      if (rateInput) {
+        rateInput.disabled = true;
       }
       setStatus(statusEl, "Audio synthesis unavailable in this browser");
       return;
     }
 
-    if (rateBtn) {
-      rateBtn.addEventListener("click", function () {
-        const nextSlow = rateBtn.dataset.rate !== "0.7";
-        rateBtn.dataset.rate = nextSlow ? "0.7" : "1.0";
-        rateBtn.textContent = nextSlow ? "0.7x" : "1.0x";
-        rateBtn.setAttribute("aria-pressed", nextSlow ? "true" : "false");
-      });
+    if (rateInput) {
+      syncRateDisplay(rateInput, rateValueEl);
+      const onRateChange = function () {
+        syncRateDisplay(rateInput, rateValueEl);
+      };
+      rateInput.addEventListener("input", onRateChange);
+      rateInput.addEventListener("change", onRateChange);
     }
 
     input.addEventListener("input", function () {
@@ -648,7 +674,7 @@
       activeStatus = statusEl;
 
       setButtonState(playBtn, "loading");
-      setStatus(statusEl, "Synthesizing\u2026");
+      setStatus(statusEl, "");
 
       let ctx;
       try {
@@ -669,7 +695,7 @@
         synthResult = await requestSynthesis(
           prepared.lang,
           chunks,
-          getSelectedLengthScale(rateBtn)
+          getSelectedLengthScale(rateInput)
         );
       } catch (err) {
         if (requestToken === activeRequestId) {

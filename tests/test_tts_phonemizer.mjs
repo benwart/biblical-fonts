@@ -292,7 +292,7 @@ test("100% phoneme_id_map coverage across all 3 vendored voice configs", () => {
   }
 });
 
-test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)", async () => {
+test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (0.5x, 0.75x, 1x, 1.5x)", async () => {
   const ortModulePath = path.join(VENDOR_DIR, "ort", "ort.wasm.min.mjs");
   assert.ok(fs.existsSync(ortModulePath), `Missing vendored ORT module: ${ortModulePath}`);
 
@@ -309,7 +309,13 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
       "ἵνα πᾶς ὁ πιστεύων εἰς αὐτὸν μὴ ἀπόληται ἀλλ\u02BC ἔχῃ ζωὴν αἰώνιον.",
     hebrew: "בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃",
   };
-  const minDurationSec = { latin: 4.5, greek: 6.0, hebrew: 1.5 };
+  const minNormalDurationSec = { latin: 4.5, greek: 6.0, hebrew: 1.5 };
+  const speedStops = [
+    { label: "0.5x", lengthScale: 2.0 },
+    { label: "0.75x", lengthScale: 1.333 },
+    { label: "1x", lengthScale: 1.0 },
+    { label: "1.5x", lengthScale: 0.667 },
+  ];
 
   for (const [lang, text] of Object.entries(samples)) {
     const modelPath = path.join(VENDOR_DIR, "voices", lang, "model.onnx");
@@ -340,9 +346,8 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
       const noiseW = config.inference?.noise_w ?? 0.8;
       const sampleRate = config.audio?.sample_rate ?? 22050;
 
-      let normalLen = 0;
-      let normalTimings = [];
-      for (const lengthScale of [1.0, 1.35]) {
+      const durationsByStop = {};
+      for (const { label, lengthScale } of speedStops) {
         const scalesTensor = new ort.Tensor(
           "float32",
           new Float32Array([noiseScale, lengthScale, noiseW]),
@@ -358,7 +363,7 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
 
         assert.ok(
           pcm.length > 10000,
-          `${lang} (scale=${lengthScale}) PCM too short: ${pcm.length}`
+          `${lang} (${label}, scale=${lengthScale}) PCM too short: ${pcm.length}`
         );
 
         let peak = 0;
@@ -373,35 +378,36 @@ test("E2E ONNX Runtime Web synthesis across all 3 vendored voices (1.0x & 0.7x)"
         }
         const rms = Math.sqrt(sumSq / pcm.length);
 
-        assert.ok(peak > 0.05, `${lang} (scale=${lengthScale}) peak too low: ${peak}`);
-        assert.ok(rms > 0.01, `${lang} (scale=${lengthScale}) RMS too low: ${rms}`);
+        assert.ok(peak > 0.05, `${lang} (${label}) peak too low: ${peak}`);
+        assert.ok(rms > 0.01, `${lang} (${label}) RMS too low: ${rms}`);
 
         const durationSec = pcm.length / sampleRate;
-        assert.ok(
-          durationSec >= minDurationSec[lang],
-          `${lang} (scale=${lengthScale}) duration ${durationSec.toFixed(2)}s below minimum ${minDurationSec[lang]}s`
-        );
+        if (label === "1x") {
+          assert.ok(
+            durationSec >= minNormalDurationSec[lang],
+            `${lang} (1x) duration ${durationSec.toFixed(2)}s below minimum ${minNormalDurationSec[lang]}s`
+          );
+        }
         const timings = distributeChunkTimings(prepared.chunks, [durationSec], 0.18);
         assert.equal(timings.length, prepared.words.length);
         assert.ok(
           Math.abs(timings[timings.length - 1].endSec - durationSec) < 1e-9,
-          `${lang} timings should end at synthesized duration`
+          `${lang} (${label}) timings should end at synthesized duration`
         );
 
-        if (lengthScale === 1.0) {
-          normalLen = pcm.length;
-          normalTimings = timings;
-        } else {
-          assert.ok(
-            pcm.length > normalLen,
-            `${lang} slow speed (1.35) should produce more samples than 1.0 (${pcm.length} vs ${normalLen})`
-          );
-          assert.ok(
-            timings[timings.length - 1].endSec > normalTimings[normalTimings.length - 1].endSec,
-            `${lang} 0.7x timings should be slower than 1.0x`
-          );
-        }
+        durationsByStop[label] = durationSec;
       }
+
+      assert.ok(
+        durationsByStop["0.5x"] > durationsByStop["0.75x"] &&
+          durationsByStop["0.75x"] > durationsByStop["1x"] &&
+          durationsByStop["1x"] > durationsByStop["1.5x"],
+        `${lang} duration ordering failed: ` +
+          `0.5x=${durationsByStop["0.5x"].toFixed(2)}s, ` +
+          `0.75x=${durationsByStop["0.75x"].toFixed(2)}s, ` +
+          `1x=${durationsByStop["1x"].toFixed(2)}s, ` +
+          `1.5x=${durationsByStop["1.5x"].toFixed(2)}s`
+      );
     } finally {
       await session.release();
     }

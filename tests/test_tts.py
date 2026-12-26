@@ -63,8 +63,12 @@ class _SpecimenParser(HTMLParser):
                 "font": attr_map.get("data-lectio-font"),
                 "play": 0,
                 "rate": 0,
+                "rate_controls": [],
+                "rate_value": 0,
+                "datalists": {},
                 "status": 0,
                 "depth": 1,
+                "_active_datalist": None,
             }
             self.specimens.append(entry)
             self._stack.append(entry)
@@ -81,6 +85,23 @@ class _SpecimenParser(HTMLParser):
             current["play"] = int(current["play"]) + 1
         if "data-lectio-tts-rate" in attr_map:
             current["rate"] = int(current["rate"]) + 1
+            rate_controls = current["rate_controls"]
+            assert isinstance(rate_controls, list)
+            rate_controls.append({"tag": tag, "attrs": attr_map})
+        if "data-lectio-tts-rate-value" in attr_map:
+            current["rate_value"] = int(current["rate_value"]) + 1
+        if tag == "datalist" and attr_map.get("id"):
+            datalist_id = str(attr_map["id"])
+            datalists = current["datalists"]
+            assert isinstance(datalists, dict)
+            datalists[datalist_id] = []
+            current["_active_datalist"] = datalist_id
+        elif tag == "option" and current.get("_active_datalist"):
+            datalists = current["datalists"]
+            assert isinstance(datalists, dict)
+            datalists[str(current["_active_datalist"])].append(
+                (attr_map.get("value"), attr_map.get("label"))
+            )
         if "data-lectio-tts-status" in attr_map:
             current["status"] = int(current["status"]) + 1
 
@@ -88,6 +109,8 @@ class _SpecimenParser(HTMLParser):
         if not self._stack or tag in self.VOID_TAGS:
             return
         current = self._stack[-1]
+        if tag == "datalist":
+            current["_active_datalist"] = None
         current["depth"] = int(current["depth"]) - 1
         if int(current["depth"]) <= 0:
             self._stack.pop()
@@ -107,8 +130,39 @@ def test_all_four_docs_pages_have_complete_tts_controls() -> None:
         )
         for entry in parser.specimens:
             assert entry["play"] == 1, f"{rel_path} ({entry['font']}): expected 1 play button"
-            assert entry["rate"] == 1, f"{rel_path} ({entry['font']}): expected 1 rate toggle"
+            assert entry["rate"] == 1, f"{rel_path} ({entry['font']}): expected 1 speed slider"
+            assert entry["rate_value"] == 1, (
+                f"{rel_path} ({entry['font']}): expected 1 speed readout"
+            )
             assert entry["status"] == 1, f"{rel_path} ({entry['font']}): expected 1 status region"
+
+            rate_controls = entry["rate_controls"]
+            assert isinstance(rate_controls, list) and len(rate_controls) == 1
+            rate_ctrl = rate_controls[0]
+            assert rate_ctrl["tag"] == "input", (
+                f"{rel_path} ({entry['font']}): speed control must be <input>"
+            )
+            rate_attrs = rate_ctrl["attrs"]
+            assert rate_attrs.get("type") == "range"
+            assert rate_attrs.get("min") == "0"
+            assert rate_attrs.get("max") == "3"
+            assert rate_attrs.get("step") == "1"
+            assert rate_attrs.get("value") == "2"
+            assert rate_attrs.get("aria-label")
+            assert rate_attrs.get("aria-valuetext") == "1x"
+
+            list_id = rate_attrs.get("list")
+            datalists = entry["datalists"]
+            assert isinstance(datalists, dict)
+            assert list_id and list_id in datalists, (
+                f"{rel_path} ({entry['font']}): speed slider missing matching <datalist>"
+            )
+            assert datalists[list_id] == [
+                ("0", "0.5x"),
+                ("1", "0.75x"),
+                ("2", "1x"),
+                ("3", "1.5x"),
+            ]
 
         total_specimens += len(parser.specimens)
 
@@ -187,6 +241,11 @@ def test_tts_marker_css_and_modal_actions_alignment() -> None:
     assert "lectio-tts-modal__footer" not in tts_js
     assert "lectio-tts-word--active" in tts_js
     assert 'aria-current", "true"' in tts_js
+    assert "Loading..." not in tts_js
+    assert "Loading\\u2026" not in tts_js
+    assert "Loading\u2026" not in tts_js
+    for scale in ("2.0", "1.333", "1.0", "0.667"):
+        assert scale in tts_js, f"Missing speed stop lengthScale {scale} in tts.js"
 
 
 def test_node_tts_phonemizer_unit_suite() -> None:

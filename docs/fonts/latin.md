@@ -44,7 +44,17 @@ Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` co
           <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
           <span class="lectio-audio-btn__label">Listen</span>
         </button>
-        <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+        <label class="lectio-specimen__control lectio-tts-speed">
+          <span>Speed</span>
+          <input type="range" class="lectio-specimen__range lectio-tts-rate" data-lectio-tts-rate min="0" max="3" step="1" value="2" list="lectio-tts-speed-stops-latin" aria-label="Latin playback speed" aria-valuetext="1x">
+          <datalist id="lectio-tts-speed-stops-latin">
+            <option value="0" label="0.5x"></option>
+            <option value="1" label="0.75x"></option>
+            <option value="2" label="1x"></option>
+            <option value="3" label="1.5x"></option>
+          </datalist>
+          <span class="lectio-tts-rate-value" data-lectio-tts-rate-value>1x</span>
+        </label>
         <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
       </div>
     </div>
