@@ -54,6 +54,35 @@ _VOWEL_CLASSES = (
     ("DICHRONOUS_BREVE", "vowel_short_breve"),
 )
 
+_DEFAULT_VOWEL_MAP: dict[str, str] = {
+    "α": "base_alpha",
+    "Α": "base_alpha",
+    "ι": "base_iota",
+    "Ι": "base_iota",
+    "υ": "base_upsilon",
+    "Υ": "base_upsilon",
+}
+
+_DEFAULT_CONSONANT_SPECS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("β", "Β"), "base_beta"),
+    (("γ", "Γ"), "base_gamma"),
+    (("δ", "Δ"), "base_delta"),
+    (("ζ", "Ζ"), "base_zeta"),
+    (("θ", "Θ"), "base_theta"),
+    (("κ", "Κ"), "base_kappa"),
+    (("λ", "Λ"), "base_lambda"),
+    (("μ", "Μ"), "base_mu"),
+    (("ν", "Ν"), "base_nu"),
+    (("ξ", "Ξ"), "base_xi"),
+    (("π", "Π"), "base_pi"),
+    (("ρ", "Ρ", "ῤ"), "base_rho"),
+    (("σ", "ς", "Σ"), "base_sigma"),
+    (("τ", "Τ"), "base_tau"),
+    (("φ", "Φ"), "base_phi"),
+    (("χ", "Χ"), "base_chi"),
+    (("ψ", "Ψ"), "base_psi"),
+)
+
 
 def _chars_to_glyphs(chars: list[str] | tuple[str, ...], cmap: dict[int, str]) -> list[str]:
     glyphs: list[str] = []
@@ -131,6 +160,56 @@ def _compute_stacked_pairs(
     return subscript_pairs, vowel_pairs
 
 
+def _compute_default_pairs(
+    rules: RuleSpec,
+    cmap: dict[int, str],
+    cls_fn,
+) -> tuple[list[StackedPair], list[StackedPair]]:
+    """Compute (base, src, dst, cues) tuples for grk_default_vowels and grk_default_consonants."""
+    rough_set = set(cls_fn("ROUGH_BREATHING_VOWEL"))
+    smooth_set = set(cls_fn("SMOOTH_BREATHING_CHAR"))
+    subscript_set = set(cls_fn("IOTA_SUBSCRIPT_VOWEL"))
+    excluded_vowels = set(_expand_class_ordered(rules, "DICHRONOUS_MACRON")) | set(
+        _expand_class_ordered(rules, "DICHRONOUS_BREVE")
+    )
+
+    default_vowel_pairs: list[StackedPair] = []
+    seen_vowel_src: set[str] = set()
+    for ch in _expand_class_ordered(rules, "WORD_CHAR"):
+        if ch in excluded_vowels:
+            continue
+        base_letter = unicodedata.normalize("NFD", ch)[0]
+        cue_id = _DEFAULT_VOWEL_MAP.get(base_letter)
+        if cue_id is None:
+            continue
+        base = cmap.get(ord(ch))
+        if base is None:
+            raise ValueError(f"Character {ch!r} (U+{ord(ch):04X}) missing from font cmap")
+        prior: list[str] = []
+        if base in rough_set:
+            prior.append("rough_breathing")
+        elif base in smooth_set:
+            prior.append("smooth_breathing")
+        if base in subscript_set:
+            prior.append("iota_subscript_silent")
+        src = base if not prior else f"{base}.{'.'.join(prior)}"
+        if src in seen_vowel_src:
+            continue
+        seen_vowel_src.add(src)
+        dst = f"{src}.{cue_id}"
+        default_vowel_pairs.append((base, src, dst, (*prior, cue_id)))
+
+    default_consonant_pairs: list[StackedPair] = []
+    for chars, cue_id in _DEFAULT_CONSONANT_SPECS:
+        for base in _chars_to_glyphs(chars, cmap):
+            prior_cues: tuple[str, ...] = ("smooth_breathing",) if base in smooth_set else ()
+            src = f"{base}.smooth_breathing" if prior_cues else base
+            dst = f"{src}.{cue_id}"
+            default_consonant_pairs.append((base, src, dst, (*prior_cues, cue_id)))
+
+    return default_vowel_pairs, default_consonant_pairs
+
+
 def collect_greek_glyph_specs(font: TTFont, rules: RuleSpec) -> list[CueGlyphSpec]:
     """Return every substituted glyph required by the Greek OpenType feature pipeline."""
     cmap = font.getBestCmap()
@@ -169,6 +248,13 @@ def collect_greek_glyph_specs(font: TTFont, rules: RuleSpec) -> list[CueGlyphSpe
     for base, _src, dst, cues in subscript_pairs:
         add(base, dst, cues)
     for base, _src, dst, cues in vowel_pairs:
+        add(base, dst, cues)
+
+    # Lookups 6 & 7: Default single-letter vowels & consonants
+    default_vowel_pairs, default_consonant_pairs = _compute_default_pairs(rules, cmap, cls)
+    for base, _src, dst, cues in default_vowel_pairs:
+        add(base, dst, cues)
+    for base, _src, dst, cues in default_consonant_pairs:
         add(base, dst, cues)
 
     return specs
@@ -220,12 +306,49 @@ def generate_greek_fea(font: TTFont, rules: RuleSpec) -> str:
 
     # Stacked subscript & vowel classes
     subscript_pairs, vowel_pairs = _compute_stacked_pairs(cls)
+    default_vowel_pairs, default_consonant_pairs = _compute_default_pairs(rules, cmap, cls)
+    iota_default_src = [src for _b, src, _d, cues in default_vowel_pairs if cues[-1] == "base_iota"]
+    upsilon_default_src = [
+        src for _b, src, _d, cues in default_vowel_pairs if cues[-1] == "base_upsilon"
+    ]
+
     lines.extend(
         [
             _fmt_class("SUBSCRIPT_SRC", [src for _b, src, _d, _c in subscript_pairs]),
             _fmt_class("SUBSCRIPT_DST", [dst for _b, _s, dst, _c in subscript_pairs]),
             _fmt_class("VOWEL_CUE_SRC", [src for _b, src, _d, _c in vowel_pairs]),
             _fmt_class("VOWEL_CUE_DST", [dst for _b, _s, dst, _c in vowel_pairs]),
+            _fmt_class(
+                "DIPHTHONG_IOTA_CLAIMED",
+                [
+                    f"@{target_cls}"
+                    for _f, second_cls, target_cls, _c in _DIPHTHONG_SPECS
+                    if second_cls == "DIPHTHONG_IOTA"
+                ],
+            ),
+            _fmt_class(
+                "DIPHTHONG_UPSILON_CLAIMED",
+                [
+                    f"@{target_cls}"
+                    for _f, second_cls, target_cls, _c in _DIPHTHONG_SPECS
+                    if second_cls == "DIPHTHONG_UPSILON"
+                ],
+            ),
+            _fmt_class("IOTA_DEFAULT_SRC", iota_default_src),
+            _fmt_class("UPSILON_DEFAULT_SRC", upsilon_default_src),
+            _fmt_class("DEFAULT_VOWEL_SRC", [src for _b, src, _d, _c in default_vowel_pairs]),
+            _fmt_class("DEFAULT_VOWEL_DST", [dst for _b, _s, dst, _c in default_vowel_pairs]),
+            _fmt_class(
+                "GAMMA_NASAL_CLAIMED",
+                [f"@{target_cls}" for _n, target_cls, _c in _GAMMA_NASAL_SPECS],
+            ),
+            _fmt_class("GAMMA_NASAL_SECOND", ["@GAMMA", "@KAPPA", "@XI", "@CHI"]),
+            _fmt_class(
+                "DEFAULT_CONSONANT_SRC", [src for _b, src, _d, _c in default_consonant_pairs]
+            ),
+            _fmt_class(
+                "DEFAULT_CONSONANT_DST", [dst for _b, _s, dst, _c in default_consonant_pairs]
+            ),
             "",
         ]
     )
@@ -279,6 +402,17 @@ def generate_greek_fea(font: TTFont, rules: RuleSpec) -> str:
             "  lookup grk_vowels {",
             "    sub @VOWEL_CUE_SRC by @VOWEL_CUE_DST;",
             "  } grk_vowels;",
+            "",
+            "  lookup grk_default_vowels {",
+            "    ignore sub @DIPHTHONG_IOTA_CLAIMED @IOTA_DEFAULT_SRC';",
+            "    ignore sub @DIPHTHONG_UPSILON_CLAIMED @UPSILON_DEFAULT_SRC';",
+            "    sub @DEFAULT_VOWEL_SRC' by @DEFAULT_VOWEL_DST;",
+            "  } grk_default_vowels;",
+            "",
+            "  lookup grk_default_consonants {",
+            "    ignore sub @GAMMA_NASAL_CLAIMED @GAMMA_NASAL_SECOND';",
+            "    sub @DEFAULT_CONSONANT_SRC' by @DEFAULT_CONSONANT_DST;",
+            "  } grk_default_consonants;",
             "} calt;",
             "",
         ]

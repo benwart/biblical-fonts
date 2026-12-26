@@ -22,19 +22,16 @@ from biblical_fonts.build.colr_builder import (
     _propagate_gpos_kerning_and_gdef,
 )
 
-GREEK_MICRO_CUE_SCALE = 0.42
-GREEK_MICRO_CUE_TRACKING = 52
+GREEK_MICRO_CUE_SCALE = 0.34
+GREEK_MICRO_CUE_TRACKING = 24
 
-ABOVE_LANE_GAP = 250
-ABOVE_LANE_MIN_XHEIGHT_GAP = 300
-BELOW_LANE_DEFAULT_FLOOR = -80
-BELOW_LANE_GAP = 840
-BELOW_LANE_DEEP_THRESHOLD = -400
-BELOW_LANE_DEEP_BASELINE = -1380
+UNIFORM_ABOVE_BASELINE_Y = 2040
+UNIFORM_SMOOTH_DOT_Y = 2040
+UNIFORM_SUBSCRIPT_BAR_TOP_Y = -650
+UNIFORM_BELOW_BASELINE_Y = -1320
 
 SMOOTH_DOT_RADIUS = 58
 SUBSCRIPT_BAR_HEIGHT = 54
-SUBSCRIPT_BAR_GAP = 100
 
 ABOVE_TEXT_CUES = frozenset(
     {
@@ -87,6 +84,26 @@ GREEK_CUE_TEXT_LABELS: dict[str, str] = {
     "vowel_long_omega": "oh",
     "vowel_long_macron": "long",
     "vowel_short_breve": "short",
+    "base_alpha": "a",
+    "base_iota": "i",
+    "base_upsilon": "u",
+    "base_beta": "b",
+    "base_gamma": "g",
+    "base_delta": "d",
+    "base_zeta": "dz",
+    "base_theta": "th",
+    "base_kappa": "k",
+    "base_lambda": "l",
+    "base_mu": "m",
+    "base_nu": "n",
+    "base_xi": "ks",
+    "base_pi": "p",
+    "base_rho": "r",
+    "base_sigma": "s",
+    "base_tau": "t",
+    "base_phi": "f",
+    "base_chi": "kh",
+    "base_psi": "ps",
 }
 
 
@@ -170,19 +187,15 @@ def _create_greek_cue_layer_glyph(
         return layer_name
 
     glyf = font["glyf"]
-    base = glyf[base_glyph]
-    base.recalcBounds(glyf)
     base_width, _ = font["hmtx"][base_glyph]
-    x_height = font["OS/2"].sxHeight
 
     center_x = round(base_width * 0.9) if cue_id in DIGRAPH_CUES else base_width / 2.0
 
     if cue_id == "smooth_breathing":
-        bottom_y = float(max(base.yMax + ABOVE_LANE_GAP, x_height + ABOVE_LANE_MIN_XHEIGHT_GAP))
-        glyph = _build_smooth_dot_glyph(center_x, bottom_y)
+        glyph = _build_smooth_dot_glyph(center_x, float(UNIFORM_SMOOTH_DOT_Y))
     elif cue_id == "iota_subscript_silent":
         bar_w = min(320, max(160, round(base_width * 0.32)))
-        top_y = float(base.yMin - SUBSCRIPT_BAR_GAP)
+        top_y = float(UNIFORM_SUBSCRIPT_BAR_TOP_Y)
         glyph = _build_rect_glyph(
             center_x - bar_w / 2.0,
             top_y - SUBSCRIPT_BAR_HEIGHT,
@@ -190,17 +203,12 @@ def _create_greek_cue_layer_glyph(
             top_y,
         )
     elif cue_id in ABOVE_TEXT_CUES:
-        baseline_y = float(max(base.yMax + ABOVE_LANE_GAP, x_height + ABOVE_LANE_MIN_XHEIGHT_GAP))
         glyph = _build_greek_micro_text_glyph(
-            font, GREEK_CUE_TEXT_LABELS[cue_id], center_x, baseline_y
+            font, GREEK_CUE_TEXT_LABELS[cue_id], center_x, float(UNIFORM_ABOVE_BASELINE_Y)
         )
     else:
-        if base.yMin <= BELOW_LANE_DEEP_THRESHOLD:
-            baseline_y = float(BELOW_LANE_DEEP_BASELINE)
-        else:
-            baseline_y = float(min(base.yMin, BELOW_LANE_DEFAULT_FLOOR) - BELOW_LANE_GAP)
         glyph = _build_greek_micro_text_glyph(
-            font, GREEK_CUE_TEXT_LABELS[cue_id], center_x, baseline_y
+            font, GREEK_CUE_TEXT_LABELS[cue_id], center_x, float(UNIFORM_BELOW_BASELINE_Y)
         )
 
     glyph.recalcBounds(glyf)
@@ -249,6 +257,8 @@ def _update_greek_vertical_metrics(font: TTFont) -> None:
     max_y = 0
     min_y = 0
     for glyph_name in font.getGlyphOrder():
+        if not glyph_name.startswith("cue."):
+            continue
         glyph = glyf[glyph_name]
         if glyph.numberOfContours != 0:
             glyph.recalcBounds(glyf)
@@ -258,8 +268,8 @@ def _update_greek_vertical_metrics(font: TTFont) -> None:
                 min_y = glyph.yMin
 
     os2 = font["OS/2"]
-    target_asc = max(os2.sTypoAscender, math.ceil((max_y + 80) / 50) * 50)
-    target_desc = min(os2.sTypoDescender, -math.ceil((abs(min_y) + 80) / 50) * 50)
+    target_asc = max(os2.sTypoAscender, 2650, math.ceil((max_y + 80) / 50) * 50)
+    target_desc = min(os2.sTypoDescender, -1600, -math.ceil((abs(min_y) + 80) / 50) * 50)
 
     os2.version = max(os2.version, 4)
     os2.sTypoAscender = target_asc
