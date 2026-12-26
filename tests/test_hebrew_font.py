@@ -199,6 +199,7 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
     expected_spoken_cues = [
         ("uni05D1", "begadkefat_hard_b"),
         ("uni05D1", "begadkefat_soft_v"),
+        ("uni05DA", "begadkefat_hard_k"),
         ("uni05DB", "begadkefat_hard_k"),
         ("uni05DB", "begadkefat_soft_kh"),
         ("uni05E4", "begadkefat_hard_p"),
@@ -206,13 +207,49 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
         ("uni05C1", "shin_sh"),
         ("uni05C2", "sin_s"),
         ("uni05BC", "dagesh_chazak"),
+        ("uni05BC", "base_shuruq"),
         ("uni05B0", "sheva_vocal"),
         ("uni05B8", "qamats_gadol"),
         ("uni05B8", "qamats_qatan"),
+        ("uni05B8", "base_qamats"),
         ("uni05C7", "qamats_qatan"),
         ("uni05B7", "furtive_patah"),
+        ("uni05B7", "base_patah"),
+        ("uni05B1", "base_hataf_segol"),
+        ("uni05B2", "base_hataf_patah"),
+        ("uni05B3", "base_hataf_qamats"),
+        ("uni05B4", "base_hiriq"),
+        ("uni05B4.alt", "base_hiriq"),
+        ("uni05B5", "base_tsere"),
+        ("uni05B6", "base_segol"),
+        ("uni05B9", "base_holam"),
+        ("uni05BA", "base_holam"),
+        ("uni05BB", "base_qubuts"),
+        ("uni05D0", "base_alef"),
+        ("uni05D2", "base_gimel"),
+        ("uni05D3", "base_dalet"),
+        ("uni05D4", "base_he"),
+        ("uni05D5", "base_vav"),
+        ("uni05D6", "base_zayin"),
+        ("uni05D7", "base_het"),
+        ("uni05D8", "base_tet"),
+        ("uni05D9", "base_yod"),
+        ("uni05DA", "base_final_kaf"),
+        ("uni05DC", "base_lamed"),
+        ("uni05DD", "base_final_mem"),
+        ("uni05DE", "base_mem"),
+        ("uni05DF", "base_final_nun"),
+        ("uni05E0", "base_nun"),
+        ("uni05E1", "base_samekh"),
+        ("uni05E2", "base_ayin"),
+        ("uni05E3", "base_final_pe"),
+        ("uni05E5", "base_final_tsadi"),
+        ("uni05E6", "base_tsadi"),
+        ("uni05E7", "base_qof"),
+        ("uni05E8", "base_resh"),
+        ("uni05E9", "base_shin"),
+        ("uni05EA", "base_tav"),
     ]
-    assert len({cue_id for _, cue_id in expected_spoken_cues}) == 13
 
     silent_cues = [
         ("uni05B0", "sheva_silent"),
@@ -226,14 +263,21 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
         os2 = font["OS/2"]
         hhea = font["hhea"]
 
+        assert os2.sTypoAscender == 1650
+        assert hhea.ascender == 1650
+        assert os2.usWinAscent == 1650
+        assert os2.sTypoDescender == -800
+        assert hhea.descender == -800
+        assert os2.usWinDescent == 800
+
         for base_glyph, cue_id in expected_spoken_cues:
             target = f"{base_glyph}.{cue_id}"
-            cue_glyph_name = f"cue.{base_glyph}.{cue_id}"
+            cue_glyph_name = f"cue.{target}"
             assert target in colr_layers, f"Missing COLR entry for {target}"
             layers = colr_layers[target]
             assert len(layers) == 3, f"Expected 3 COLR layers for {target}, got {len(layers)}"
             assert layers[0].name == base_glyph and layers[0].colorID == 0xFFFF
-            assert layers[1].name == base_glyph
+            assert layers[1].name == base_glyph and layers[1].colorID != 0xFFFF
             assert layers[2].name == cue_glyph_name
             assert layers[2].colorID == layers[1].colorID
 
@@ -252,28 +296,24 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
             target = f"{base_glyph}.{cue_id}"
             assert target in colr_layers
             assert len(colr_layers[target]) == 2
-            assert f"cue.{base_glyph}.{cue_id}" not in glyf
+            assert f"cue.{target}" not in glyf
 
         # Verify lane separation at scaled cue size:
-        # 1. Above-lane cues stay strictly above consonants and shin/sin dots
+        # 1. Above-lane cues stay strictly above consonants, te'amim, and shin/sin dots
         above_lane_cues = [
-            "cue.uni05D1.begadkefat_hard_b",
-            "cue.uni05D1.begadkefat_soft_v",
-            "cue.uni05DB.begadkefat_hard_k",
-            "cue.uni05DB.begadkefat_soft_kh",
-            "cue.uni05E4.begadkefat_hard_p",
-            "cue.uni05E4.begadkefat_soft_f",
-            "cue.uni05C1.shin_sh",
-            "cue.uni05C2.sin_s",
+            f"cue.{base}.{cue}"
+            for base, cue in expected_spoken_cues
+            if cue.startswith(("begadkefat_", "shin_", "sin_"))
+            or (cue.startswith("base_") and not base.startswith(("uni05B", "uni05C")))
         ]
-        top_mark_ymax = max(glyf[g].yMax for g in ("uni05C1", "uni05C2"))
+        top_mark_ymax = max(glyf[g].yMax for g in ("uni05C1", "uni05C2", "uni05DC"))
         above_lane_ymin = min(glyf[g].yMin for g in above_lane_cues)
         above_lane_ymax = max(glyf[g].yMax for g in above_lane_cues)
         assert above_lane_ymin > top_mark_ymax, (
             f"Above-lane cue yMin ({above_lane_ymin}) must clear top marks ({top_mark_ymax})"
         )
 
-        # 2. Upper-staggered dagesh_chazak clears above-lane begadkefat by >= 60 UPM
+        # 2. Upper-staggered dagesh_chazak clears above-lane cues by >= 60 UPM
         chazak = glyf["cue.uni05BC.dagesh_chazak"]
         assert chazak.yMin >= above_lane_ymax + 60, (
             f"dagesh_chazak yMin ({chazak.yMin}) must clear above-lane yMax ({above_lane_ymax}) "
@@ -284,10 +324,10 @@ def test_spoken_hebrew_latin_cue_layers_and_vertical_metrics() -> None:
         niqqud_ymin = min(glyf[g].yMin for g in ("uni05B0", "uni05B8", "uni05C7", "uni05B7"))
         furtive_arrow_ymin = -210
         below_lane_cues = [
-            "cue.uni05B0.sheva_vocal",
-            "cue.uni05B8.qamats_gadol",
-            "cue.uni05B8.qamats_qatan",
-            "cue.uni05C7.qamats_qatan",
+            f"cue.{base}.{cue}"
+            for base, cue in expected_spoken_cues
+            if base.startswith(("uni05B", "uni05C7"))
+            and cue not in ("dagesh_chazak", "furtive_patah")
         ]
         for cue_name in below_lane_cues:
             cue_ymax = glyf[cue_name].yMax
@@ -413,3 +453,140 @@ def test_neutral_minimal_pair_exceptions_suppressed(hb_font: hb.Font) -> None:
         assert not (cues & {"qamats_qatan", "qamats_gadol", "sheva_vocal", "sheva_silent"}), (
             f"Unexpected qamats/sheva cue in neutral pair {word!r}: {cues}"
         )
+
+
+def test_all_27_consonants_and_niqqud_coverage(hb_font: hb.Font) -> None:
+    """Verify 100% consonant (all 27) and niqqud coverage, plus vav 3-way and shin/sin split."""
+    # Every one of the 27 Hebrew consonants (U+05D0..U+05EA) receives a cue when vocalized
+    all_27 = [chr(cp) for cp in range(0x05D0, 0x05EB)]
+    assert len(all_27) == 27
+    for ch in all_27:
+        sample = f"{ch}\u05b7"  # consonant + patah (so alef/he/vav are consonantal)
+        shaped, _ = _shape_rtl(hb_font, sample)
+        glyph_names = [g[1] for g in shaped]
+        assert any(
+            gn.startswith(f"uni{ord(ch):04X}.") for gn in glyph_names
+        ), f"Consonant {ch!r} (U+{ord(ch):04X}) received no cue: {glyph_names}"
+
+    # Final kaf with dagesh -> hard k; without dagesh -> base_final_kaf (kh)
+    kaf_hard = [g[1] for g in _shape_rtl(hb_font, "ךָּ")[0]]
+    assert "uni05DA.begadkefat_hard_k" in kaf_hard
+    assert "uni05B8.base_qamats.kafsofit" in kaf_hard
+    kaf_soft = [g[1] for g in _shape_rtl(hb_font, "לְךָ")[0]]
+    assert "uni05DA.base_final_kaf" in kaf_soft
+    assert "uni05B8.base_qamats.kafsofit" in kaf_soft
+
+    # Bare shin gets base_shin; dotted shin/sin suppress base_shin (no double cue)
+    assert "uni05E9.base_shin" in [g[1] for g in _shape_rtl(hb_font, "ש")[0]]
+    shin_dotted = [g[1] for g in _shape_rtl(hb_font, "שׁ")[0]]
+    assert "uni05C1.shin_sh" in shin_dotted and "uni05E9.base_shin" not in shin_dotted
+    sin_dotted = [g[1] for g in _shape_rtl(hb_font, "שׂ")[0]]
+    assert "uni05C2.sin_s" in sin_dotted and "uni05E9.base_shin" not in sin_dotted
+
+    # 3-way vav split: shuruq (oo only), holam male (oh only), consonantal vav (v + vowel/2x)
+    shuruq = [g[1] for g in _shape_rtl(hb_font, "וּ")[0]]
+    assert "uni05BC.base_shuruq" in shuruq and "uni05D5.base_vav" not in shuruq
+
+    holam_male = [g[1] for g in _shape_rtl(hb_font, "וֹ")[0]]
+    assert "uni05B9.base_holam.vav" in holam_male and "uni05D5.base_vav" not in holam_male
+
+    vav_geminated = [g[1] for g in _shape_rtl(hb_font, "צִוָּה")[0]]
+    assert "uni05D5.base_vav" in vav_geminated
+    assert "uni05BC.dagesh_chazak" in vav_geminated
+    assert "uni05BC.base_shuruq" not in vav_geminated
+
+    # All niqqud vowels receive their default base_* cue
+    niqqud_samples = [
+        ("אֱ", "uni05B1.base_hataf_segol"),
+        ("אֲ", "uni05B2.base_hataf_patah"),
+        ("אֳ", "uni05B3.base_hataf_qamats"),
+        ("אִ", "uni05B4.base_hiriq"),
+        ("אֵ", "uni05B5.base_tsere"),
+        ("אֶ", "uni05B6.base_segol"),
+        ("אַ", "uni05B7.base_patah"),
+        ("אָ", "uni05B8.base_qamats"),
+        ("אֹ", "uni05B9.base_holam"),
+        ("א\u05ba", "uni05BA.base_holam"),
+        ("אֻ", "uni05BB.base_qubuts"),
+    ]
+    for text, expected_glyph in niqqud_samples:
+        glyphs = [g[1] for g in _shape_rtl(hb_font, text)[0]]
+        assert expected_glyph in glyphs, f"Expected {expected_glyph} for {text!r}, got {glyphs}"
+
+
+def test_gpos_compensated_uniform_vertical_baselines(hb_font: hb.Font) -> None:
+    """Verify exact 0 UPM vertical baseline uniformity after HarfBuzz GPOS y_offset application."""
+    with TTFont(TTF_PATH) as font:
+        glyf = font["glyf"]
+
+        def rendered_cue_y(text: str, prefix: str) -> tuple[int, int, int]:
+            shaped, _ = _shape_rtl(hb_font, text)
+            for _, gn, _, _, yo in shaped:
+                if gn.startswith(prefix):
+                    cue_g = glyf[f"cue.{gn}"]
+                    cue_g.recalcBounds(glyf)
+                    return (cue_g.yMin + yo, cue_g.yMax + yo, yo)
+            raise AssertionError(f"Glyph matching {prefix!r} not found in {text!r}: {shaped}")
+
+        # 1. Final kaf (baseY = +409) below-niqqud cue lands at exact same Y as normal qamats
+        ref_qamats_ymin, ref_qamats_ymax, ref_yo = rendered_cue_y("בָּרָא", "uni05B8.base_qamats")
+        kaf_qamats_ymin, kaf_qamats_ymax, kaf_yo = rendered_cue_y(
+            "לְךָ", "uni05B8.base_qamats.kafsofit"
+        )
+        assert ref_yo == 0
+        assert kaf_yo == 409
+        assert (kaf_qamats_ymin, kaf_qamats_ymax) == (ref_qamats_ymin, ref_qamats_ymax), (
+            f"kafsofit qamats Y mismatch: {(kaf_qamats_ymin, kaf_qamats_ymax)} != "
+            f"{(ref_qamats_ymin, ref_qamats_ymax)}"
+        )
+
+        # 2. dagesh_chazak on צ (-57), ש (+12), ל (+25), י (+108) lands at exact same Y as ו (0)
+        ref_chazak = rendered_cue_y("צִוָּה", "uni05BC.dagesh_chazak")
+        assert ref_chazak[2] == 0
+        for sample, expected_yo in [
+            ("בָּצֶּק", -57),
+            ("הַשָּׁמַיִם", 12),
+            ("הַלַּיְלָה", 25),
+            ("וַיִּקְרָא", 108),
+        ]:
+            ymin, ymax, yo = rendered_cue_y(sample, "uni05BC.dagesh_chazak")
+            assert yo == expected_yo, f"Unexpected y_offset for {sample!r}: {yo} != {expected_yo}"
+            assert (ymin, ymax) == (ref_chazak[0], ref_chazak[1]), (
+                f"dagesh_chazak Y wobble on {sample!r}: {(ymin, ymax)} != {ref_chazak[:2]}"
+            )
+
+
+def test_genesis_1_1_zero_horizontal_cue_collisions(hb_font: hb.Font) -> None:
+    """Verify zero horizontal cue collisions across all 3 lanes on Genesis 1:1."""
+    genesis_1_1 = "בְּרֵאשִׁית בָּרָא אֱלֹהִים אֵת הַשָּׁמַיִם וְאֵת הָאָרֶץ׃"
+    shaped, _ = _shape_rtl(hb_font, genesis_1_1)
+    with TTFont(TTF_PATH) as font:
+        glyf = font["glyf"]
+        x = 0
+        lanes: dict[str, list[tuple[int, int, str, int]]] = {
+            "above": [],
+            "upper": [],
+            "below": [],
+        }
+        for cl, gn, xa, xo, yo in shaped:
+            cue_name = f"cue.{gn}"
+            if cue_name in glyf:
+                g = glyf[cue_name]
+                g.recalcBounds(glyf)
+                x0 = x + xo + g.xMin
+                x1 = x + xo + g.xMax
+                y0 = yo + g.yMin
+                lane = "upper" if y0 > 1200 else ("above" if y0 > 0 else "below")
+                lanes[lane].append((x0, x1, gn, cl))
+            x += xa
+
+        assert len(lanes["above"]) == 26
+        assert len(lanes["below"]) == 18
+        for lane, boxes in lanes.items():
+            boxes.sort()
+            for (a0, a1, ag, acl), (b0, b1, bg, bcl) in zip(boxes, boxes[1:], strict=False):
+                gap = b0 - a1
+                assert gap >= 0, (
+                    f"Horizontal collision in {lane} lane (gap={gap}): "
+                    f"{ag} (cl={acl}, [{a0}..{a1}]) vs {bg} (cl={bcl}, [{b0}..{b1}])"
+                )

@@ -36,6 +36,121 @@ _OPT_PRE_VOWEL_MARKS: tuple[tuple[str, ...], ...] = (
     ("@SHIN_SIN_DOT", "uni05BC"),
 )
 
+# Default phonetic cues for all 24 non-begadkefat / fallback Hebrew consonants
+# (shortcut: mater lectionis yod after hiriq/tsere keeps 'y'; suppress in future phase if desired)
+_DEFAULT_CONSONANT_CUES: tuple[tuple[int, str], ...] = (
+    (0x05D0, "base_alef"),
+    (0x05D2, "base_gimel"),
+    (0x05D3, "base_dalet"),
+    (0x05D4, "base_he"),
+    (0x05D5, "base_vav"),
+    (0x05D6, "base_zayin"),
+    (0x05D7, "base_het"),
+    (0x05D8, "base_tet"),
+    (0x05D9, "base_yod"),
+    (0x05DA, "base_final_kaf"),
+    (0x05DC, "base_lamed"),
+    (0x05DD, "base_final_mem"),
+    (0x05DE, "base_mem"),
+    (0x05DF, "base_final_nun"),
+    (0x05E0, "base_nun"),
+    (0x05E1, "base_samekh"),
+    (0x05E2, "base_ayin"),
+    (0x05E3, "base_final_pe"),
+    (0x05E5, "base_final_tsadi"),
+    (0x05E6, "base_tsadi"),
+    (0x05E7, "base_qof"),
+    (0x05E8, "base_resh"),
+    (0x05E9, "base_shin"),
+    (0x05EA, "base_tav"),
+)
+
+# Default phonetic cues for all remaining niqqud vowel marks
+_DEFAULT_NIQQUD_CUES: tuple[tuple[int, str], ...] = (
+    (0x05B1, "base_hataf_segol"),
+    (0x05B2, "base_hataf_patah"),
+    (0x05B3, "base_hataf_qamats"),
+    (0x05B4, "base_hiriq"),
+    (0x05B5, "base_tsere"),
+    (0x05B6, "base_segol"),
+    (0x05B7, "base_patah"),
+    (0x05B8, "base_qamats"),
+    (0x05B9, "base_holam"),
+    (0x05BA, "base_holam"),
+    (0x05BB, "base_qubuts"),
+)
+
+# Upstream ccmp/alt niqqud glyphs that also receive default vowel cues
+_EXTRA_NIQQUD_GLYPH_CUES: tuple[tuple[str, str], ...] = (
+    ("uni05B1200D05BD", "base_hataf_segol"),
+    ("uni05B2200D05BD", "base_hataf_patah"),
+    ("uni05B3200D05BD", "base_hataf_qamats"),
+    ("uni05B4.alt", "base_hiriq"),
+)
+
+
+def _format_dy_tag(dy: int) -> str:
+    """Format a signed GPOS Y-offset delta as a valid OpenType FEA identifier suffix."""
+    return f"neg{-dy}" if dy < 0 else str(dy)
+
+
+def get_gpos_mark_y_offsets(font: TTFont, mark_glyph: str) -> dict[str, int]:
+    """Return {base_glyph: baseY - markY} for Hebrew consonants with non-zero MarkBasePos dy."""
+    if "GPOS" not in font or not font["GPOS"].table.LookupList:
+        return {}
+    cmap = font.getBestCmap()
+    hebrew_consonants = {cmap[cp] for cp in range(0x05D0, 0x05EB) if cp in cmap}
+    offsets: dict[str, int] = {}
+    for lookup in font["GPOS"].table.LookupList.Lookup:
+        for raw_st in lookup.SubTable:
+            st = getattr(raw_st, "ExtSubTable", raw_st)
+            if type(st).__name__ != "MarkBasePos" or st.Format != 1:
+                continue
+            mrecs = dict(zip(st.MarkCoverage.glyphs, st.MarkArray.MarkRecord, strict=True))
+            if mark_glyph not in mrecs:
+                continue
+            mark_rec = mrecs[mark_glyph]
+            mark_class = mark_rec.Class
+            mark_y = mark_rec.MarkAnchor.YCoordinate
+            brecs = dict(zip(st.BaseCoverage.glyphs, st.BaseArray.BaseRecord, strict=True))
+            for base_g in hebrew_consonants:
+                if base_g in brecs:
+                    base_anchor = brecs[base_g].BaseAnchor[mark_class]
+                    if base_anchor is not None:
+                        dy = base_anchor.YCoordinate - mark_y
+                        if dy != 0:
+                            offsets[base_g] = dy
+    return offsets
+
+
+def _spoken_kafsofit_mark_pairs(font: TTFont) -> list[tuple[str, str]]:
+    """Return (base_mark_glyph, cue_id) pairs for Lookup 1 spoken marks needing kaf-sofit comp."""
+    cmap = font.getBestCmap()
+    glyph_order = set(font.getGlyphOrder())
+
+    def g(cp: int) -> str:
+        return cmap[cp]
+
+    pairs: list[tuple[str, str]] = [
+        (g(0x05B0), "sheva_vocal"),
+        (g(0x05B1), "base_hataf_segol"),
+        (g(0x05B2), "base_hataf_patah"),
+        (g(0x05B3), "base_hataf_qamats"),
+        (g(0x05B4), "base_hiriq"),
+        (g(0x05B5), "base_tsere"),
+        (g(0x05B6), "base_segol"),
+        (g(0x05B7), "base_patah"),
+        (g(0x05B8), "qamats_qatan"),
+        (g(0x05B8), "qamats_gadol"),
+        (g(0x05B8), "base_qamats"),
+        (g(0x05C7), "qamats_qatan"),
+        (g(0x05BB), "base_qubuts"),
+    ]
+    for extra_g, cue_id in _EXTRA_NIQQUD_GLYPH_CUES:
+        if extra_g != "uni05B4.alt" and extra_g in glyph_order:
+            pairs.append((extra_g, cue_id))
+    return pairs
+
 
 def _hb_mark_rank(ch: str) -> int:
     """Return HarfBuzz hb-ot-shape-complex-hebrew modified combining rank."""
@@ -130,6 +245,7 @@ def _dedupe(items: list[str]) -> list[str]:
 def collect_hebrew_glyph_specs(font: TTFont) -> list[HebrewCueGlyphSpec]:
     """Return every substituted glyph required by the Lectio Hebrew OpenType pipeline."""
     cmap = font.getBestCmap()
+    glyph_order = set(font.getGlyphOrder())
 
     def g(cp: int) -> str:
         name = cmap.get(cp)
@@ -137,8 +253,8 @@ def collect_hebrew_glyph_specs(font: TTFont) -> list[HebrewCueGlyphSpec]:
             raise ValueError(f"Missing required Hebrew codepoint U+{cp:04X}")
         return name
 
-    return [
-        # Marks (GDEF Class 3)
+    specs: list[HebrewCueGlyphSpec] = [
+        # Contextual marks (GDEF Class 3)
         HebrewCueGlyphSpec(g(0x05B0), f"{g(0x05B0)}.sheva_vocal", "sheva_vocal", True),
         HebrewCueGlyphSpec(g(0x05B0), f"{g(0x05B0)}.sheva_silent", "sheva_silent", True),
         HebrewCueGlyphSpec(g(0x05B0), f"{g(0x05B0)}.suppressed", None, True),
@@ -147,21 +263,97 @@ def collect_hebrew_glyph_specs(font: TTFont) -> list[HebrewCueGlyphSpec]:
         HebrewCueGlyphSpec(g(0x05B8), f"{g(0x05B8)}.suppressed", None, True),
         HebrewCueGlyphSpec(g(0x05C7), f"{g(0x05C7)}.qamats_qatan", "qamats_qatan", True),
         HebrewCueGlyphSpec(g(0x05BC), f"{g(0x05BC)}.dagesh_chazak", "dagesh_chazak", True),
+        HebrewCueGlyphSpec(g(0x05BC), f"{g(0x05BC)}.base_shuruq", "base_shuruq", True),
         HebrewCueGlyphSpec(g(0x05C1), f"{g(0x05C1)}.shin_sh", "shin_sh", True),
         HebrewCueGlyphSpec(g(0x05C2), f"{g(0x05C2)}.sin_s", "sin_s", True),
         HebrewCueGlyphSpec(g(0x05B7), f"{g(0x05B7)}.furtive_patah", "furtive_patah", True),
-        # Consonants (GDEF Class 1)
-        HebrewCueGlyphSpec(g(0x05D1), f"{g(0x05D1)}.begadkefat_hard_b", "begadkefat_hard_b", False),
-        HebrewCueGlyphSpec(g(0x05D1), f"{g(0x05D1)}.begadkefat_soft_v", "begadkefat_soft_v", False),
-        HebrewCueGlyphSpec(g(0x05DB), f"{g(0x05DB)}.begadkefat_hard_k", "begadkefat_hard_k", False),
-        HebrewCueGlyphSpec(
-            g(0x05DB), f"{g(0x05DB)}.begadkefat_soft_kh", "begadkefat_soft_kh", False
-        ),
-        HebrewCueGlyphSpec(g(0x05E4), f"{g(0x05E4)}.begadkefat_hard_p", "begadkefat_hard_p", False),
-        HebrewCueGlyphSpec(g(0x05E4), f"{g(0x05E4)}.begadkefat_soft_f", "begadkefat_soft_f", False),
-        HebrewCueGlyphSpec(g(0x05D0), f"{g(0x05D0)}.quiescent_alef", "quiescent_alef", False),
-        HebrewCueGlyphSpec(g(0x05D4), f"{g(0x05D4)}.silent_final_he", "silent_final_he", False),
     ]
+
+    # Default niqqud vowel marks
+    # Holam (05B9/05BA) anchors at the top-left of non-vav consonants (xo ~ 0), so shift
+    # holam-haser cues rightward (+250) under the consonant center and holam-male (+29) under vav.
+    for cp, cue_id in _DEFAULT_NIQQUD_CUES:
+        base_g = g(cp)
+        if cue_id == "base_holam":
+            specs.append(
+                HebrewCueGlyphSpec(
+                    base_g, f"{base_g}.{cue_id}", cue_id, True, center_x_override=250.0
+                )
+            )
+            specs.append(
+                HebrewCueGlyphSpec(
+                    base_g, f"{base_g}.{cue_id}.vav", cue_id, True, center_x_override=29.0
+                )
+            )
+        else:
+            specs.append(HebrewCueGlyphSpec(base_g, f"{base_g}.{cue_id}", cue_id, True))
+    for extra_g, cue_id in _EXTRA_NIQQUD_GLYPH_CUES:
+        if extra_g in glyph_order:
+            specs.append(HebrewCueGlyphSpec(extra_g, f"{extra_g}.{cue_id}", cue_id, True))
+
+    # GPOS Lookup 1 compensation for spoken below-niqqud marks on final kaf (uni05DA)
+    kafsofit_dy = get_gpos_mark_y_offsets(font, g(0x05B8)).get(g(0x05DA), 0)
+    if kafsofit_dy != 0:
+        for base_g, cue_id in _spoken_kafsofit_mark_pairs(font):
+            specs.append(
+                HebrewCueGlyphSpec(
+                    base_g,
+                    f"{base_g}.{cue_id}.kafsofit",
+                    cue_id,
+                    True,
+                    y_offset_comp=kafsofit_dy,
+                )
+            )
+
+    # GPOS Lookup 3 compensation for dagesh_chazak per-base Y deltas
+    chazak_offsets = get_gpos_mark_y_offsets(font, g(0x05BC))
+    for dy in sorted(set(chazak_offsets.values())):
+        tag = _format_dy_tag(dy)
+        specs.append(
+            HebrewCueGlyphSpec(
+                g(0x05BC),
+                f"{g(0x05BC)}.dagesh_chazak.dy_{tag}",
+                "dagesh_chazak",
+                True,
+                y_offset_comp=dy,
+            )
+        )
+
+    # Contextual consonants (GDEF Class 1)
+    specs.extend(
+        [
+            HebrewCueGlyphSpec(
+                g(0x05D1), f"{g(0x05D1)}.begadkefat_hard_b", "begadkefat_hard_b", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05D1), f"{g(0x05D1)}.begadkefat_soft_v", "begadkefat_soft_v", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05DA), f"{g(0x05DA)}.begadkefat_hard_k", "begadkefat_hard_k", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05DB), f"{g(0x05DB)}.begadkefat_hard_k", "begadkefat_hard_k", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05DB), f"{g(0x05DB)}.begadkefat_soft_kh", "begadkefat_soft_kh", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05E4), f"{g(0x05E4)}.begadkefat_hard_p", "begadkefat_hard_p", False
+            ),
+            HebrewCueGlyphSpec(
+                g(0x05E4), f"{g(0x05E4)}.begadkefat_soft_f", "begadkefat_soft_f", False
+            ),
+            HebrewCueGlyphSpec(g(0x05D0), f"{g(0x05D0)}.quiescent_alef", "quiescent_alef", False),
+            HebrewCueGlyphSpec(g(0x05D4), f"{g(0x05D4)}.silent_final_he", "silent_final_he", False),
+        ]
+    )
+
+    # Default consonants (GDEF Class 1)
+    for cp, cue_id in _DEFAULT_CONSONANT_CUES:
+        base_g = g(cp)
+        specs.append(HebrewCueGlyphSpec(base_g, f"{base_g}.{cue_id}", cue_id, False))
+
+    return specs
 
 
 def _find_nth_char_index(word: str, target_ch: str, occurrence: int) -> int:
@@ -270,12 +462,37 @@ def generate_hebrew_fea(font: TTFont, rules: RuleSpec) -> str:
 
     specs = collect_hebrew_glyph_specs(font)
     substituted_consonants = [s.target_glyph for s in specs if not s.is_mark]
+    substituted_marks = [s.target_glyph for s in specs if s.is_mark]
 
-    qamats_all = ["uni05B8", "uni05B8.qamats_qatan", "uni05B8.qamats_gadol", "uni05B8.suppressed"]
+    base_to_consonant_variants: dict[str, list[str]] = {}
+    for s in specs:
+        if not s.is_mark:
+            base_to_consonant_variants.setdefault(s.base_glyph, []).append(s.target_glyph)
+
+    qamats_all = [
+        "uni05B8",
+        "uni05B8.qamats_qatan",
+        "uni05B8.qamats_gadol",
+        "uni05B8.suppressed",
+        "uni05B8.base_qamats",
+    ]
     qamats_qatan_explicit_all = ["uni05C7", "uni05C7.qamats_qatan"]
     sheva_all = ["uni05B0", "uni05B0.sheva_vocal", "uni05B0.sheva_silent", "uni05B0.suppressed"]
-    dagesh_all = ["uni05BC", "uni05BC.dagesh_chazak"]
+    chazak_offsets = get_gpos_mark_y_offsets(font, "uni05BC")
+    chazak_dy_glyphs = [
+        f"uni05BC.dagesh_chazak.dy_{_format_dy_tag(dy)}"
+        for dy in sorted(set(chazak_offsets.values()))
+    ]
+    dagesh_all = ["uni05BC", "uni05BC.dagesh_chazak", "uni05BC.base_shuruq", *chazak_dy_glyphs]
     shin_sin_all = ["uni05C1", "uni05C2", "uni05C1.shin_sh", "uni05C2.sin_s"]
+    holam_all = [
+        "uni05B9",
+        "uni05BA",
+        "uni05B9.base_holam",
+        "uni05BA.base_holam",
+        "uni05B9.base_holam.vav",
+        "uni05BA.base_holam.vav",
+    ]
 
     upstream_ccmp_marks = [
         g for g in ("uni05B1200D05BD", "uni05B2200D05BD", "uni05B3200D05BD") if g in glyph_order
@@ -301,10 +518,27 @@ def generate_hebrew_fea(font: TTFont, rules: RuleSpec) -> str:
             "uni05BD",
             "uni05BF",
             *shin_sin_all,
+            *substituted_marks,
         ]
     )
     consonant_all = _dedupe([*cls("CONSONANT"), *substituted_consonants, *upstream_ccmp_bases])
     word_char_all = _dedupe([*consonant_all, *heb_non_teamim_marks])
+
+    default_consonant_src = [cmap[cp] for cp, _ in _DEFAULT_CONSONANT_CUES]
+    default_consonant_dst = [f"{cmap[cp]}.{cue_id}" for cp, cue_id in _DEFAULT_CONSONANT_CUES]
+
+    kafsofit_dy = get_gpos_mark_y_offsets(font, "uni05B8").get("uni05DA", 0)
+    kafsofit_all = _dedupe(["uni05DA", *base_to_consonant_variants.get("uni05DA", [])])
+    kafsofit_pairs = _spoken_kafsofit_mark_pairs(font) if kafsofit_dy != 0 else []
+    below_spoken_marks = [f"{base_g}.{cue_id}" for base_g, cue_id in kafsofit_pairs]
+    below_spoken_marks_kafsofit = [
+        f"{base_g}.{cue_id}.kafsofit" for base_g, cue_id in kafsofit_pairs
+    ]
+
+    chazak_dy_groups: dict[int, list[str]] = {}
+    for base_g, dy in sorted(chazak_offsets.items()):
+        variants = _dedupe([base_g, *base_to_consonant_variants.get(base_g, [])])
+        chazak_dy_groups.setdefault(dy, []).extend(variants)
 
     lines: list[str] = [
         "languagesystem DFLT dflt;",
@@ -321,14 +555,27 @@ def generate_hebrew_fea(font: TTFont, rules: RuleSpec) -> str:
             _fmt_class("SHEVA_ALL", sheva_all),
             _fmt_class("DAGESH_ALL", dagesh_all),
             _fmt_class("SHIN_SIN_ALL", shin_sin_all),
+            _fmt_class("HOLAM_ALL", holam_all),
             _fmt_class("ANY_VOWEL_NO_SHEVA_ALL", any_vowel_no_sheva_all),
             _fmt_class("ANY_VOWEL_OR_SHEVA_ALL", any_vowel_or_sheva_all),
             _fmt_class("HEB_NON_TEAMIM_MARKS", heb_non_teamim_marks),
             _fmt_class("CONSONANT_ALL", consonant_all),
             _fmt_class("WORD_CHAR_ALL", word_char_all),
-            "",
+            _fmt_class("DEFAULT_CONSONANT_SRC", default_consonant_src),
+            _fmt_class("DEFAULT_CONSONANT_DST", default_consonant_dst),
         ]
     )
+    if kafsofit_pairs:
+        lines.extend(
+            [
+                _fmt_class("KAFSOFIT_ALL", kafsofit_all),
+                _fmt_class("BELOW_SPOKEN_MARKS", below_spoken_marks),
+                _fmt_class("BELOW_SPOKEN_MARKS_KAFSOFIT", below_spoken_marks_kafsofit),
+            ]
+        )
+    for dy, glyphs in sorted(chazak_dy_groups.items()):
+        lines.append(_fmt_class(f"CHAZAK_DY_{_format_dy_tag(dy)}", _dedupe(glyphs)))
+    lines.append("")
 
     # Helper single-sub lookups (referenced by exception rules)
     helper_lookups, exception_lookups = _emit_exception_lookups(rules, cmap)
@@ -551,10 +798,82 @@ def generate_hebrew_fea(font: TTFont, rules: RuleSpec) -> str:
             "    ignore sub uni05D4' @WORD_CHAR_ALL;",
             "    sub uni05D4' by uni05D4.silent_final_he;",
             "  } heb_silent_final_he;",
-            "} calt;",
             "",
         ]
     )
+
+    # 11. Default shuruq & holam male on vav (dagesh_chazak on vav+vowel already claimed)
+    lines.extend(
+        [
+            "  lookup heb_default_shuruq {",
+            "    lookupflag UseMarkFilteringSet @HEB_NON_TEAMIM_MARKS;",
+            "    sub uni05D5 uni05BC' by uni05BC.base_shuruq;",
+            "    sub uni05D5 uni05B9' by uni05B9.base_holam.vav;",
+            "    sub uni05D5 uni05BA' by uni05BA.base_holam.vav;",
+            "  } heb_default_shuruq;",
+            "",
+        ]
+    )
+
+    # 12. Default niqqud vowels (only matches unsubstituted marks)
+    lines.append("  lookup heb_default_niqqud {")
+    lines.append("    lookupflag UseMarkFilteringSet @HEB_NON_TEAMIM_MARKS;")
+    for cp, cue_id in _DEFAULT_NIQQUD_CUES:
+        base_g = cmap[cp]
+        lines.append(f"    sub {base_g} by {base_g}.{cue_id};")
+    for extra_g, cue_id in _EXTRA_NIQQUD_GLYPH_CUES:
+        if extra_g in glyph_order:
+            lines.append(f"    sub {extra_g} by {extra_g}.{cue_id};")
+    lines.extend(["  } heb_default_niqqud;", ""])
+
+    # 13. Default consonants (suppress vav on shuruq/holam male, bare shin only, hard final kaf)
+    lines.extend(
+        [
+            "  lookup heb_default_consonants {",
+            "    lookupflag UseMarkFilteringSet @HEB_NON_TEAMIM_MARKS;",
+            "    ignore sub uni05D5' uni05BC.base_shuruq;",
+            "    ignore sub uni05D5' @HOLAM_ALL;",
+            "    ignore sub uni05E9' @SHIN_SIN_ALL;",
+            "    sub uni05DA' @DAGESH_ALL by uni05DA.begadkefat_hard_k;",
+            "    sub @DEFAULT_CONSONANT_SRC' by @DEFAULT_CONSONANT_DST;",
+            "  } heb_default_consonants;",
+            "",
+        ]
+    )
+
+    # 14. GPOS Lookup 1 Y-offset compensation for spoken below-niqqud marks on final kaf
+    if kafsofit_pairs:
+        lines.extend(
+            [
+                "  lookup heb_kafsofit_y_comp {",
+                "    lookupflag UseMarkFilteringSet @HEB_NON_TEAMIM_MARKS;",
+                (
+                    "    sub @KAFSOFIT_ALL @BELOW_SPOKEN_MARKS' "
+                    "by @BELOW_SPOKEN_MARKS_KAFSOFIT;"
+                ),
+                (
+                    "    sub @KAFSOFIT_ALL @DAGESH_ALL @BELOW_SPOKEN_MARKS' "
+                    "by @BELOW_SPOKEN_MARKS_KAFSOFIT;"
+                ),
+                "  } heb_kafsofit_y_comp;",
+                "",
+            ]
+        )
+
+    # 15. GPOS Lookup 3 Y-offset compensation for dagesh_chazak on non-zero dy consonants
+    if chazak_dy_groups:
+        lines.append("  lookup heb_chazak_y_comp {")
+        lines.append("    lookupflag UseMarkFilteringSet @HEB_NON_TEAMIM_MARKS;")
+        for dy, glyphs in sorted(chazak_dy_groups.items()):
+            tag = _format_dy_tag(dy)
+            cls_ref = f"@CHAZAK_DY_{tag}"
+            dst_g = f"uni05BC.dagesh_chazak.dy_{tag}"
+            lines.append(f"    sub {cls_ref} uni05BC.dagesh_chazak' by {dst_g};")
+            if "uni05E9" in glyphs:
+                lines.append(f"    sub {cls_ref} @SHIN_SIN_ALL uni05BC.dagesh_chazak' by {dst_g};")
+        lines.extend(["  } heb_chazak_y_comp;", ""])
+
+    lines.extend(["} calt;", ""])
 
     return "\n".join(lines)
 
