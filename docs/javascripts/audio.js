@@ -126,6 +126,9 @@
     }
 
     stopActive();
+    window.dispatchEvent(
+      new CustomEvent("lectio:audio-start", { detail: { source: "clip" } })
+    );
 
     const audio = new Audio(resolveAudioUrl(clipId));
     activeAudio = audio;
@@ -152,6 +155,13 @@
   }
 
   document.addEventListener("click", handleClick);
+
+  window.addEventListener("lectio:audio-start", function (event) {
+    const detail = event && event.detail ? event.detail : null;
+    if (!detail || detail.source !== "clip") {
+      stopActive();
+    }
+  });
 
   if (window.document$ && typeof window.document$.subscribe === "function") {
     window.document$.subscribe(stopActive);
