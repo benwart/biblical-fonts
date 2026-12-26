@@ -5,6 +5,7 @@ import math
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 import wave
 from pathlib import Path
@@ -29,6 +30,7 @@ def _load_generate_audio_module():
     spec = importlib.util.spec_from_file_location("generate_audio", GENERATE_AUDIO_PY)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -37,6 +39,7 @@ def _load_ipa_recordings_module():
     spec = importlib.util.spec_from_file_location("ipa_recordings", IPA_RECORDINGS_PY)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
