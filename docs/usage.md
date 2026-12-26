@@ -2,6 +2,8 @@
 
 Use **Lectio Latin**, **Lectio Greek**, and **Lectio Hebrew** on any web page with standard CSS—either by linking the hosted stylesheet from GitHub Pages or by self-hosting the `.woff2` font files from GitHub Releases.
 
+For desktop and slide decks (ProPresenter, PowerPoint, and Google Slides), see [Presentation Software](presentations.md).
+
 ## Quick Start: Hosted via GitHub Pages (`<link>`)
 
 Add a single `<link>` tag in your document `<head>` to load all three `@font-face` declarations, named `CPAL` v1 palettes, and helper classes with automatic light/dark theme switching:
@@ -161,6 +163,26 @@ Because pronunciation cues sit in dedicated lanes above and below the baseline, 
   unicode-bidi: isolate;
 }
 ```
+
+## Single-Color (Monochrome) Variants
+
+Each language also ships a pure monochrome variant (**Lectio Latin Mono**, **Lectio Greek Mono**, and **Lectio Hebrew Mono**) where all pronunciation cues are flattened into standard TrueType outlines (`glyf`) with no `COLR` or `CPAL` tables. Every cue inherits the element's `color` property automatically.
+
+`lectio.css` exposes `@font-face` rules and helper classes for all three monochrome families:
+
+```html
+<p class="lectio-latin-mono" lang="la">
+  Sic enim Deus diléxit mundum, ut Fílium suum unigénitum daret.
+</p>
+<p class="lectio-greek-mono" lang="el">
+  Ἐν ἀρχῇ ἦν ὁ λόγος, καὶ ὁ λόγος ἦν πρὸς τὸν θεόν.
+</p>
+<p class="lectio-hebrew-mono" lang="he" dir="rtl">
+  בְּרֵאשִׁ֖ית בָּרָ֣א אֱלֹהִ֑ים אֵ֥ת הַשָּׁמַ֖יִם וְאֵ֥ת הָאָֽרֶץ׃
+</p>
+```
+
+For installing and using the monochrome `.ttf` fonts in **ProPresenter**, **PowerPoint**, and **Google Slides**, see the step-by-step [Presentation Software](presentations.md) guide.
 
 ## Self-Hosting (GitHub Releases)
 

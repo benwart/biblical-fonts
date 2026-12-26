@@ -26,6 +26,14 @@
             "label": "Lectio Latin Regular (WOFF2)"
           },
           {
+            "path": "release-assets/LectioLatinMono-Regular.ttf",
+            "label": "Lectio Latin Mono Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioLatinMono-Regular.woff2",
+            "label": "Lectio Latin Mono Regular (WOFF2)"
+          },
+          {
             "path": "release-assets/LectioGreek-Regular.ttf",
             "label": "Lectio Greek Regular (TTF)"
           },
@@ -34,12 +42,28 @@
             "label": "Lectio Greek Regular (WOFF2)"
           },
           {
+            "path": "release-assets/LectioGreekMono-Regular.ttf",
+            "label": "Lectio Greek Mono Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioGreekMono-Regular.woff2",
+            "label": "Lectio Greek Mono Regular (WOFF2)"
+          },
+          {
             "path": "release-assets/LectioHebrew-Regular.ttf",
             "label": "Lectio Hebrew Regular (TTF)"
           },
           {
             "path": "release-assets/LectioHebrew-Regular.woff2",
             "label": "Lectio Hebrew Regular (WOFF2)"
+          },
+          {
+            "path": "release-assets/LectioHebrewMono-Regular.ttf",
+            "label": "Lectio Hebrew Mono Regular (TTF)"
+          },
+          {
+            "path": "release-assets/LectioHebrewMono-Regular.woff2",
+            "label": "Lectio Hebrew Mono Regular (WOFF2)"
           },
           {
             "path": "release-assets/lectio-latin.zip",

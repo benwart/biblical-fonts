@@ -16,6 +16,7 @@ nav = [
     { "Biblical / Ecclesiastical Latin" = "fonts/latin.md" },
   ] },
   { "Web Usage" = "usage.md" },
+  { "Presentation Software" = "presentations.md" },
   { "Phonetic Legend" = "phonetics.md" },
   { "Architecture" = "architecture.md" },
   { "Specs" = "specs.md" },

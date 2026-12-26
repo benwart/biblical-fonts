@@ -13,11 +13,14 @@ from biblical_fonts.build.colr_builder import (
     ensure_aeacute_glyphs,
 )
 from biblical_fonts.build.fea_compiler import collect_latin_glyph_specs, compile_latin_fea
+from biblical_fonts.build.monochrome import build_monochrome_font
 from biblical_fonts.build.naming import apply_lectio_latin_naming
 from biblical_fonts.build.upstream import ensure_upstream_font
 from biblical_fonts.specs.loader import load_rules
 
 FONT_STEM = "LectioLatin-Regular"
+MONO_FONT_STEM = "LectioLatinMono-Regular"
+MONO_FAMILY_NAME = "Lectio Latin Mono"
 
 
 @dataclass(frozen=True)
@@ -26,6 +29,9 @@ class BuildArtifacts:
     woff2_path: Path
     ofl_path: Path
     docs_woff2_path: Path
+    mono_ttf_path: Path
+    mono_woff2_path: Path
+    docs_mono_woff2_path: Path
 
 
 def find_repo_root() -> Path:
@@ -71,19 +77,36 @@ def build_latin_font(repo_root: Path | None = None) -> BuildArtifacts:
     docs_woff2_path = docs_fonts_dir / f"{FONT_STEM}.woff2"
     shutil.copy2(woff2_path, docs_woff2_path)
 
+    mono_ttf_path = dist_dir / f"{MONO_FONT_STEM}.ttf"
+    mono_woff2_path = dist_dir / f"{MONO_FONT_STEM}.woff2"
+    build_monochrome_font(
+        ttf_path,
+        mono_ttf_path,
+        mono_woff2_path,
+        family_name=MONO_FAMILY_NAME,
+        postscript_name=MONO_FONT_STEM,
+    )
+    docs_mono_woff2_path = docs_fonts_dir / f"{MONO_FONT_STEM}.woff2"
+    shutil.copy2(mono_woff2_path, docs_mono_woff2_path)
+
     return BuildArtifacts(
         ttf_path=ttf_path,
         woff2_path=woff2_path,
         ofl_path=ofl_path,
         docs_woff2_path=docs_woff2_path,
+        mono_ttf_path=mono_ttf_path,
+        mono_woff2_path=mono_woff2_path,
+        docs_mono_woff2_path=docs_mono_woff2_path,
     )
 
 
 def main() -> None:
     artifacts = build_latin_font()
     print(
-        f"Built {artifacts.ttf_path} ({artifacts.ttf_path.stat().st_size:,} bytes) "
-        f"and {artifacts.woff2_path} ({artifacts.woff2_path.stat().st_size:,} bytes)"
+        f"Built {artifacts.ttf_path} ({artifacts.ttf_path.stat().st_size:,} bytes), "
+        f"{artifacts.woff2_path} ({artifacts.woff2_path.stat().st_size:,} bytes), "
+        f"{artifacts.mono_ttf_path} ({artifacts.mono_ttf_path.stat().st_size:,} bytes), "
+        f"and {artifacts.mono_woff2_path} ({artifacts.mono_woff2_path.stat().st_size:,} bytes)"
     )
 
 

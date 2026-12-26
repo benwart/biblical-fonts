@@ -58,34 +58,52 @@ jobs:
           cp \
             dist/LectioLatin-Regular.ttf \
             dist/LectioLatin-Regular.woff2 \
+            dist/LectioLatinMono-Regular.ttf \
+            dist/LectioLatinMono-Regular.woff2 \
             dist/LectioGreek-Regular.ttf \
             dist/LectioGreek-Regular.woff2 \
+            dist/LectioGreekMono-Regular.ttf \
+            dist/LectioGreekMono-Regular.woff2 \
             dist/LectioHebrew-Regular.ttf \
             dist/LectioHebrew-Regular.woff2 \
+            dist/LectioHebrewMono-Regular.ttf \
+            dist/LectioHebrewMono-Regular.woff2 \
             release-assets/
 
           zip -j release-assets/lectio-latin.zip \
             dist/LectioLatin-Regular.ttf \
             dist/LectioLatin-Regular.woff2 \
+            dist/LectioLatinMono-Regular.ttf \
+            dist/LectioLatinMono-Regular.woff2 \
             dist/OFL.txt
 
           zip -j release-assets/lectio-greek.zip \
             dist/LectioGreek-Regular.ttf \
             dist/LectioGreek-Regular.woff2 \
+            dist/LectioGreekMono-Regular.ttf \
+            dist/LectioGreekMono-Regular.woff2 \
             dist/OFL-Greek.txt
 
           zip -j release-assets/lectio-hebrew.zip \
             dist/LectioHebrew-Regular.ttf \
             dist/LectioHebrew-Regular.woff2 \
+            dist/LectioHebrewMono-Regular.ttf \
+            dist/LectioHebrewMono-Regular.woff2 \
             dist/OFL-Hebrew.txt
 
           zip -j release-assets/lectio-fonts-all.zip \
             dist/LectioLatin-Regular.ttf \
             dist/LectioLatin-Regular.woff2 \
+            dist/LectioLatinMono-Regular.ttf \
+            dist/LectioLatinMono-Regular.woff2 \
             dist/LectioGreek-Regular.ttf \
             dist/LectioGreek-Regular.woff2 \
+            dist/LectioGreekMono-Regular.ttf \
+            dist/LectioGreekMono-Regular.woff2 \
             dist/LectioHebrew-Regular.ttf \
             dist/LectioHebrew-Regular.woff2 \
+            dist/LectioHebrewMono-Regular.ttf \
+            dist/LectioHebrewMono-Regular.woff2 \
             dist/OFL.txt \
             dist/OFL-Greek.txt \
             dist/OFL-Hebrew.txt
@@ -95,10 +113,16 @@ jobs:
             LC_ALL=C sha256sum \
               LectioLatin-Regular.ttf \
               LectioLatin-Regular.woff2 \
+              LectioLatinMono-Regular.ttf \
+              LectioLatinMono-Regular.woff2 \
               LectioGreek-Regular.ttf \
               LectioGreek-Regular.woff2 \
+              LectioGreekMono-Regular.ttf \
+              LectioGreekMono-Regular.woff2 \
               LectioHebrew-Regular.ttf \
               LectioHebrew-Regular.woff2 \
+              LectioHebrewMono-Regular.ttf \
+              LectioHebrewMono-Regular.woff2 \
               lectio-latin.zip \
               lectio-greek.zip \
               lectio-hebrew.zip \

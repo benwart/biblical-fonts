@@ -27,6 +27,30 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Lectio Latin Mono";
+  src: url("./LectioLatinMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Greek Mono";
+  src: url("./LectioGreekMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Lectio Hebrew Mono";
+  src: url("./LectioHebrewMono-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* CPAL v1 Palettes: 0 = Dark, 1 = Light, 2 = Hints Off (transparent) */
 @font-palette-values --lectio-latin-dark {
   font-family: "Lectio Latin";
@@ -95,6 +119,27 @@
   unicode-bidi: isolate;
   font-feature-settings: "ccmp" 1, "calt" 1;
   font-palette: --lectio-hebrew-light;
+}
+
+/* Single-color (monochrome) helper classes — cues inherit foreground text color */
+.lectio-latin-mono {
+  font-family: "Lectio Latin Mono", Georgia, serif;
+  line-height: 2.2;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+}
+
+.lectio-greek-mono {
+  font-family: "Lectio Greek Mono", "Gentium Plus", Georgia, serif;
+  line-height: 2.6;
+  font-feature-settings: "ccmp" 1, "calt" 1;
+}
+
+.lectio-hebrew-mono {
+  font-family: "Lectio Hebrew Mono", "Noto Serif Hebrew", "Times New Roman", serif;
+  line-height: 2.75;
+  direction: rtl;
+  unicode-bidi: isolate;
+  font-feature-settings: "ccmp" 1, "calt" 1;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -8,6 +8,7 @@ DOCS_DIR = REPO_ROOT / "docs"
 ZENSICAL_TOML = REPO_ROOT / "zensical.toml"
 LECTIO_CSS = DOCS_DIR / "assets" / "fonts" / "lectio.css"
 USAGE_MD = DOCS_DIR / "usage.md"
+PRESENTATIONS_MD = DOCS_DIR / "presentations.md"
 EXTRA_CSS = DOCS_DIR / "stylesheets" / "extra.css"
 
 
@@ -44,6 +45,13 @@ def test_zensical_nav_includes_usage_and_excludes_spikes() -> None:
 
     assert "usage.md" in targets, "zensical.toml nav must include usage.md"
     assert "Web Usage" in titles, "zensical.toml nav must include 'Web Usage'"
+    assert "presentations.md" in targets, "zensical.toml nav must include presentations.md"
+    assert "Presentation Software" in titles, (
+        "zensical.toml nav must include 'Presentation Software'"
+    )
+    assert titles.index("Presentation Software") == titles.index("Web Usage") + 1, (
+        "'Presentation Software' must appear right after 'Web Usage' in nav"
+    )
     assert "Architecture" in titles, "zensical.toml nav should use 'Architecture'"
     assert "Architecture & Roadmap" not in titles
     assert all(not target.startswith("spikes/") for target in targets)
@@ -59,11 +67,15 @@ def test_hosted_lectio_css_and_usage_guide() -> None:
         "LectioLatin-Regular.woff2",
         "LectioGreek-Regular.woff2",
         "LectioHebrew-Regular.woff2",
+        "LectioLatinMono-Regular.woff2",
+        "LectioGreekMono-Regular.woff2",
+        "LectioHebrewMono-Regular.woff2",
     ):
         assert woff2 in css, f"{woff2} missing from docs/assets/fonts/lectio.css"
 
     for family in ("latin", "greek", "hebrew"):
         assert f".lectio-{family}" in css
+        assert f".lectio-{family}-mono" in css
         for variant in ("dark", "light", "off"):
             assert f"--lectio-{family}-{variant}" in css
 
@@ -76,3 +88,29 @@ def test_hosted_lectio_css_and_usage_guide() -> None:
     assert "override-colors" in usage
     assert '"calt" 0' in usage
     assert "https://github.com/benwart/biblical-fonts/releases" in usage
+    assert "presentations.md" in usage
+    assert "lectio-latin-mono" in usage
+
+
+def test_presentations_guide_covers_propresenter_powerpoint_and_google_slides() -> None:
+    assert PRESENTATIONS_MD.is_file(), "docs/presentations.md must exist"
+    content = PRESENTATIONS_MD.read_text(encoding="utf-8")
+
+    for expected in (
+        "Lectio Latin Mono",
+        "Lectio Greek Mono",
+        "Lectio Hebrew Mono",
+        "LectioLatinMono-Regular.ttf",
+        "LectioGreekMono-Regular.ttf",
+        "LectioHebrewMono-Regular.ttf",
+        "Font Book",
+        "ProPresenter",
+        "PowerPoint",
+        "Google Slides",
+        "2.2",
+        "2.6",
+        "2.75",
+        "Right-to-Left",
+        "https://github.com/benwart/biblical-fonts/releases",
+    ):
+        assert expected in content, f"{expected!r} missing from docs/presentations.md"
