@@ -58,7 +58,7 @@ Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` co
 </div>
 
 !!! tip "Hear John 3:16 & Explore All Phonetic Cues"
-    New to the micro-text labels? See the [Phonetic Legend](../phonetics.md) for every vowel, consonant, and modifier sound across Greek, Hebrew, and Latin.
+    New to the micro-text labels? See the [Phonetic Legend](../phonetics.md) for every vowel, consonant, and modifier sound across Greek, Hebrew, and Latin, including [Audio Attribution & Licenses](../phonetics.md#audio-attribution-licenses).
 
     **John 3:16 opening (Vulgate)** (<span class="lectio-inline-demo" data-lectio-font="latin" lang="la">Sic enim Deus dilexit mundum</span>): <button type="button" class="lectio-audio-btn" data-audio-id="p_latin_john316" aria-label="Play Latin phrase John 3:16 opening" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button>
 

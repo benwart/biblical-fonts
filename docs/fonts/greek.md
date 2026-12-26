@@ -58,7 +58,7 @@ Type or edit any polytonic Koine Greek text below to test live OpenType `ccmp`/`
 </div>
 
 !!! tip "Hear It & Look Up Any Cue"
-    New to Lectio's cue labels? Browse every vowel, consonant, and audio clip in the unified [Phonetic Legend](../phonetics.md).
+    New to Lectio's cue labels? Browse every vowel, consonant, and audio clip in the unified [Phonetic Legend](../phonetics.md) (see [Audio Attribution & Licenses](../phonetics.md#audio-attribution-licenses)).
 
     **John 1:1 (Erasmian):** <span class="lectio-inline-demo" data-lectio-font="greek" lang="el">Ἐν ἀρχῇ ἦν ὁ λόγος</span> <button type="button" class="lectio-audio-btn" data-audio-id="p_greek_john1" aria-label="Play pronunciation for John 1:1 in Koine Greek" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button>
 

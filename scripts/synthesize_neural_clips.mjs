@@ -123,6 +123,26 @@ function padSilence(pcm, leadSamples, tailSamples) {
   return padded;
 }
 
+function readWavF32Mono(wavPath) {
+  const buf = fs.readFileSync(wavPath);
+  let pos = 12;
+  while (pos + 8 <= buf.length) {
+    const id = buf.toString("ascii", pos, pos + 4);
+    const size = buf.readUInt32LE(pos + 4);
+    if (id === "data") {
+      const start = pos + 8;
+      const count = Math.floor(size / 4);
+      const pcm = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        pcm[i] = buf.readFloatLE(start + i * 4);
+      }
+      return pcm;
+    }
+    pos += 8 + size + (size & 1);
+  }
+  throw new Error(`Missing WAV data chunk in ${wavPath}`);
+}
+
 function encodeWav16Mono(pcm, sampleRate) {
   const dataBytes = pcm.length * 2;
   const buf = Buffer.alloc(44 + dataBytes);
@@ -265,15 +285,21 @@ async function main() {
         finalPcm = padSilence(merged, leadPadSamples, tailPadSamples);
         soundMetrics = computeMetrics(merged);
       } else {
-        const langVoice = voices[clip.sound_voice];
         const enVoice = voices.english;
-        const rawSound = await synthesizeIpa(
-          ort,
-          langVoice,
-          clip.sound_ipa,
-          clip.sound_length_scale ?? 1.15,
-          `${clip.clip_id}:sound`
-        );
+        let normSound;
+        if (clip.human_sound_wav) {
+          normSound = readWavF32Mono(clip.human_sound_wav);
+        } else {
+          const langVoice = voices[clip.sound_voice];
+          const rawSound = await synthesizeIpa(
+            ort,
+            langVoice,
+            clip.sound_ipa,
+            clip.sound_length_scale ?? 1.15,
+            `${clip.clip_id}:sound`
+          );
+          normSound = normalizeAndFade(rawSound, SAMPLE_RATE);
+        }
         const rawEnglish = await synthesizeIpa(
           ort,
           enVoice,
@@ -281,7 +307,6 @@ async function main() {
           clip.english_length_scale ?? 1.12,
           `${clip.clip_id}:english`
         );
-        const normSound = normalizeAndFade(rawSound, SAMPLE_RATE);
         const normEnglish = normalizeAndFade(rawEnglish, SAMPLE_RATE);
         soundDurationSec = normSound.length / SAMPLE_RATE;
         englishDurationSec = normEnglish.length / SAMPLE_RATE;

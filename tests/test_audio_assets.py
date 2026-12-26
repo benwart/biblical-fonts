@@ -14,6 +14,7 @@ AUDIO_DIR = REPO_ROOT / "docs" / "assets" / "audio"
 AUDIO_JS = REPO_ROOT / "docs" / "javascripts" / "audio.js"
 DOCS_DIR = REPO_ROOT / "docs"
 GENERATE_AUDIO_PY = REPO_ROOT / "scripts" / "generate_audio.py"
+IPA_RECORDINGS_PY = REPO_ROOT / "scripts" / "ipa_recordings.py"
 AFCONVERT_BIN = Path("/usr/bin/afconvert")
 
 EXPECTED_CLIP_COUNT = 56
@@ -26,6 +27,14 @@ MIN_TAIL_SILENCE_MS = 50
 
 def _load_generate_audio_module():
     spec = importlib.util.spec_from_file_location("generate_audio", GENERATE_AUDIO_PY)
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_ipa_recordings_module():
+    spec = importlib.util.spec_from_file_location("ipa_recordings", IPA_RECORDINGS_PY)
     assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -243,3 +252,80 @@ def test_audio_js_security_hygiene() -> None:
     assert "eval(" not in source
     assert "http://" not in source
     assert "https://" not in source
+
+
+def test_human_ipa_manifest_licenses_hashes_and_attribution() -> None:
+    ga = _load_generate_audio_module()
+    ipa_mod = _load_ipa_recordings_module()
+    phonetics_md = (DOCS_DIR / "phonetics.md").read_text(encoding="utf-8")
+    attribution_md = (AUDIO_DIR / "ATTRIBUTION.md").read_text(encoding="utf-8")
+
+    assert "## Audio Attribution & Licenses" in phonetics_md
+    assert "en_US-joe-medium" in phonetics_md
+    assert "it_IT-paola-medium" in phonetics_md
+    assert "el_GR-rapunzelina-medium" in phonetics_md
+    assert "de_DE-thorsten-medium" in phonetics_md
+    assert len(attribution_md) > 100
+
+    for page_name in ("latin.md", "greek.md", "hebrew.md"):
+        page_text = (DOCS_DIR / "fonts" / page_name).read_text(encoding="utf-8")
+        assert "../phonetics.md#audio-attribution-licenses" in page_text, (
+            f"docs/fonts/{page_name} missing attribution link to phonetics.md"
+        )
+
+    sha256_re = re.compile(r"^[0-9a-f]{64}$")
+    used_keys: set[str] = set()
+    human_clip_count = 0
+    for clip in ga.AUDIO_CLIPS:
+        if clip.clip_id.startswith(("v_", "c_", "d_")):
+            human_clip_count += 1
+            assert clip.sound_voice == "human_ipa", (
+                f"{clip.clip_id} must use human_ipa sound_voice"
+            )
+            assert len(clip.ipa_sources) >= 1, f"{clip.clip_id} missing ipa_sources"
+            for key in clip.ipa_sources:
+                assert key in ipa_mod.IPA_RECORDINGS, (
+                    f"{clip.clip_id} references unknown IPA key {key!r}"
+                )
+                used_keys.add(key)
+        else:
+            assert clip.ipa_sources == (), (
+                f"{clip.clip_id} (modifier/phrase) should remain on neural Piper voice"
+            )
+
+    assert human_clip_count == 50
+    assert used_keys == set(ipa_mod.IPA_RECORDINGS.keys())
+
+    for key, rec in ipa_mod.IPA_RECORDINGS.items():
+        assert sha256_re.match(rec.sha256), f"{key}: invalid SHA-256 {rec.sha256!r}"
+        assert "NC" not in rec.license.upper(), f"{key}: forbidden NC license {rec.license!r}"
+        assert "ND" not in rec.license.upper(), f"{key}: forbidden ND license {rec.license!r}"
+        assert rec.license in ipa_mod.ALLOWED_LICENSES, (
+            f"{key}: unapproved license {rec.license!r}"
+        )
+        assert rec.page_url.startswith("https://commons.wikimedia.org/wiki/File:")
+        assert rec.download_url.startswith("https://upload.wikimedia.org/wikipedia/commons/")
+        assert rec.filename in phonetics_md, (
+            f"{rec.filename} missing from Audio Attribution & Licenses in docs/phonetics.md"
+        )
+        assert rec.author in phonetics_md, (
+            f"Author {rec.author!r} for {rec.filename} missing from docs/phonetics.md"
+        )
+
+
+def test_no_raw_audio_or_model_binaries_tracked_in_git() -> None:
+    result = subprocess.run(
+        ["git", "-C", str(REPO_ROOT), "ls-files"],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
+    forbidden_exts = (".ogg", ".oga", ".wav", ".onnx")
+    tracked_forbidden = [
+        line
+        for line in result.stdout.splitlines()
+        if line.lower().endswith(forbidden_exts)
+    ]
+    assert tracked_forbidden == [], (
+        f"Raw audio/model files must never be tracked in git: {tracked_forbidden}"
+    )

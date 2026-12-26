@@ -59,7 +59,7 @@ Type or edit any pointed Biblical Hebrew text below to test live RTL OpenType `c
 </div>
 
 !!! tip "Hear Genesis 1:1 & Explore All Phonetic Cues"
-    New to the micro-text labels? See the [Phonetic Legend](../phonetics.md) for every vowel, consonant, and modifier sound across Greek, Hebrew, and Latin.
+    New to the micro-text labels? See the [Phonetic Legend](../phonetics.md) for every vowel, consonant, and modifier sound across Greek, Hebrew, and Latin, including [Audio Attribution & Licenses](../phonetics.md#audio-attribution-licenses).
 
     **Genesis 1:1 opening** (<span class="lectio-inline-demo" data-lectio-font="hebrew" dir="rtl" lang="he">בְּרֵאשִׁית בָּרָא אֱלֹהִים</span>): <button type="button" class="lectio-audio-btn" data-audio-id="p_hebrew_gen1" aria-label="Play Hebrew phrase Genesis 1:1 opening" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button>
 
