@@ -49,6 +49,48 @@ Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` co
   </div>
 </div>
 
+!!! tip "Hear John 3:16 & Explore All Phonetic Cues"
+    New to the micro-text labels? See the [Phonetic Legend](../phonetics.md) for every vowel, consonant, and modifier sound across Greek, Hebrew, and Latin.
+
+    **John 3:16 opening (Vulgate)** (<span class="lectio-inline-demo" data-lectio-font="latin" lang="la">Sic enim Deus dilexit mundum</span>): <button type="button" class="lectio-audio-btn" data-audio-id="p_latin_john316" aria-label="Play Latin phrase John 3:16 opening" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button>
+
+## How to Read the Marks (Above & Below)
+
+Because Latin shares the English alphabet, **Lectio Latin** uses **Say Sans selective cues**: letters that match everyday English pronunciation stay completely unmarked, while non-obvious Ecclesiastical sounds get uniform above-line cues without changing advance widths or reflowing text.
+
+### Lane & Color Map
+
+| Lane / Position | Font Units | Color Role | What Appears Here |
+| :--- | :--- | :--- | :--- |
+| **Above Text Cues** | `y = 1100` (scale `0.46`) | **Primary Accent** — <span class="color-chip color-chip--amber"></span>`#F5A524` (dark) / <span class="color-chip color-chip--ochre"></span>`#C8750B` (light) | Contextual micro-text cues for palatalized consonants, digraphs, Greek loans, and `mihi`/`nihil` (`ch`, `tch`, `j`, `sh`, `ksh`, `ny`, `ts`, `k`, `f`, `t`, `e`) |
+| **Above Stress Bar** | `y = 980` (`200 × 56`) | **Primary Accent** — <span class="color-chip color-chip--amber"></span>`#F5A524` (dark) / <span class="color-chip color-chip--ochre"></span>`#C8750B` (light) | Horizontal stress bar emphasizing liturgical acute accents (`á`, `é`, `í`, `ó`, `ú`) |
+| **Muted Glyph Overlay** | On base `h`/`H` | **Muted Silent** — <span class="color-chip color-chip--slate"></span>`#64748B` | Recolors silent `h` / `H` directly on the glyph with no text label |
+
+### Palatalized Consonants & Clusters
+
+Before front vowels (`e`, `i`, `æ`, `œ`, `y`), Ecclesiastical Latin softens `c`, `cc`, `g`, `sc`, and `xc`:
+
+| Pattern / Rule | Live Lectio Demo | What You See | Sound | Audio |
+| :--- | :--- | :--- | :--- | :--- |
+| **`c` before front vowel** → `ch` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">caelum</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">lucet</span> | Above: amber `ch` (`y = 1100`) | `/tʃ/` (as in *church*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_ch" aria-label="Play pronunciation for ch" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`cc` before front vowel** → `tch` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">ecce</span> | Above: amber `tch` (`y = 1100`) | `/ttʃ/` (as in *catch*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_tch" aria-label="Play pronunciation for tch" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`g` before front vowel** → `j` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">regina</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">genus</span> | Above: amber `j` (`y = 1100`) | `/dʒ/` (as in *gem*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_j" aria-label="Play pronunciation for j" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`sc` before front vowel** → `sh` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">descendit</span> | Above: amber `sh` (`y = 1100`) | `/ʃ/` (as in *ship*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_sh" aria-label="Play pronunciation for sh" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`xc` before front vowel** → `ksh` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">excelsis</span> | Above: amber `ksh` (`y = 1100`) | `/kʃ/` (as in *action*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_ksh" aria-label="Play pronunciation for ksh" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+
+### Digraphs, Greek Loans & Exceptions
+
+| Pattern / Rule | Live Lectio Demo | What You See | Sound | Audio |
+| :--- | :--- | :--- | :--- | :--- |
+| **`ae`/`æ` & `oe`/`œ`** → `e` (blocked by diaeresis) | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">caelis</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">cœli</span> (vs. <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">Israël</span>) | Above: amber `e` (`y = 1100`); unmarked when diaeresis breaks pair | `/e/` (pure "e", as in *met*) | <button type="button" class="lectio-audio-btn" data-audio-id="v_e" aria-label="Play pronunciation for e" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`gn`** → `ny` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">Agnus</span> | Above: amber `ny` (`y = 1100`) | `/ɲ/` (as in *canyon*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_ny" aria-label="Play pronunciation for ny" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **`ti` + vowel** → `ts` (except after `s`, `t`, `x`) | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">gratia</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">oratio</span> (vs. <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">ostium</span>) | Above: amber `ts` (`y = 1100`); unmarked after `s`/`t`/`x` | `/ts/` (as in *cats*) | <button type="button" class="lectio-audio-btn" data-audio-id="d_ts" aria-label="Play pronunciation for ts" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **Greek `ch`** → `k` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">Christus</span> | Above: amber `k` (`y = 1100`) | `/k/` (as in *king*) | <button type="button" class="lectio-audio-btn" data-audio-id="c_k" aria-label="Play pronunciation for k" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **Greek `ph`** → `f` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">propheta</span> | Above: amber `f` (`y = 1100`) | `/f/` (as in *fish*) | <button type="button" class="lectio-audio-btn" data-audio-id="c_f" aria-label="Play pronunciation for f" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **Greek `th`** → `t` | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">theologia</span> | Above: amber `t` (`y = 1100`) | `/t/` (as in *top*) | <button type="button" class="lectio-audio-btn" data-audio-id="c_t" aria-label="Play pronunciation for t" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **Silent `h`** vs. **`mihi` / `nihil`** | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">hominum</span> vs. <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">mihi</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">nihil</span> | On glyph: muted slate `h`; above: amber `k` in `mihi`/`nihil` | Silent `h`; `/k/` in `mihi`/`nihil` | <button type="button" class="lectio-audio-btn" data-audio-id="c_k" aria-label="Play pronunciation for hard h in mihi and nihil" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+| **Liturgical Acute Stress** | <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">diléxit</span>, <span class="lectio-inline-demo" data-lectio-font="latin" lang="la">princípio</span> | Above: amber horizontal stress bar (`y = 980`) | Stressed syllable | <button type="button" class="lectio-audio-btn" data-audio-id="m_stress" aria-label="Play pronunciation for acute stress bar" aria-pressed="false"><span class="lectio-audio-btn__icon" aria-hidden="true"></span><span class="lectio-audio-btn__label">Play</span></button> |
+
 ## Unicode & Script Scope
 
 - **Basic Latin** (`U+0020–U+007E`): Full uppercase and lowercase Latin alphabet and standard punctuation.
@@ -61,20 +103,3 @@ Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` co
 | :--- | :--- | :--- |
 | **Ecclesiastical (Italianate / Liturgical)** | Traditional church pronunciation used for reading the Latin Vulgate and liturgical texts; soft palatalized `c`/`g` before front vowels, `ae`/`oe` merged to `/e/`, and `ti` + vowel as `/tsi/`. | **Primary default** for this font. |
 | **Restored Classical** | Reconstructed 1st-century BCE Roman pronunciation (hard `c`/`g` everywhere, `v` as `/w/`, distinct `ae`/`oe` diphthongs). | Planned alternate via OpenType stylistic set (`ss01`). |
-
-## Visual Rendering & Display Goals
-
-Because Latin uses the same alphabet as English, English-speaking readers often carry over English vowel and consonant habits. The font's visual cues highlight where Ecclesiastical Latin diverges from English:
-
-1. **Palatalized Consonants (`c`, `g`, `sc`)**:
-   - `c` before `e`, `i`, `æ`, `œ`, `y` pronounced `/tʃ/` ("ch", as in *caelum*, *ecce*).
-   - `g` before `e`, `i`, `æ`, `œ`, `y` pronounced `/dʒ/` ("j", as in *genus*, *regina*).
-   - `sc` before front vowels pronounced `/ʃ/` ("sh", as in *descendit*).
-2. **Contextual Digraphs**:
-   - `ae` / `æ` and `oe` / `œ` pronounced as a single pure `/e/` sound (unless separated by diaeresis, e.g., *Israël*).
-   - `gn` pronounced `/ɲ/` ("ny", as in *Agnus*).
-   - `ti` followed by a vowel (when not preceded by `s`, `t`, `x`) pronounced `/tsi/` (as in *gratia*, *oratio*).
-   - `ch`, `ph`, `th` cues (`ch` as `/k/`, `ph` as `/f/`, `th` as `/t/`).
-3. **Silent Letters**: Subtle muted treatment for silent `h` (with contextual handling for *mihi* / *nihil* where ecclesiastical tradition often pronounces `h` as `/k/`).
-4. **Pure Vowels & Stress**: Consistent five-vowel quality cues (`a`, `e`, `i`, `o`, `u`) preventing English diphthongization, plus visual emphasis on acute-marked stressed syllables when present in liturgical texts.
-5. **Unchanged Character Spacing**: Like Say Sans, hints appear cleanly above or on the glyph layer without altering advance widths or breaking word layout.
