@@ -4,7 +4,7 @@ Separate OpenType fonts for **Biblical Greek (Koine)**, **Biblical Hebrew**, and
 
 ## Interactive Font Showcase
 
-Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)** live right in your browser.
+Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)** live right in your browser. New to the cues? See the **[Phonetic Legend](phonetics.md)** for the complete above/below mark guide and playable audio for every sound across all three languages.
 
 <div class="lectio-showcase">
   <section class="lectio-specimen" data-lectio-specimen data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Latin live interactive showcase">
@@ -185,4 +185,4 @@ flowchart LR
     C --> R["Rendered Original Script + Pronunciation Cues"]
 ```
 
-For technical details on the font compilation pipeline, OpenType tables, and project milestones, see [Architecture & Roadmap](architecture.md). For Phase 1 machine-readable pronunciation rules and test corpora, see [Pronunciation Rule Specs](specs.md). For base-font candidate evaluations, see [Font Selection & Architecture Spikes](spikes/index.md), and for the **Lectio** brand marks and palette, see [Logo & Brand](logo.md).
+For technical details on the font compilation pipeline, OpenType tables, and project milestones, see [Architecture & Roadmap](architecture.md). For the complete guide to every above/below pronunciation cue with playable audio, see the [Phonetic Legend](phonetics.md). For Phase 1 machine-readable pronunciation rules and test corpora, see [Pronunciation Rule Specs](specs.md). For base-font candidate evaluations, see [Font Selection & Architecture Spikes](spikes/index.md), and for the **Lectio** brand marks and palette, see [Logo & Brand](logo.md).

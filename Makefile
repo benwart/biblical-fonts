@@ -1,4 +1,4 @@
-.PHONY: build-latin build-greek build-hebrew build-all docs-build docs-serve lint test check
+.PHONY: build-latin build-greek build-hebrew build-all docs-build docs-serve audio-generate lint test check
 
 build-latin:
 	uv run python -m biblical_fonts.build.latin
@@ -16,6 +16,9 @@ docs-build: build-all
 
 docs-serve: build-all
 	uv run zensical serve --dev-addr localhost:8003
+
+audio-generate:
+	uv run python scripts/generate_audio.py
 
 lint:
 	uv run ruff check .

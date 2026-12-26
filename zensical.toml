@@ -6,7 +6,7 @@ repo_url = "https://github.com/benwart/biblical-fonts"
 repo_name = "benwart/biblical-fonts"
 
 extra_css = ["stylesheets/extra.css"]
-extra_javascript = ["javascripts/specimen.js"]
+extra_javascript = ["javascripts/specimen.js", "javascripts/audio.js"]
 
 nav = [
   { "Overview" = "index.md" },
@@ -15,6 +15,7 @@ nav = [
     { "Biblical Hebrew" = "fonts/hebrew.md" },
     { "Biblical / Ecclesiastical Latin" = "fonts/latin.md" },
   ] },
+  { "Phonetic Legend" = "phonetics.md" },
   { "Spikes" = [
     { "Overview" = "spikes/index.md" },
     { "Greek Font Selection" = "spikes/greek.md" },
