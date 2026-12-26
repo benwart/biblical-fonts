@@ -9,6 +9,14 @@ import pytest
 import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
+from biblical_fonts.build.colr_builder import (
+    CUE_TEXT_LABELS,
+    MICRO_CUE_SCALE,
+    MICRO_CUE_TRACKING,
+    STRESS_BAR_HEIGHT,
+    UNIFORM_CUE_BASELINE_Y,
+    UNIFORM_STRESS_BAR_Y,
+)
 from biblical_fonts.specs.loader import load_corpus, load_rules
 from biblical_fonts.specs.schema import TestCase as CorpusCase
 
@@ -206,4 +214,84 @@ def test_harfbuzz_shaping_parity(hb_font: hb.Font, case: CorpusCase) -> None:
         cues_nfd = [cue_id for _, cue_id in _extract_cues(shaped_nfd)]
         assert cues_nfd == cues_nfc, (
             f"{case.id}: NFC/NFD parity mismatch:\n  NFC: {cues_nfc}\n  NFD: {cues_nfd}"
+        )
+
+
+def test_uniform_cue_baselines_and_vertical_metrics() -> None:
+    assert MICRO_CUE_SCALE == 0.46
+    assert MICRO_CUE_TRACKING == 28
+    assert UNIFORM_STRESS_BAR_Y == 980
+    assert UNIFORM_CUE_BASELINE_Y == 1100
+
+    with TTFont(TTF_PATH) as font:
+        glyf = font["glyf"]
+        cmap = font.getBestCmap()
+        os2 = font["OS/2"]
+        hhea = font["hhea"]
+
+        assert os2.sTypoAscender == 1500
+        assert hhea.ascender == 1500
+        assert os2.usWinAscent == 1500
+        assert os2.sTypoDescender == -335
+        assert hhea.descender == -335
+
+        stress_layers_checked = 0
+        text_layers_checked = 0
+        for target, layers in font["COLR"].ColorLayers.items():
+            base_name = layers[0].name
+            base = glyf[base_name]
+            base.recalcBounds(glyf)
+            for layer in layers[1:]:
+                if layer.name == base_name:
+                    continue
+                cg = glyf[layer.name]
+                cg.recalcBounds(glyf)
+                assert cg.yMin > base.yMax, (
+                    f"{target}: cue {layer.name} (yMin={cg.yMin}) overlaps base "
+                    f"{base_name} (yMax={base.yMax})"
+                )
+
+                parts = layer.name.split(".")
+                assert parts[0] == "cue"
+                cue_id = parts[2]
+                if cue_id == "acute_stress":
+                    stress_layers_checked += 1
+                    assert cg.yMin == UNIFORM_STRESS_BAR_Y, (
+                        f"{layer.name}: stress bar yMin={cg.yMin} != {UNIFORM_STRESS_BAR_Y}"
+                    )
+                    assert cg.yMax == UNIFORM_STRESS_BAR_Y + STRESS_BAR_HEIGHT, (
+                        f"{layer.name}: stress bar yMax={cg.yMax} != "
+                        f"{UNIFORM_STRESS_BAR_Y + STRESS_BAR_HEIGHT}"
+                    )
+                else:
+                    text_layers_checked += 1
+                    label = CUE_TEXT_LABELS[cue_id]
+                    expected_y_min = min(
+                        round(glyf[cmap[ord(ch)]].yMin * MICRO_CUE_SCALE + UNIFORM_CUE_BASELINE_Y)
+                        for ch in label
+                    )
+                    expected_y_max = max(
+                        round(glyf[cmap[ord(ch)]].yMax * MICRO_CUE_SCALE + UNIFORM_CUE_BASELINE_Y)
+                        for ch in label
+                    )
+                    assert abs(cg.yMin - expected_y_min) <= 1, (
+                        f"{layer.name}: yMin={cg.yMin} deviates from uniform baseline "
+                        f"y={UNIFORM_CUE_BASELINE_Y} (expected {expected_y_min})"
+                    )
+                    assert abs(cg.yMax - expected_y_max) <= 1, (
+                        f"{layer.name}: yMax={cg.yMax} deviates from uniform baseline "
+                        f"y={UNIFORM_CUE_BASELINE_Y} (expected {expected_y_max})"
+                    )
+
+        assert stress_layers_checked > 0
+        assert text_layers_checked > 0
+        assert 0x01FC in cmap, "AEacute (U+01FC) must be present in cmap"
+        assert "AEacute.ae_e.acute_stress" in font["COLR"].ColorLayers
+
+
+def test_say_sans_selective_cues_unchanged(hb_font: hb.Font) -> None:
+    for plain_word in ("dominus", "pater", "et", "in", "terra", "mundo"):
+        shaped, _ = _shape(hb_font, plain_word, calt=True, ccmp=True)
+        assert _extract_cues(shaped) == [], (
+            f"Say Sans selective style must not cue plain word {plain_word!r}"
         )

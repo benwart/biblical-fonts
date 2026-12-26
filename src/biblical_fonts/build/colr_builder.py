@@ -20,11 +20,9 @@ MICRO_CUE_SCALE = 0.46
 MICRO_CUE_TRACKING = 28
 STRESS_BAR_WIDTH = 200
 STRESS_BAR_HEIGHT = 56
-STRESS_BAR_GAP = 60
-LOW_GLYPH_THRESHOLD_OFFSET = 40
-LOW_GLYPH_CUE_OFFSET = 165
-TALL_GLYPH_CUE_OFFSET = 145
-DUAL_CUE_EXTRA_OFFSET = 165
+UNIFORM_STRESS_BAR_Y = 980
+UNIFORM_CUE_BASELINE_Y = 1100
+UNIFORM_ASCENDER = 1500
 
 PALETTE_TYPES = [
     0x0002,  # Palette 0: Dark (USABLE_WITH_DARK_BACKGROUND)
@@ -198,37 +196,24 @@ def _cue_center_x(base_glyph: str, base_width: int, cue_id: str) -> float:
     return base_width / 2.0
 
 
-def _cue_baseline_y(font: TTFont, base_glyph: str, cue_id: str, *, is_dual: bool) -> float:
-    glyf = font["glyf"]
-    glyph = glyf[base_glyph]
-    glyph.recalcBounds(glyf)
-    x_height = font["OS/2"].sxHeight
-
+def _cue_baseline_y(cue_id: str) -> float:
     if cue_id == "acute_stress":
-        return float(glyph.yMax + STRESS_BAR_GAP)
-    if is_dual:
-        return float(glyph.yMax + DUAL_CUE_EXTRA_OFFSET)
-    if glyph.yMax <= x_height + LOW_GLYPH_THRESHOLD_OFFSET:
-        return float(x_height + LOW_GLYPH_CUE_OFFSET)
-    return float(glyph.yMax + TALL_GLYPH_CUE_OFFSET)
+        return float(UNIFORM_STRESS_BAR_Y)
+    return float(UNIFORM_CUE_BASELINE_Y)
 
 
 def _create_cue_layer_glyph(
     font: TTFont,
     base_glyph: str,
     cue_id: str,
-    *,
-    is_dual: bool = False,
 ) -> str:
     layer_name = f"cue.{base_glyph}.{cue_id}"
-    if is_dual and cue_id != "acute_stress":
-        layer_name = f"cue.{base_glyph}.{cue_id}.stacked"
     if layer_name in font["glyf"]:
         return layer_name
 
     base_width, _ = font["hmtx"][base_glyph]
     center_x = _cue_center_x(base_glyph, base_width, cue_id)
-    baseline_y = _cue_baseline_y(font, base_glyph, cue_id, is_dual=is_dual)
+    baseline_y = _cue_baseline_y(cue_id)
 
     if cue_id == "acute_stress":
         glyph = _build_stress_bar_glyph(center_x, baseline_y)
@@ -263,15 +248,9 @@ def build_cue_glyphs_and_color_tables(font: TTFont, specs: list[CueGlyphSpec]) -
             ]
             continue
 
-        is_dual = len(spec.cues) > 1
         layers: list[tuple[str, int]] = [(spec.base_glyph, FOREGROUND_COLOR_INDEX)]
         for cue_id in spec.cues:
-            layer_name = _create_cue_layer_glyph(
-                font,
-                spec.base_glyph,
-                cue_id,
-                is_dual=is_dual,
-            )
+            layer_name = _create_cue_layer_glyph(font, spec.base_glyph, cue_id)
             layers.append((layer_name, CUE_ACCENT_INDEX))
         color_glyphs[spec.target_glyph] = layers
 
@@ -361,7 +340,7 @@ def _update_vertical_metrics(font: TTFont) -> None:
                 max_y = glyph.yMax
 
     orig_typo_asc = font["OS/2"].sTypoAscender
-    target_asc = max(orig_typo_asc, math.ceil((max_y + 40) / 50) * 50)
+    target_asc = max(orig_typo_asc, UNIFORM_ASCENDER, math.ceil((max_y + 40) / 50) * 50)
 
     font["OS/2"].version = max(font["OS/2"].version, 4)
     font["OS/2"].sTypoAscender = target_asc
