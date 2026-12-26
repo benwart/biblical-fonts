@@ -1,0 +1,165 @@
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import tomllib
+from html.parser import HTMLParser
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+DOCS_DIR = REPO_ROOT / "docs"
+VENDOR_DIR = DOCS_DIR / "assets" / "vendor" / "espeak-ng"
+JS_DIR = DOCS_DIR / "javascripts"
+ZENSICAL_TOML = REPO_ROOT / "zensical.toml"
+GITIGNORE = REPO_ROOT / ".gitignore"
+PREPROCESS_TEST = REPO_ROOT / "tests" / "test_tts_preprocess.mjs"
+
+EXPECTED_PAGE_FONTS: dict[str, list[str]] = {
+    "index.md": ["latin", "greek", "hebrew"],
+    "fonts/latin.md": ["latin"],
+    "fonts/greek.md": ["greek"],
+    "fonts/hebrew.md": ["hebrew"],
+}
+
+REQUIRED_VENDOR_FILES = ("espeak-ng.js", "espeak-ng.wasm", "LICENSE")
+FORBIDDEN_JS_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("innerHTML", re.compile(r"\binnerHTML\b")),
+    ("outerHTML", re.compile(r"\bouterHTML\b")),
+    ("insertAdjacentHTML", re.compile(r"\binsertAdjacentHTML\b")),
+    ("document.write", re.compile(r"\bdocument\.write\b")),
+    ("eval(", re.compile(r"\beval\s*\(")),
+    ("new Function", re.compile(r"\bnew\s+Function\b")),
+    ("http://", re.compile(r"http://")),
+    ("https://", re.compile(r"https://")),
+)
+
+
+class _SpecimenParser(HTMLParser):
+    """Extract each data-lectio-specimen block and its TTS control attributes."""
+
+    VOID_TAGS = frozenset(
+        {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source"}
+    )
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.specimens: list[dict[str, object]] = []
+        self._stack: list[dict[str, object]] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = dict(attrs)
+        if "data-lectio-specimen" in attr_map:
+            entry: dict[str, object] = {
+                "font": attr_map.get("data-lectio-font"),
+                "play": 0,
+                "rate": 0,
+                "status": 0,
+                "depth": 1,
+            }
+            self.specimens.append(entry)
+            self._stack.append(entry)
+            return
+
+        if not self._stack:
+            return
+
+        current = self._stack[-1]
+        if tag not in self.VOID_TAGS:
+            current["depth"] = int(current["depth"]) + 1
+
+        if "data-lectio-tts-play" in attr_map:
+            current["play"] = int(current["play"]) + 1
+        if "data-lectio-tts-rate" in attr_map:
+            current["rate"] = int(current["rate"]) + 1
+        if "data-lectio-tts-status" in attr_map:
+            current["status"] = int(current["status"]) + 1
+
+    def handle_endtag(self, tag: str) -> None:
+        if not self._stack or tag in self.VOID_TAGS:
+            return
+        current = self._stack[-1]
+        current["depth"] = int(current["depth"]) - 1
+        if int(current["depth"]) <= 0:
+            self._stack.pop()
+
+
+def test_all_four_docs_pages_have_complete_tts_controls() -> None:
+    total_specimens = 0
+    for rel_path, expected_fonts in EXPECTED_PAGE_FONTS.items():
+        md_path = DOCS_DIR / rel_path
+        assert md_path.is_file(), f"Missing docs page: {md_path}"
+        parser = _SpecimenParser()
+        parser.feed(md_path.read_text(encoding="utf-8"))
+
+        found_fonts = [entry["font"] for entry in parser.specimens]
+        assert found_fonts == expected_fonts, (
+            f"{rel_path}: expected data-lectio-font={expected_fonts}, got {found_fonts}"
+        )
+        for entry in parser.specimens:
+            assert entry["play"] == 1, f"{rel_path} ({entry['font']}): expected 1 play button"
+            assert entry["rate"] == 1, f"{rel_path} ({entry['font']}): expected 1 rate toggle"
+            assert entry["status"] == 1, f"{rel_path} ({entry['font']}): expected 1 status region"
+
+        total_specimens += len(parser.specimens)
+
+    assert total_specimens == 6, f"Expected 6 specimens across 4 pages, found {total_specimens}"
+
+
+def test_zensical_toml_loads_tts_preprocess_before_tts() -> None:
+    config = tomllib.loads(ZENSICAL_TOML.read_text(encoding="utf-8"))
+    extra_js = config["project"]["extra_javascript"]
+    assert "javascripts/tts-preprocess.js" in extra_js
+    assert "javascripts/tts.js" in extra_js
+    assert extra_js.index("javascripts/tts-preprocess.js") < extra_js.index("javascripts/tts.js")
+
+
+def test_gitignore_excludes_vendored_espeak_ng() -> None:
+    lines = [
+        line.strip()
+        for line in GITIGNORE.read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    assert "docs/assets/vendor/espeak-ng/" in lines
+
+
+def test_vendored_espeak_ng_assets_present_and_valid() -> None:
+    for filename in REQUIRED_VENDOR_FILES:
+        path = VENDOR_DIR / filename
+        assert path.is_file(), (
+            f"Missing vendored asset {path}; run `uv run python scripts/vendor_espeak_ng.py`"
+        )
+        assert path.stat().st_size > 0, f"Vendored asset {path} is empty"
+
+    wasm_header = (VENDOR_DIR / "espeak-ng.wasm").read_bytes()[:4]
+    assert wasm_header == b"\x00asm", f"Invalid WASM header in espeak-ng.wasm: {wasm_header!r}"
+
+
+def test_tts_js_security_hygiene() -> None:
+    tts_files = sorted(JS_DIR.glob("tts*.js"))
+    assert tts_files, "No docs/javascripts/tts*.js files found"
+
+    for js_path in tts_files:
+        source = js_path.read_text(encoding="utf-8")
+        for label, pattern in FORBIDDEN_JS_PATTERNS:
+            assert pattern.search(source) is None, (
+                f"Forbidden pattern {label!r} found in {js_path.relative_to(REPO_ROOT)}"
+            )
+
+
+def test_node_tts_preprocess_unit_suite() -> None:
+    node_bin = shutil.which("node")
+    assert node_bin is not None, "node executable is required to run tests/test_tts_preprocess.mjs"
+    assert PREPROCESS_TEST.is_file(), f"Missing JS test file: {PREPROCESS_TEST}"
+
+    result = subprocess.run(
+        [node_bin, "--test", str(PREPROCESS_TEST)],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, (
+        f"node --test {PREPROCESS_TEST.name} failed (exit {result.returncode}):\n"
+        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+    )

@@ -13,7 +13,7 @@ A dedicated font for **Biblical and Ecclesiastical Latin** (the Latin Vulgate an
 
 Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` contextual substitutions and `COLR` v0 / `CPAL` v1 color palettes directly in your browser.
 
-<div class="lectio-specimen" data-lectio-specimen data-lectio-palette="auto" data-lectio-calt="on">
+<div class="lectio-specimen" data-lectio-specimen data-lectio-font="latin" data-lectio-palette="auto" data-lectio-calt="on">
   <div class="lectio-specimen__toolbar">
     <div class="lectio-specimen__presets" role="group" aria-label="Sample Latin passages">
       <button type="button" class="lectio-specimen__preset" data-lectio-preset="vulgate" aria-pressed="true">Vulgate John 1:1–5</button>
@@ -39,10 +39,18 @@ Type or edit any Ecclesiastical Latin text below to test live OpenType `calt` co
         <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="42" value="28" aria-label="Specimen font size">
         <span data-lectio-size-value>28px</span>
       </label>
+      <div class="lectio-tts-controls" data-lectio-tts-group>
+        <button type="button" class="lectio-audio-btn lectio-tts-btn" data-lectio-tts-play aria-label="Listen to Latin specimen text" aria-pressed="false">
+          <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
+          <span class="lectio-audio-btn__label">Listen</span>
+        </button>
+        <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+        <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
+      </div>
     </div>
   </div>
   <div class="lectio-specimen__stage">
-    <textarea class="lectio-specimen__input" data-lectio-input spellcheck="false" aria-label="Editable Lectio Latin specimen">In princípio erat Verbum, et Verbum erat apud Deum, et Deus erat Verbum. Hoc erat in princípio apud Deum. Ómnia per ipsum facta sunt: et sine ipso factum est nihil, quod factum est. In ipso vita erat, et vita erat lux hóminum: et lux in ténebris lucet, et ténebræ eam non comprehendérunt.</textarea>
+    <textarea class="lectio-specimen__input" data-lectio-input lang="la" spellcheck="false" aria-label="Editable Lectio Latin specimen">In princípio erat Verbum, et Verbum erat apud Deum, et Deus erat Verbum. Hoc erat in princípio apud Deum. Ómnia per ipsum facta sunt: et sine ipso factum est nihil, quod factum est. In ipso vita erat, et vita erat lux hóminum: et lux in ténebris lucet, et ténebræ eam non comprehendérunt.</textarea>
   </div>
   <div class="lectio-specimen__footer">
     Rendered with <code>LectioLatin-Regular.woff2</code> (<code>COLR</code> v0 + <code>CPAL</code> v1). Toggle <code>calt</code> to verify zero line-reflow.

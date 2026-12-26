@@ -39,6 +39,14 @@ Type or edit any polytonic Koine Greek text below to test live OpenType `ccmp`/`
         <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="42" value="28" aria-label="Specimen font size">
         <span data-lectio-size-value>28px</span>
       </label>
+      <div class="lectio-tts-controls" data-lectio-tts-group>
+        <button type="button" class="lectio-audio-btn lectio-tts-btn" data-lectio-tts-play aria-label="Listen to Greek specimen text" aria-pressed="false">
+          <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
+          <span class="lectio-audio-btn__label">Listen</span>
+        </button>
+        <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+        <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
+      </div>
     </div>
   </div>
   <div class="lectio-specimen__stage">

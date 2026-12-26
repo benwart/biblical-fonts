@@ -1,4 +1,4 @@
-.PHONY: build-latin build-greek build-hebrew build-all docs-build docs-serve audio-generate lint test check
+.PHONY: build-latin build-greek build-hebrew build-all tts-vendor docs-build docs-serve audio-generate lint test check
 
 build-latin:
 	uv run python -m biblical_fonts.build.latin
@@ -11,10 +11,13 @@ build-hebrew:
 
 build-all: build-latin build-greek build-hebrew
 
-docs-build: build-all
+tts-vendor:
+	uv run python scripts/vendor_espeak_ng.py
+
+docs-build: build-all tts-vendor
 	uv run zensical build --strict
 
-docs-serve: build-all
+docs-serve: build-all tts-vendor
 	uv run zensical serve --dev-addr localhost:8003
 
 audio-generate:
@@ -23,7 +26,7 @@ audio-generate:
 lint:
 	uv run ruff check .
 
-test: build-all
+test: build-all tts-vendor
 	uv run pytest
 
-check: build-all lint test docs-build
+check: build-all tts-vendor lint test docs-build

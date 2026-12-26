@@ -7,7 +7,7 @@ Separate OpenType fonts for **Biblical Greek (Koine)**, **Biblical Hebrew**, and
 Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)** live right in your browser. New to the cues? See the **[Phonetic Legend](phonetics.md)** for the complete above/below mark guide and playable audio for every sound across all three languages.
 
 <div class="lectio-showcase">
-  <section class="lectio-specimen" data-lectio-specimen data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Latin live interactive showcase">
+  <section class="lectio-specimen" data-lectio-specimen data-lectio-font="latin" data-lectio-palette="auto" data-lectio-calt="on" aria-label="Lectio Latin live interactive showcase">
     <div class="lectio-showcase__card-header">
       <div class="lectio-showcase__title-group">
         <span class="lectio-showcase__title">Lectio Latin</span>
@@ -34,6 +34,14 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
           <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="48" value="30" aria-label="Specimen font size">
           <span data-lectio-size-value>30px</span>
         </label>
+        <div class="lectio-tts-controls" data-lectio-tts-group>
+          <button type="button" class="lectio-audio-btn lectio-tts-btn" data-lectio-tts-play aria-label="Listen to Latin specimen text" aria-pressed="false">
+            <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
+            <span class="lectio-audio-btn__label">Listen</span>
+          </button>
+          <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+          <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
+        </div>
       </div>
     </div>
 
@@ -80,6 +88,14 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
           <input type="range" class="lectio-specimen__range" data-lectio-size-range min="18" max="48" value="30" aria-label="Greek specimen font size">
           <span data-lectio-size-value>30px</span>
         </label>
+        <div class="lectio-tts-controls" data-lectio-tts-group>
+          <button type="button" class="lectio-audio-btn lectio-tts-btn" data-lectio-tts-play aria-label="Listen to Greek specimen text" aria-pressed="false">
+            <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
+            <span class="lectio-audio-btn__label">Listen</span>
+          </button>
+          <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+          <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
+        </div>
       </div>
     </div>
 
@@ -125,6 +141,14 @@ Try **Lectio Latin**, **Lectio Greek (Koine)**, and **Lectio Hebrew (Biblical)**
           <input type="range" class="lectio-specimen__range" data-lectio-size-range min="20" max="52" value="34" aria-label="Hebrew specimen font size">
           <span data-lectio-size-value>34px</span>
         </label>
+        <div class="lectio-tts-controls" data-lectio-tts-group>
+          <button type="button" class="lectio-audio-btn lectio-tts-btn" data-lectio-tts-play aria-label="Listen to Hebrew specimen text" aria-pressed="false">
+            <span class="lectio-audio-btn__icon" aria-hidden="true"></span>
+            <span class="lectio-audio-btn__label">Listen</span>
+          </button>
+          <button type="button" class="lectio-showcase__pill lectio-tts-rate" data-lectio-tts-rate data-rate="1.0" aria-pressed="false" aria-label="Toggle slow playback speed">1.0x</button>
+          <span class="lectio-tts-status" data-lectio-tts-status role="status" aria-live="polite"></span>
+        </div>
       </div>
     </div>
 

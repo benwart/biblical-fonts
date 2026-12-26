@@ -35,6 +35,9 @@ jobs:
           uv run python -m biblical_fonts.build.greek
           uv run python -m biblical_fonts.build.hebrew
 
+      - name: Vendor espeak-ng WASM runtime
+        run: uv run python scripts/vendor_espeak_ng.py
+
       - name: Build documentation site
         run: uv run zensical build --strict
 

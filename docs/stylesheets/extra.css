@@ -709,3 +709,79 @@
   background: var(--md-code-bg-color);
   font-size: 0.86rem;
 }
+
+/* Live Specimen TTS Controls */
+.lectio-tts-controls {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding-left: 0.5rem;
+  border-left: 1px solid rgba(100, 116, 139, 0.28);
+}
+
+.lectio-tts-btn:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+
+.lectio-tts-btn[data-audio-state="loading"] {
+  border-color: rgba(245, 165, 36, 0.65);
+  background-color: rgba(245, 165, 36, 0.1);
+  cursor: wait;
+}
+
+[data-md-color-scheme="default"] .lectio-tts-btn[data-audio-state="loading"] {
+  border-color: rgba(200, 117, 11, 0.55);
+  background-color: rgba(200, 117, 11, 0.08);
+}
+
+.lectio-tts-btn[data-audio-state="loading"] .lectio-audio-btn__icon::before {
+  content: "\2026";
+}
+
+.lectio-tts-rate {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  padding: 0.2rem 0.55rem;
+  min-width: 3rem;
+  text-align: center;
+}
+
+.lectio-tts-rate[aria-pressed="true"] {
+  border-color: #F5A524;
+  background-color: rgba(245, 165, 36, 0.18);
+  color: #F5A524;
+}
+
+[data-md-color-scheme="default"] .lectio-tts-rate[aria-pressed="true"] {
+  border-color: #C8750B;
+  background-color: rgba(200, 117, 11, 0.14);
+  color: #9A5506;
+}
+
+.lectio-tts-rate:focus-visible {
+  outline: 2px solid #F5A524;
+  outline-offset: 2px;
+}
+
+[data-md-color-scheme="default"] .lectio-tts-rate:focus-visible {
+  outline-color: #C8750B;
+}
+
+.lectio-tts-status {
+  font-size: 0.75rem;
+  color: var(--md-default-fg-color--light);
+  line-height: 1.3;
+}
+
+.lectio-tts-status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lectio-tts-btn,
+  .lectio-tts-rate {
+    transition: none;
+  }
+}
